@@ -295,7 +295,7 @@ def main(argv=None):
                                                             "%.0f" % np.percentile(x, 99) if len(x) else "-",
                                                             int(x.max()) if len(x) else "-"))
     md += ["",
-           "Le seuil de %d inliers vient des tests à 150 et 50 points : DESCRIPTIF seulement ici (non recalibré à %d "
+           "Le seuil de %d inliers vient des tests à 150 et 50 points : il sert seulement à décrire (non recalibré à %d "
            "points : il faudrait des paires d'animaux différents, que ce programme ne calcule pas)." % (ST.SEUIL, a.points)]
     # 8. les planches, pour contrôler à l'œil
     choisies = planches(images, I, J, inl, dt, a, a.sortie)

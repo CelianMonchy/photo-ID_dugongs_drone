@@ -72,7 +72,7 @@ def exemple(images, indice, groupes, chemin):
     Returns:
         None ; arrêt si tous les groupes sont vides.
     """
-    # la police livrée avec matplotlib sait écrire les accents, partout
+    # la police livrée avec matplotlib sait écrire les accents
     police = ImageFont.truetype(font_manager.findfont("DejaVu Sans"), 26)
     vues = []
     for titre, choix in groupes:

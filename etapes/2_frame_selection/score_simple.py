@@ -82,8 +82,7 @@ def preparer(lignes):
     brut = {c: np.array([nombre(l, c) for l in ls]) for _, c, _ in CRITERES}
     # on ne note que les images dont les 4 mesures existent
     ok = np.all([np.isfinite(v) for v in brut.values()], axis=0) if ls else np.zeros(0, bool)
-    # % de pixels saturés de la zone, gardé tel quel (nan si colonne absente ou vide) pour le filtre de score_simple.py
-    # --reflets-max ; aucun autre programme ne s'en sert
+    # % de pixels saturés de la zone, pour le filtre --reflets-max (nan si la colonne est absente ou vide)
     reflets = np.array([float(l["reflets_zone_pct"]) if l.get("reflets_zone_pct", "") not in ("", None) else np.nan for l in ls])
     return {"image": np.array([int(l["image"]) for l in ls], int)[ok],
             "temps": np.array([float(l["temps_s"]) for l in ls])[ok],
@@ -153,7 +152,7 @@ def garder_sous_reflets(p, reflets_max, cle=""):
     """
     if np.isnan(p["reflets"]).any():
         sys.exit("STOP : reflets_zone_pct absent ou vide dans mesures_zone.csv (piste %s) : le filtre des reflets est "
-                 "impossible (rien n'est deviné)." % (cle,))
+                 "impossible." % (cle,))
     ok = p["reflets"] < reflets_max
     return {"image": p["image"][ok], "temps": p["temps"][ok], "brut": {c: v[ok] for c, v in p["brut"].items()},
             "reflets": p["reflets"][ok]}

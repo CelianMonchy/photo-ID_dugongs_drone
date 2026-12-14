@@ -68,12 +68,12 @@ def mesure(**kw):
 
 
 # 1. le flou ajouté baisse la netteté (ln de la variance du Laplacien)
-#    Pourquoi : sur une image plus floue, la netteté mesurée baisse ; sinon elle ne servirait pas à trier.
+#    Pourquoi : sur une image plus floue, la netteté mesurée doit baisser.
 v = [mesure(flou=f)["ln_v_laplacien"] for f in (0.0, 1.0, 2.0, 3.0)]
 verifier("flou croissant : la netteté décroît strictement", all(v[i] > v[i + 1] for i in range(3)),
          [round(x, 2) for x in v])
 # 2. rien hors de la zone : une rayure nette et claire tout près de la tête ne change pas le contraste de la zone
-#    Pourquoi : seule la zone du dos est mesurée ; une rayure près de la tête ne change pas la note.
+#    Pourquoi : seule la zone du dos doit compter.
 m0, m1 = mesure(flou=1.0), mesure(flou=1.0, bande_tete=True)
 verifier("rayure hors zone : contraste_zone inchangé (écart < 5 %)",
          abs(m1["contraste_zone"] - m0["contraste_zone"]) <= 0.05 * abs(m0["contraste_zone"]),

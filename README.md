@@ -12,7 +12,7 @@ Ce dépôt contient les programmes qui aident à retrouver un même dugong d'une
 
 Un dugong se reconnaît aux cicatrices de son dos. Elles viennent surtout des [coups de défenses entre dugongs](https://doi.org/10.1111/mms.12788), parfois des bateaux, des engins de pêche ou des prédateurs. [Chaque animal a les siennes](https://doi.org/10.3389/fmars.2025.1721628), ce qui permet de l'identifier, même si les plus fines s'estompent avec le temps.
 
-Pour chaque dugong filmé, les programmes retiennent les images où le dos apparaît le mieux, puis les comparent à celles des autres pistes et classent les plus ressemblantes. Aucun programme ne donne un nom à un dugong, ni ne conclut que deux pistes montrent le même animal : la décision revient à une personne.
+Pour chaque dugong filmé, les programmes retiennent les images où le dos apparaît le mieux, puis les comparent à celles des autres pistes et classent les plus ressemblantes. Les programmes ne nomment pas les dugongs. C'est une personne qui décide si deux pistes montrent le même animal.
 
 <details>
 <summary><b>Les mots utilisés (piste, masque, inlier, paire candidate…)</b></summary>
@@ -75,9 +75,9 @@ Les deux premières étapes, sur une vraie piste.
 | noter les identités | avant SIFT et le matching | `identites_pistes.csv` | dire quels animaux on connaît déjà |
 | regarder les paires proposées | après le matching | rien d'obligatoire | juger si c'est le même animal |
 
-Les colonnes `pistes` et `verdict` sont dans `videos_a_traiter.csv` ([les deux fichiers](#les-deux-fichiers-à-remplir)). Seul `identites_pistes.csv` dit qui est un animal. Les clics ne l'identifient pas : `ind_1` dans le carnet devient simplement la piste 1.
+Les colonnes `pistes` et `verdict` sont dans `videos_a_traiter.csv` ([les deux fichiers](#les-deux-fichiers-à-remplir)). L'identité d'un animal s'écrit seulement dans `identites_pistes.csv`. Les clics n'en donnent pas : `ind_1` dans le carnet devient simplement la piste 1.
 
-Le mot « annotation » désigne donc deux choses : les clics (carnet `annotation_…`, verdict `annoter`) et l'« annotation manuelle » des identités, tenue dans le classeur des vols.
+« Annotation » a donc deux sens : les clics (carnet `annotation_…`, verdict `annoter`) et l'« annotation manuelle » des identités, tenue dans le classeur des vols.
 
 ## Résultats
 
@@ -87,7 +87,7 @@ Sur 39 vidéos, 85 142 images au départ : 49 193 passent les seuils absolus et 
 
 ### La comparaison des pistes (évaluation préliminaire)
 
-**Pour l'instant, c'est l'annotation manuelle de Laura qui permet de confirmer ou non les propositions du programme.** On ne peut donc juger que les animaux qu'elle identifie avec certitude et que l'on retrouve dans plusieurs pistes : il y en a deux, avec 7 pistes en tout.
+**Pour l'instant, on vérifie les propositions du programme avec l'annotation manuelle de Laura.** On ne peut donc juger que les animaux qu'elle identifie avec certitude et que l'on retrouve dans plusieurs pistes : il y en a deux, avec 7 pistes en tout.
 
 L'essai porte sur 38 des 39 vidéos (la dernière n'a aucune image sous 8 % de reflets), soit 52 pistes, dont 51 comparées : une piste n'a pas deux images à 5 secondes d'écart.
 
@@ -100,16 +100,16 @@ Voici les points communs trouvés entre deux pistes d'un même animal. Les image
 
 ![Points communs entre deux pistes d'un même animal](docs/images/points_communs.jpg)
 
-C'est encourageant, mais pas une preuve :
+Ces résultats restent préliminaires :
 
 - il n'y a que deux animaux. Les 7 pistes se regroupent autour d'eux : ce ne sont pas 7 essais indépendants ;
 - ces animaux ont aussi servi à essayer les réglages : ce n'est pas un test sur des données mises de côté ;
 - on ne peut juger que les animaux déjà connus. Pour les autres pistes, on ne sait pas si les paires proposées sont justes ;
 - on ne sait pas encore ce que cela donnerait sur une population plus grande.
 
-### Des réidentifications possibles, que l'évaluation ne compte pas
+### Paires entre animaux non identifiés
 
-Les chiffres ci-dessus ne reposent que sur l'annotation manuelle de Laura. Une paire entre deux pistes sans identité n'y est comptée ni juste ni fausse. Or, sur les 38 vidéos, c'est là que se trouvent les paires qui ont le plus d'inliers :
+Ces paires ne sont pas dans l'évaluation, car on ne connaît pas les animaux. Sur les 38 vidéos, ce sont pourtant elles qui ont le plus d'inliers :
 
 | Pistes | Inliers | Ce que l'on sait |
 |---|---|---|
@@ -117,18 +117,15 @@ Les chiffres ci-dessus ne reposent que sur l'annotation manuelle de Laura. Une p
 | `DJI_0921` p3 et `DJI_0922` p3 | 28 | de même |
 | `DJI_0356` p1 et `DJI_0921` p2 | 19 | deux vols différents, à six semaines d'écart : **possiblement le même individu** |
 
-Pour situer ces chiffres :
-
-- la meilleure paire d'un animal connu a 19 inliers ;
-- entre deux animaux connus et différents, on ne dépasse pas 7.
+Pour comparer : la meilleure paire d'un animal connu a 19 inliers, et entre deux animaux connus et différents on ne dépasse pas 7.
 
 ![Paires les plus fortes entre des animaux non identifiés](docs/images/paires_candidates.jpg)
 
-Ce ne sont **pas des identités** : personne n'a encore confirmé ces paires.
+Personne n'a encore vérifié ces paires : ce ne sont **pas des identités**.
 
 ## État actuel du projet
 
-« Testé » veut dire vérifié automatiquement sur de petites images dessinées : le code fait ce qu'on attend, cela ne prouve pas que la méthode est juste.
+« Testé » veut dire vérifié automatiquement sur de petites images dessinées. Cela montre que le code fait ce qu'on attend, pas que la méthode est juste.
 
 | Partie | État |
 |---|---|
@@ -150,7 +147,7 @@ Ce ne sont **pas des identités** : personne n'a encore confirmé ces paires.
 
 ## Utiliser
 
-Un seul programme à lancer, `main.py`. Pour chaque vidéo, il regarde ce qui est déjà fait et affiche la suite.
+Un seul programme à lancer, `main.py`. Pour chaque vidéo, il regarde ce qui est déjà fait et affiche la suite. La procédure complète, commande par commande, est dans le guide [Lancer une vidéo, pas à pas](docs/lancer_une_video.md).
 
 ```
 cd /marbec-data/megafauna-deep/truel/indonesia
@@ -165,8 +162,6 @@ git clone https://github.com/tanguyruel/photo-identification-dugongs-drone.git c
 ```
 
 Le dossier qui contient `indonesia/` se change avec la variable `PHOTOID_TRUEL`.
-
-Pour suivre une vidéo du début à la fin : [les commandes, une par une](docs/lancer_une_video.md).
 
 ### À savoir avant de lancer
 
@@ -191,7 +186,7 @@ DJI_0042,/marbec-data/megafauna-deep/indonesia/Data/MAN/Sangihe-island-monitorin
 | `video` | le nom du fichier vidéo, ex. `DJI_0042` (lettres, chiffres, `_`, `-`) | précédé de la date lue dans `chemin`, il nomme les dossiers et les résultats |
 | `chemin` | le fichier vidéo, depuis `truel/indonesia` ou en chemin complet | il le lit sur place |
 | `pistes` | rien au départ | il propose l'étape 1 de FLAIR, puis demande le choix |
-| | `2 5` (ou `2,5`) | il propose l'étape 2 avec ces pistes |
+| | `2 5` | il propose l'étape 2 avec ces pistes |
 | | `aucun` | il propose l'étape 2, qui prépare le carnet de clics |
 | `verdict` | rien, après la vidéo de tracking | il demande le verdict |
 | | `valide REPÈRE` | il affiche la commande de validation, à taper à la main |

@@ -25,8 +25,8 @@ REGLAGES = dict(
     graine_ransac=0,              # RANSAC tire au hasard : la graine rend le résultat répétable
     echelle_facteur=2.0,          # changement de taille accepté entre deux images
     rotation_max_deg=30.0)        # rotation acceptée entre deux images
-# repère de lecture des résumés (part des paires à plus de 3 inliers). Il ne décide rien : il vient d'essais à 150 et
-# 50 points et n'a pas été recalibré à 100.
+# repère pour lire les résumés (part des paires à plus de 3 inliers), sans effet sur le classement. Il vient d'essais
+# à 150 et 50 points, pas recalibré à 100.
 SEUIL = 3
 
 
@@ -210,7 +210,7 @@ def lire_csv(chemin):
 
 
 def lire_identites(chemin):
-    """Lit le fichier des identités, pour que « pas de nom » s'écrive d'une seule façon.
+    """Lit le fichier des identités des pistes.
 
     Args:
         chemin (str): CSV des identités (video, piste, animal, vol, source).

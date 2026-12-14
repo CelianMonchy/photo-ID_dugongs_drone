@@ -195,8 +195,7 @@ with tempfile.TemporaryDirectory() as t:
     assert forme_masques.pistes_petites({1: {0: [ellipse(100, 100, 40, 14)]}}) == []
 
 # 13. nom_complet : l'identifiant <date>_<nom> d'un nom court est cherché sur le disque (aucune liste de vidéos dans le code)
-#    Pourquoi : un nom court sans vol désigne un seul dossier rangé ; s'il y en a 0 ou plusieurs, le programme s'arrête
-#    au lieu de deviner.
+#    Pourquoi : un nom court sans vol désigne un seul dossier rangé ; s'il y en a 0 ou plusieurs, le programme s'arrête.
 sys.path.insert(0, os.path.join(ICI, "..", "..", "config"))
 import chemins
 import seuils_absolus_masques as S

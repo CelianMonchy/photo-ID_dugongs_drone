@@ -1,6 +1,6 @@
 # Étape 2 : choisir les meilleures images
 
-Une piste contient souvent plus de mille images, et beaucoup ne servent à rien : animal coupé, masque raté, reflets. Cette étape garde les 10 % où l'on a le plus de chances de voir les marques de l'animal.
+Une piste contient souvent plus de mille images, et beaucoup sont inutilisables : animal coupé, masque raté, reflets. Cette étape garde les 10 % où l'on a le plus de chances de voir les marques de l'animal.
 
 | Ce qui entre | Ce qui sort |
 |---|---|
@@ -17,7 +17,7 @@ En général on ne tape pas cette commande : `main.py` la prépare. Les vidéos 
 
 ## Comment ça marche
 
-On fait quatre choses, dans cet ordre. Sous chacune, les paramètres qui la règlent. La plupart des valeurs ont été choisies à la main et restent à calibrer.
+Il y a quatre opérations, chacune avec ses paramètres. La plupart des valeurs ont été choisies à la main et restent à calibrer.
 
 ### 1. On écarte les mauvais masques
 
@@ -80,7 +80,7 @@ Sur les 39 vidéos (49 193 images après les seuils), 3 669 images partent ainsi
 | `ZONE_MIN` | 500 px | surface minimale du dos pour pouvoir mesurer | plus d'images sans mesure | `mesures_zone.py` |
 | `--reflets-max` | 8 % | part de reflets tolérée sur le dos | on garde plus d'images à reflets | `lancer_selection.sh` |
 
-### 4. On note et on garde le haut
+### 4. On note les images et on garde les meilleures
 
 Chaque image reçoit quatre notes.
 
@@ -103,7 +103,7 @@ Sur un essai de 7 vidéos, retirer `PLAFOND_Z` ne change aucune image du top.
 
 ### Ce que veut dire « dans le top »
 
-Le classement est propre à chaque piste. Une image retenue n'est pas forcément bonne : c'est une des meilleures dont on dispose. Une piste de 40 images notées ou moins est gardée en entier.
+Le classement est propre à chaque piste. Une image retenue n'est pas forcément bonne : elle est seulement meilleure que les autres de sa piste. Une piste de 40 images notées ou moins est gardée en entier.
 
 Les quatre notes, leur poids égal et la part de 10 % sont des choix de travail : on n'a pas encore montré qu'une image mieux notée permet de mieux reconnaître l'animal.
 
@@ -129,7 +129,7 @@ Les quatre notes, leur poids égal et la part de 10 % sont des choix de travail 
 | `score_simple.z_oriente` | les mesures d'une piste | les quatre notes comparées dans la piste |
 | `score_simple.noter` | toutes les pistes | score, rang et « dans le top » pour chaque image |
 
-Chaque fonction a ses arguments détaillés dans le code, juste sous son nom.
+Les arguments de chaque fonction sont décrits dans le code.
 
 </details>
 

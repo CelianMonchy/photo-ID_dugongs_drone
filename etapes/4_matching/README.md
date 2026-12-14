@@ -1,6 +1,6 @@
-# Étape 4 : matching, quelles pistes montrent le même animal ?
+# Étape 4 : comparer les pistes (matching)
 
-Pour chaque piste, on cherche les images d'autres pistes qui lui ressemblent le plus. Le programme classe, il ne conclut jamais « même animal » : c'est à vous de regarder. Les mots « paire candidate », « correspondance proposée » et « identité confirmée » sont définis dans le [README principal](../../README.md).
+Pour chaque piste, on cherche les images d'autres pistes qui lui ressemblent le plus. Le programme classe les paires. C'est vous qui jugez si c'est le même animal. Les mots « paire candidate », « correspondance proposée » et « identité confirmée » sont définis dans le [README principal](../../README.md).
 
 | Entre | Sort |
 |---|---|
@@ -81,7 +81,7 @@ Essai sur 37 vidéos (49 pistes comparées, 16 cœurs), jugé sur les 7 pistes d
 | bon animal dans le top 5 | 35 / 35 | 35 / 35 |
 | écart médian entre le bon animal et le meilleur autre animal connu (inliers) | 9 | 8 |
 
-Les meilleures paires du bon animal sont les mêmes dans les deux cas ; avec plus d'images, ce sont les paires d'autres animaux qui montent. Le réglage par défaut est donc conservé. C'est un essai sur deux animaux seulement.
+Les meilleures paires du bon animal sont les mêmes dans les deux cas ; avec plus d'images, ce sont les paires d'autres animaux qui montent. On garde donc le réglage par défaut. L'essai ne porte que sur deux animaux.
 
 ## Les paramètres
 
@@ -93,7 +93,7 @@ Les meilleures paires du bon animal sont les mêmes dans les deux cas ; avec plu
 | `--k` | 5 | nombre de paires affichées par piste | liste plus longue à relire |
 | `--processus` | 16 dans le lanceur | calculs en parallèle | plus rapide, si la machine suit |
 
-Les réglages SIFT sont ceux de l'[étape 3](../3_sift) (100 points, 7 px). Il n'y a aucun seuil « même animal » : aucun n'a été validé. On lit seulement le classement, qui peut se tromper ([résultats](../../README.md#résultats)).
+Les réglages SIFT sont ceux de l'[étape 3](../3_sift) (100 points, 7 px). Il n'y a pas de seuil « même animal », faute d'en avoir validé un. On lit seulement le classement, qui peut se tromper ([résultats](../../README.md#résultats)).
 
 ## Détails
 
@@ -109,7 +109,7 @@ Les réglages SIFT sont ceux de l'[étape 3](../3_sift) (100 points, 7 px). Il n
 | `planches_paires.planche` | des paires d'images | les paires dessinées, les unes sous les autres |
 | `planches_paires.exemple` | des groupes de paires du top 5 | une image avec la plus forte de chaque groupe, pour le README |
 
-Chaque fonction a ses arguments détaillés dans le code, juste sous son nom.
+Les arguments de chaque fonction sont décrits dans le code.
 
 </details>
 

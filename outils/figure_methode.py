@@ -53,7 +53,7 @@ def cle(ligne):
 
 
 def choisir(dossier):
-    """Choisit les deux exemples par une règle fixe, jamais à l'œil.
+    """Choisit les deux exemples avec une règle fixe.
 
     Args:
         dossier (str): sortie de lancer_selection.sh.

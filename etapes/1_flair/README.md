@@ -1,6 +1,6 @@
 # Étape 1 : FLAIR, de la vidéo aux masques
 
-FLAIR trouve les dugongs et les suit (tracking) : on obtient un **masque**, la silhouette de chaque animal, sur chaque image. Vous décidez quelles pistes garder, puis si la vidéo de tracking est bonne ; si besoin, vous cliquez l'animal.
+FLAIR trouve les dugongs et les suit (tracking) : on obtient un **masque** (la silhouette) de chaque animal sur chaque image. C'est vous qui choisissez les pistes à garder et qui vérifiez la vidéo de tracking. Si besoin, vous cliquez l'animal.
 
 | Entre | Sort |
 |---|---|
@@ -22,7 +22,7 @@ C'est le notebook de Lalgudi et al. (2025, MIT) transformé en script pour Marbe
 
 ### Cliquer l'animal
 
-C'est vous qui le demandez, dans deux cas : `pistes` vaut `aucun`, ou le verdict est `annoter`. Le carnet propose 3 images (10 s après le début de l'extrait, au milieu, 10 s avant la fin). Avec `annoter`, ce sont les images que vous indiquez, plus celles déjà cliquées.
+On clique dans deux cas : `pistes` vaut `aucun`, ou le verdict est `annoter`. Le carnet propose 3 images (10 s après le début de l'extrait, au milieu, 10 s avant la fin). Avec `annoter`, ce sont les images que vous indiquez, plus celles déjà cliquées.
 
 Chaque clic dit à SAM 2 « l'animal est ici » ; les clics posés sur un autre animal de la même image lui disent « pas ici ». On enregistre avec la 2e cellule. Ensuite, seuls les animaux cliqués deviennent des pistes, numérotées à partir de 1 : il faut cliquer tous ceux que l'on veut garder. Les clics servent au masque et au tracking, pas à reconnaître l'individu ([ce que fait une personne](../../README.md#ce-que-fait-une-personne)).
 
@@ -70,7 +70,7 @@ bash lancer_segmentation_etape1.sh <nom> <vidéo> 00:00:00 00:10:00 60 700 --gar
 | `--somme_cibles` | additionne les scores des phrases cibles avant le seuil |
 | `--pred_iou_thresh 0.5`, `--box_nms_thresh 0.7` | règlent les masques proposés par SAM 2 (tableau ci-dessus) |
 
-L'étape 2 a trois options, que `lancer_segmentation_etape2.sh` ne transmet pas : il faut alors appeler `segmenter_la_video.py` directement. Pour choisir les images à cliquer, rien de tout cela : `annoter <images>` dans `videos_a_traiter.csv` suffit.
+L'étape 2 a trois options, que `lancer_segmentation_etape2.sh` ne transmet pas : il faut alors appeler `segmenter_la_video.py` directement. Pour choisir les images à cliquer, ces options sont inutiles : `annoter <images>` dans `videos_a_traiter.csv` suffit.
 
 | Option de l'étape 2 | Ce qu'elle fait |
 |---|---|
@@ -98,7 +98,7 @@ Par rapport au notebook d'origine, nous avons changé la cadence (10 images par 
 | `segmenter_la_video.display_mask_grid` | ces masques | le PDF des pistes à relire |
 | `segmenter_la_video.suivre_avec_samannot` | vos clics sur l'animal | les masques, suivis à partir de chaque image cliquée |
 
-Chaque fonction a ses arguments détaillés dans le code, juste sous son nom.
+Les arguments de chaque fonction sont décrits dans le code.
 
 </details>
 

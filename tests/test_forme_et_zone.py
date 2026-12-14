@@ -33,7 +33,7 @@ def corps700(nageoires=False, morsure=False):
 
 
 # 1. FORME sans nageoires : les nageoires ne baissent plus la solidité ; un vrai creux la baisse toujours
-#    Pourquoi : des nageoires visibles ne baissent pas la solidité ; un vrai creux dans le masque la baisse.
+#    Pourquoi : on ne veut pas prendre des nageoires pour un défaut du masque.
 s_plain_brut = S.forme_sans_nageoires(corps700(), part=0)
 s_fins_brut = S.forme_sans_nageoires(corps700(nageoires=True), part=0)
 s_plain = S.forme_sans_nageoires(corps700())
@@ -69,7 +69,7 @@ verifier(S.contact_bord_pct(m_n, (100, au_bord[1] - S.DISTANCE_BORD), grande) ==
          "bord : à plus de %d px du bord (près, mais pas coupé) -> 0 %%" % S.DISTANCE_BORD)
 verifier(S.contact_bord_pct(m_n, (-xs.min() - 20, 500), grande) > S.CONTACT_BORD_MAX_PCT, "bord : coupé à gauche aussi")
 # 4. Masque vide
-#    Pourquoi : un masque vide donne « non calculable » (nan), jamais une fausse valeur 0.
+#    Pourquoi : un masque vide doit donner nan, et pas 0.
 vide = np.zeros((50, 50), bool)
 verifier(np.isnan(S.contact_bord_pct(vide, (0, 0), (1920, 1080))) and np.isnan(S.forme_sans_nageoires(vide)),
          "masque vide : non calculable (nan), pas 0")

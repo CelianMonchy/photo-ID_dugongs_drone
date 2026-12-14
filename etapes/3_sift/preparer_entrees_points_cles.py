@@ -24,7 +24,7 @@ def cle(l):
 
 
 def vol(video, racine):
-    """Trouve le vol d'une vidéo, sans jamais le deviner.
+    """Trouve le numéro de vol d'une vidéo.
 
     Args:
         video (str): identifiant <date>_<nom> de la vidéo (ou son nom, s'il n'y a qu'un dossier de ce nom).
@@ -40,7 +40,7 @@ def vol(video, racine):
         return m.group(1) if m else ""
     trouves = glob.glob(os.path.join(glob.escape(racine), "*", video if chemins.IDENTIFIANT.match(video) else "????????_" + video))
     if len(trouves) != 1:
-        sys.exit("STOP : %s : %s dans %s (vol non déterminé, jamais deviné)" % (video,
+        sys.exit("STOP : %s : %s dans %s (vol non déterminé)" % (video,
                                                                                 "plusieurs dossiers" if trouves else "aucun dossier",
                                                                                 racine))
     ident = os.path.basename(trouves[0])

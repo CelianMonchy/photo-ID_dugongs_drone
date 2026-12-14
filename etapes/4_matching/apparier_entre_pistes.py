@@ -52,7 +52,7 @@ def selection(images, p, k, ecart):
     for nom in sorted(set(piste)):
         # les paires de cette piste, assez éloignées dans le temps
         m = np.nonzero((piste[I] == nom) & (dt >= ecart))[0]
-        # piste trop courte (aucune paire à l'écart demandé) -> sautée et signalée, au lieu d'une IndexError
+        # piste trop courte (aucune paire à l'écart demandé) : on la saute et on le signale
         if not len(m):
             print("ATTENTION : %s n'a aucune paire à %.0f s ou plus d'écart : piste sautée" % (nom, ecart), flush=True)
             continue
@@ -412,7 +412,7 @@ def main(argv=None):
     md = resumer(noms, sel, top, tot, a.points)
     open(os.path.join(a.sortie, "resume.md"), "w", encoding="utf-8").write("\n".join(md) + "\n")
 
-    # 6. tout ce qu'il faut pour refaire le calcul à l'identique
+    # 6. les réglages et les versions, pour refaire le calcul
     json.dump(dict(reglages_sift=ST.REGLAGES, points=a.points, paires_intra=a.paires, ecart_s=a.ecart,
                    toutes_les_images=a.toutes_les_images, top_inter=a.top_inter,
                    departage=["inliers max des deux sens", "somme des deux sens",

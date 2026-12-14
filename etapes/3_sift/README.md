@@ -8,7 +8,7 @@ On vérifie que les marques d'un animal se retrouvent d'une image à l'autre **d
 
 ## Lancer
 
-Rien à lancer à part : le script de l'étape 4, `../4_matching/lancer_appariement.sh`, enchaîne les deux étapes.
+Cette étape n'a pas de commande à elle : `../4_matching/lancer_appariement.sh` (étape 4) lance les deux.
 
 ## Comment ça marche
 
@@ -62,7 +62,7 @@ Les 100 points et la limite de 7 px sont les réglages retenus : avec 10 px, il 
 | `points_cles_dans_la_piste.qualite` | les résultats des paires | pour chaque image, avec combien d'autres elle s'apparie |
 | `points_cles_dans_la_piste.planches` | les meilleures paires | les planches de contrôle |
 
-Chaque fonction a ses arguments détaillés dans le code, juste sous son nom.
+Les arguments de chaque fonction sont décrits dans le code.
 
 </details>
 
