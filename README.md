@@ -162,6 +162,23 @@ git clone https://github.com/tanguyruel/photo-identification-dugongs-drone.git c
 
 Pour travailler ailleurs (ordinateur, essai), on donne le dossier de travail avec la variable `PHOTOID_RACINE`. Pour lire les vidéos ailleurs que dans `Data/MAN`, on donne leur dossier avec `PHOTOID_DONNEES`.
 
+> [!IMPORTANT]
+> **Première installation** (une seule fois, sur Marbec-GPU)
+>
+> Copier le dépôt ne crée aucun environnement Python. Il faut en créer deux dans `photoID` :
+>
+> ```
+> cd /marbec-data/megafauna-deep/indonesia/photoID
+> python3 -m venv venv_sift && venv_sift/bin/pip install -r <(grep -vE '^(ipykernel|jupyterlab)==' requirements.txt)
+> python3 -m venv venv_flair && venv_flair/bin/pip install -r requirements-serveur-venv_flair.txt
+> venv_flair/bin/python -m ipykernel install --user --name flair      # pour le carnet de clics
+> ```
+>
+> - `venv_sift` sert aux étapes 2, 3 et 4. `venv_flair` sert à l'étape 1 et demande Python 3.12.
+> - Si le dépôt est cloné sous `code/`, écrire `code/requirements.txt` et `code/requirements-serveur-venv_flair.txt`.
+> - FLAIR télécharge seul les poids de SAM 2 (environ 900 Mo) dans `photoID/checkpoints/` au premier lancement.
+> - Sans ces environnements, les scripts s'arrêtent avec « STOP : python … introuvable ».
+
 ### À savoir avant de lancer
 
 - On lance tout depuis `indonesia/photoID`, sur Marbec-GPU.
