@@ -11,6 +11,7 @@ ICI = os.path.dirname(os.path.abspath(__file__))
 sys.path.insert(0, ICI)
 sys.path.insert(0, os.path.join(ICI, "..", "3_sift"))   # fonctions_sift.py et points_cles_dans_la_piste.py sont dans 3_sift/
 import fonctions_sift as ST
+from fichiers_csv import lire_csv
 import points_cles_dans_la_piste as SA
 sys.path.insert(0, os.path.join(ICI, "..", "..", "config"))
 import chemins
@@ -154,7 +155,7 @@ def charger_les_videos(a):
         parametres = refuser_reglages_differents(dossier, a.points)
         les_siennes, _ = SA.rassembler_les_images(argparse.Namespace(scores_csv=scores, recadrages_dossier=recadrages))
         # les images doivent être celles que l'étape 3 a comparées, dans le même ordre
-        lignes = ST.lire_csv(chemins.fichier(dossier, "images.csv"))
+        lignes = lire_csv(chemins.fichier(dossier, "images.csv"))
         attendues = [(im["video"], im["piste"], im["image"]) for im in les_siennes]
         ecrites = [(l["video"], str(int(float(l["piste"]))), int(float(l["image"]))) for l in lignes]
         if ecrites != attendues:

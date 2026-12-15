@@ -37,7 +37,7 @@ def identifiant_de_la_video(court):
     """
     sys.path.insert(0, os.path.join(ICI, "..", "..", "config"))
     import chemins
-    noms = {chemins.nom_depuis_dossier(d) for d in chemins.dossiers_flair()}
+    noms = {os.path.basename(os.path.dirname(d)) for d in chemins.dossiers_flair()}
     # <date>_<nom> exact, ou <nom> sans la date, ou la fin du nom
     trouves = sorted(n for n in noms if n == court or n[9:] == court or n.endswith("_" + court))
     if court in trouves:

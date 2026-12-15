@@ -19,16 +19,17 @@ import points_cles_dans_la_piste as SA
 import recadrages_orientes as RO
 sys.path.insert(0, os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", "config"))
 import chemins
+from fichiers_csv import lire_csv
 
 REFLETS_MAX = 8.0          # le même seuil que lancer_selection.sh
 VERT, ROSE = (0, 255, 0), (255, 0, 255)
 
 
-def lire_csv(*chemin):
-    """Lit un fichier CSV.
+def lire_tableau(*chemin):
+    """Lit un tableau CSV d'un dossier de vidéo.
 
     Args:
-        *chemin (str): dossier, puis les sous-dossiers et le fichier SANS le <date>_<nom>_ du début (ajouté sous un dossier de vidéo).
+        *chemin (str): le dossier, puis les sous-dossiers et le fichier SANS le <date>_<nom>_ du début (ajouté sous un dossier de vidéo).
 
     Returns:
         list[dict]: une ligne par dictionnaire.
@@ -36,8 +37,7 @@ def lire_csv(*chemin):
     p = chemin[0]
     for morceau in chemin[1:]:
         p = chemins.fichier(p, morceau)
-    with open(p, newline="", encoding="utf-8") as f:
-        return list(csv.DictReader(f))
+    return lire_csv(p)
 
 
 def cle_de_l_image(ligne):
@@ -63,7 +63,7 @@ def choisir_les_deux_exemples(dossier):
     """
     # les images refusées à cause des reflets, piste par piste
     ecartees = collections.defaultdict(list)
-    for l in lire_csv(dossier, "mesures", "mesures_zone.csv"):
+    for l in lire_tableau(dossier, "mesures", "mesures_zone.csv"):
         if l["reflets_zone_pct"] and float(l["reflets_zone_pct"]) >= REFLETS_MAX:
             ecartees[cle_de_l_image(l)[:2]].append(l)
     if not ecartees:
@@ -72,7 +72,7 @@ def choisir_les_deux_exemples(dossier):
     piste = max(ecartees, key=lambda k: len(ecartees[k]))
     rejetees = sorted(ecartees[piste], key=lambda l: float(l["reflets_zone_pct"]))
     # son image la mieux notée, et une image refusée « moyenne »
-    gardee = next(l for l in lire_csv(dossier, "score", "scores_simples.csv") if cle_de_l_image(l)[:2] == piste and l["rang"] == "1")
+    gardee = next(l for l in lire_tableau(dossier, "score", "scores_simples.csv") if cle_de_l_image(l)[:2] == piste and l["rang"] == "1")
     return gardee, rejetees[len(rejetees) // 2]
 
 
@@ -87,7 +87,7 @@ def lire_le_recadrage(dossier, ligne, montrer_reflets=False):
     Returns:
         tuple: (recadrage RGB seul, recadrage RGB avec la zone).
     """
-    r = next(l for l in lire_csv(dossier, "recadrages", "recadrages_orientes.csv") if cle_de_l_image(l) == cle_de_l_image(ligne))
+    r = next(l for l in lire_tableau(dossier, "recadrages", "recadrages_orientes.csv") if cle_de_l_image(l) == cle_de_l_image(ligne))
     base = chemins.fichier(dossier, "recadrages")
     bgr = cv2.imread(os.path.join(base, r["fichier_recadrage"]))
     masque = np.load(os.path.join(base, r["fichier_masque"])) > 0
@@ -181,8 +181,8 @@ def paires_communes(dossier, animal, sortie):
     """
     if os.path.exists(sortie):
         sys.exit(f"STOP : {sortie} existe déjà.")
-    vol = {f"{l['video']} p{l['piste']}": l["vol"] for l in lire_csv(dossier, "entrees", "identites_pistes.csv")}
-    justes = [l for l in lire_csv(dossier, "top5_interpistes", "top5_interpistes_par_piste.csv")
+    vol = {f"{l['video']} p{l['piste']}": l["vol"] for l in lire_tableau(dossier, "entrees", "identites_pistes.csv")}
+    justes = [l for l in lire_tableau(dossier, "top5_interpistes", "top5_interpistes_par_piste.csv")
               if l["animal_piste"] == animal and l["animal_autre"] == animal]
     choisies = []
     # la meilleure paire du même vol, et la meilleure entre deux vols

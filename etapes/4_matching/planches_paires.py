@@ -12,7 +12,9 @@ from PIL import Image, ImageDraw, ImageFont
 ICI = os.path.dirname(os.path.abspath(__file__))
 sys.path.insert(0, ICI)
 sys.path.insert(0, os.path.join(ICI, "..", "3_sift"))
+sys.path.insert(0, os.path.join(ICI, "..", "..", "config"))
 import fonctions_sift as ST
+from fichiers_csv import lire_csv
 import points_cles_dans_la_piste as SA
 from apparier_entre_pistes import nom_lisible_de_la_piste
 
@@ -127,7 +129,7 @@ def dessiner_les_planches(argv=None):
         images += SA.rassembler_les_images(argparse.Namespace(scores_csv=sc, recadrages_dossier=rd))[0]
     indice = {(nom_lisible_de_la_piste(im), im["image"]): g for g, im in enumerate(images)}
 
-    top5 = ST.lire_csv(os.path.join(a.lancement, "top5_interpistes", "top5_interpistes_par_piste.csv"))
+    top5 = lire_csv(os.path.join(a.lancement, "top5_interpistes", "top5_interpistes_par_piste.csv"))
     if a.exemple:
         return dessiner_la_paire_la_plus_forte(images, indice, [(titre, [l for l in top5 if l["categorie"] == categorie]) for titre, categorie in
                                         (("Même vol", "même animal, même vol"),
@@ -141,7 +143,7 @@ def dessiner_les_planches(argv=None):
              [l for l in sans_nom if vol[l["piste"]] != vol[l["autre_piste"]]])], a.candidates)
 
     series = {"intra": {}, "inter": {}}
-    for l in ST.lire_csv(os.path.join(appariement, "selection_paires_intra.csv")):
+    for l in lire_csv(os.path.join(appariement, "selection_paires_intra.csv")):
         # le nombre d'inliers en premier : le texte de droite peut être coupé sur de petites images
         titre = "%s inliers | paire %s dans la piste %s | %.0f s d'ecart" % (
             l["inliers"], l["rang"], l["piste"], abs(float(l["temps_i_s"]) - float(l["temps_j_s"])))

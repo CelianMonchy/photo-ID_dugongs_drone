@@ -151,17 +151,19 @@ On lance un seul programme, `main.py`. Pour chaque vidéo, il regarde ce qui est
 
 ```
 cd /marbec-data/megafauna-deep/indonesia/photo_id
-python3 code/main.py             # affiche la suite, ne lance rien
-python3 code/main.py --executer  # lance aussi les calculs (commandes sbatch), un par un
+python3 main.py             # affiche la suite, ne lance rien
+python3 main.py --executer  # lance aussi les calculs (commandes sbatch), un par un
 ```
 
-`photo_id` est le dossier de travail. Le dépôt y est cloné sous le nom `code`. On le met à jour avec `git pull` :
+`photo_id` est le dossier de travail. On y copie le dépôt. Les programmes retrouvent seuls tous les autres dossiers, à partir de l'endroit où se trouve le dépôt : aucun chemin n'est écrit dans le code. Les résultats vont dans `photo_id/resultats/`. Les vidéos de Laura sont lues dans `Data/MAN`, à côté de `photo_id`.
+
+On peut aussi cloner le dépôt dans `photo_id` sous le nom `code`. On lance alors `python3 code/main.py`, et rien d'autre ne change. Pour mettre le dépôt à jour, on lance `git pull` dedans.
 
 ```
 git clone https://github.com/tanguyruel/photo-identification-dugongs-drone.git code
 ```
 
-Pour travailler ailleurs (ordinateur, essai), on donne le dossier de travail avec la variable `PHOTOID_RACINE`. Les vidéos de Laura doivent alors être dans `../Data/MAN`.
+Pour travailler ailleurs (ordinateur, essai), on donne le dossier de travail avec la variable `PHOTOID_RACINE`. Pour lire les vidéos ailleurs que dans `Data/MAN`, on donne leur dossier avec `PHOTOID_DONNEES`.
 
 ### À savoir avant de lancer
 
@@ -246,7 +248,7 @@ Les chemins des étapes 2 à 4 partent du dossier de la vidéo. Dans ce dossier,
 Le code suit les 4 étapes, avec un dossier et un README par étape. Le numéro est le même que celui du dossier de données où l'étape écrit.
 
 ```
-code/
+photo_id/                    le dossier de travail : le dépôt est copié dedans
 ├── main.py                  le programme à lancer
 ├── etapes/
 │   ├── 1_flair/             détection et tracking des animaux
@@ -254,7 +256,8 @@ code/
 │   ├── 2_frame_selection/   seuils absolus, recadrage, score
 │   ├── 3_sift/              points-clés dans une piste
 │   └── 4_matching/          comparer les pistes
-├── config/chemins.py        l'emplacement des données, écrit à un seul endroit
+├── config/chemins.py        l'emplacement des données, trouvé à partir de l'endroit où est le dépôt
+├── config/fichiers_csv.py   la lecture des fichiers CSV, commune à tous les programmes
 ├── outils/                  deux programmes à part, à lancer à la main
 └── tests/                   les vérifications du code
 ```
@@ -272,7 +275,7 @@ Côté données, chaque vidéo a son dossier, avec un sous-dossier par étape.
 indonesia/
 ├── Data/MAN/                      les vidéos et les classeurs de Laura, jamais touchés
 └── photo_id/                      le dossier de travail : on lance tout depuis lui
-    ├── code/                      ce dépôt
+    ├── main.py, etapes/, config/…   ce dépôt (ou le dépôt entier sous code/)
     ├── resultats/
     │   ├── videos_a_traiter.csv
     │   ├── identites_pistes.csv
@@ -304,11 +307,11 @@ Les tests passent avec les versions de `requirements.txt` sur l'ordinateur, sur 
 
 - Sur un ordinateur (étapes 2 à 4 et tests) : `pip install -r requirements.txt`, avec Python 3.14.
 - Sur Marbec-GPU, deux environnements Python :
-  - `~/venv_flair` pour FLAIR (versions dans `requirements-serveur-venv_flair.txt`) ;
-  - `resultats/venv_sift` pour tout le reste, mêmes versions que sur l'ordinateur. À créer une fois :
+  - `photo_id/venv_flair` pour FLAIR (versions dans `requirements-serveur-venv_flair.txt`). À défaut, les programmes prennent `~/venv_flair` ;
+  - `photo_id/venv_sift` pour tout le reste, mêmes versions que sur l'ordinateur. À créer une fois :
     `python3 -m venv /marbec-data/megafauna-deep/indonesia/photo_id/venv_sift && /marbec-data/megafauna-deep/indonesia/photo_id/venv_sift/bin/pip install -r <(grep -vE '^(ipykernel|jupyterlab)==' requirements.txt)`
-- Pour FLAIR, il faut aussi les poids de SAM 2 (`resultats/checkpoints/sam2_hiera_large.pt`, environ 900 Mo, [lien officiel de Meta](https://dl.fbaipublicfiles.com/segment_anything_2/072824/sam2_hiera_large.pt)) et, pour le carnet de clics, le noyau Jupyter `flair` :
-  `~/venv_flair/bin/python -m ipykernel install --user --name flair`
+- Pour FLAIR, il faut aussi les poids de SAM 2 (`photo_id/checkpoints/sam2_hiera_large.pt`, environ 900 Mo, [lien officiel de Meta](https://dl.fbaipublicfiles.com/segment_anything_2/072824/sam2_hiera_large.pt)) et, pour le carnet de clics, le noyau Jupyter `flair` :
+  `photo_id/venv_flair/bin/python -m ipykernel install --user --name flair`
 
 </details>
 

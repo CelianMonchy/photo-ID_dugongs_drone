@@ -10,20 +10,10 @@ import matplotlib
 matplotlib.use("Agg")
 import matplotlib.pyplot as plt
 
+sys.path.insert(0, os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", "..", "..", "config"))
+from fichiers_csv import lire_csv
+
 BLEU, ROUGE, GRIS = "#4b6ef5", "#e1616e", "#d4d4da"      # top, hors top, écarté
-
-
-def lire_csv(chemin):
-    """Lit un fichier CSV.
-
-    Args:
-        chemin (str): fichier CSV.
-
-    Returns:
-        list[dict]: ses lignes.
-    """
-    with open(chemin, newline="", encoding="utf-8") as f:
-        return list(csv.DictReader(f))
 
 
 def nombre_en_francais(x, forme):

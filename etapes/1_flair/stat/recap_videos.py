@@ -17,6 +17,7 @@ import numpy as np
 
 sys.path.insert(0, os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", "..", "..", "config"))
 import chemins  # arborescence par date : config/chemins.py
+from fichiers_csv import lire_csv
 sys.path.insert(0, os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", "..", "2_frame_selection"))
 from forme_masques import lire_pistes, pistes_petites  # le même calcul des petits que la sélection
 
@@ -85,23 +86,6 @@ def lignes_feuille(classeur, feuille):
     lignes = [["" if v is None else str(v).strip() for v in r] for r in classeur[feuille].iter_rows(values_only=True)]
     i = next(k for k, l in enumerate(lignes) if "Flight_id" in l)        # l'en-tête n'est pas toujours la 1re ligne
     return [dict(zip(lignes[i], l)) for l in lignes[i + 1:]]
-
-
-def lire_csv(chemin):
-    """Lit un CSV séparé par des virgules, ou des points-virgules s'il a été enregistré par un tableur français.
-
-    Args:
-        chemin (str): fichier CSV.
-
-    Returns:
-        list[dict]: les lignes ; liste vide si le fichier n'existe pas.
-    """
-    if not os.path.exists(chemin):
-        return []
-    with open(chemin, encoding="utf-8-sig", newline="") as f:
-        sep = ";" if ";" in f.readline() else ","
-        f.seek(0)
-        return list(csv.DictReader(f, delimiter=sep))
 
 
 def annotation_manuelle(site, mission, video):
@@ -239,7 +223,7 @@ def ligne_video(nom):
     except OSError:                      # git absent : le récapitulatif doit être écrit quand même
         L["commit_code"] = ""
 
-    anciennes = lire_csv(chemins.RECAP)
+    anciennes = lire_csv(chemins.RECAP, vide_si_absent=True)
     meme_video = [l for l in anciennes if l.get("nom_traitement") == nom]      # une clé <date>_<nom> = un seul dossier
     if meme_video:
         L.update({c: meme_video[0].get(c) or "" for c in A_LA_MAIN})

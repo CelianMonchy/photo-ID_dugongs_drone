@@ -9,8 +9,11 @@ if [ "$#" -lt 6 ]; then
     exit 2
 fi
 nom=$1; video=$2; debut=$3; fin=$4; tmin=$5; tmax=$6; shift 6   # "$@" = options en plus, passées telles quelles à segmenter_la_video.py
-CODE=$(cd "$(dirname "$0")" && pwd)          # code/etapes/1_flair
-PY=$HOME/venv_flair/bin/python
+CODE=$(cd "$(dirname "$0")" && pwd)          # <dépôt>/etapes/1_flair
+RACINE=$(python3 "$CODE/../../config/chemins.py" racine)   # le dossier de travail photo_id
+PY=${PY_FLAIR:-$RACINE/venv_flair/bin/python}              # environnement FLAIR : dans photo_id, sinon dans le HOME
+[ -x "$PY" ] || PY=$HOME/venv_flair/bin/python
+[ -x "$PY" ] || { echo "STOP : python de FLAIR introuvable ($RACINE/venv_flair ou $HOME/venv_flair). Voir README, Installer, ou PY_FLAIR=/chemin/python." >&2; exit 6; }
 [ -r "$video" ] || { echo "STOP : vidéo illisible : $video" >&2; exit 5; }
 D=$("$PY" "$CODE/../../config/chemins.py" flair "$nom" "$video")   # resultats/<site>/<date>_<nom>/<date>_<nom>_1_flair_output, date = Scientific/AAAAMMJJ du chemin de la vidéo
 ID=$("$PY" "$CODE/../../config/chemins.py" id "$nom" "$video")     # <date>_<nom> : devant tous les noms
@@ -31,7 +34,7 @@ journal="$D/${ID}_etape1_$(date +%Y%m%d_%H%M%S).log"
     echo "code segmenter_la_video.py : sha256 $(sha256sum "$CODE/segmenter_la_video.py" | cut -c1-16)"
     echo "vidéo : $video ($(stat -c %s "$video") octets) ; extrait $debut -> $fin ; tailles de masque $tmin à $tmax px (à 1920)"
     echo "mémoire de la session : ${SLURM_MEM_PER_NODE:-inconnue} Mo ; CPU : ${SLURM_CPUS_ON_NODE:-inconnu} ; GPU : $(nvidia-smi --query-gpu=name,memory.total --format=csv,noheader 2>/dev/null || echo aucun)"
-    echo "python : $("$HOME/venv_flair/bin/python" --version 2>&1)"
+    echo "python : $("$PY" --version 2>&1)"
     echo "commande : segmenter_la_video.py --etape 1 --nom $nom --video <vidéo> --debut $debut --fin $fin --min_mask_length $tmin --max_mask_length $tmax $*"
 } > "$journal"
 debut_s=$(date +%s)

@@ -11,7 +11,7 @@ Pour chaque piste, on cherche les images d'autres pistes qui lui ressemblent le 
 `main.py` affiche la commande quand les images sont prêtes et que `resultats/identites_pistes.csv` existe :
 
 ```
-bash code/etapes/4_matching/lancer_appariement.sh <sortie> <identites.csv> <vidéo> [<vidéo> ...]
+bash etapes/4_matching/lancer_appariement.sh <sortie> <identites.csv> <vidéo> [<vidéo> ...]
 ```
 
 On donne toutes les vidéos à comparer entre elles. `main.py` y met celles de `videos_a_traiter.csv` qui ont des images retenues, et seulement elles. Le SIFT d'une vidéo déjà faite est réutilisé. Le matching s'arrête s'il avait été fait avec d'autres réglages. `<sortie>` est un dossier neuf (`divers/sift_<date>`), avec le journal `sift.log`.
@@ -57,7 +57,7 @@ Chaque paire a son nombre d'inliers écrit au début de son titre. Pour refaire 
 
 ```
 cd /marbec-data/megafauna-deep/indonesia/photo_id
-../venv_sift/bin/python code/etapes/4_matching/planches_paires.py <sortie> [--echelle 1.0]
+venv_sift/bin/python etapes/4_matching/planches_paires.py <sortie> [--echelle 1.0]
 ```
 
 `<sortie>` est le dossier d'un lancement. Les images qu'il a comparées doivent être encore en place. Le programme refuse d'écraser des planches. Il s'arrête en erreur si une paire redessinée n'a plus les inliers du tableau. Avec `--exemple image.jpg`, il écrit seulement l'image des points communs du [README principal](../../README.md#résultats). Avec `--candidates image.jpg`, il écrit l'image des paires les plus fortes entre pistes sans identité, dans un même vol et entre deux vols.
@@ -67,7 +67,7 @@ cd /marbec-data/megafauna-deep/indonesia/photo_id
 Par défaut, les images de ses 20 meilleures paires représentent une piste. On peut comparer à la place toutes ses images retenues :
 
 ```
-TOUTES_LES_IMAGES=1 bash code/etapes/4_matching/lancer_appariement.sh <sortie> <identites.csv> <vidéo> [<vidéo> ...]
+TOUTES_LES_IMAGES=1 bash etapes/4_matching/lancer_appariement.sh <sortie> <identites.csv> <vidéo> [<vidéo> ...]
 ```
 
 Essai sur 37 vidéos (49 pistes comparées, 16 cœurs), jugé sur les 7 pistes d'animaux connus et revus :

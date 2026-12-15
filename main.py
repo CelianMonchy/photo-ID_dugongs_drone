@@ -2,7 +2,7 @@
 """Rôle   : le seul programme à lancer : dit la prochaine étape de chaque vidéo.
 Entrée : videos_a_traiter.csv et les dossiers des vidéos (resultats/).
 Sortie : à l'écran, les commandes et les choix à faire ; rien n'est lancé sans --executer.
-Usage  : python3 code/main.py [--executer]
+Usage  : python3 main.py [--executer]   (depuis photo_id ; python3 code/main.py si le dépôt est cloné sous code/)
 """
 import csv
 import datetime
@@ -41,16 +41,27 @@ def charger_chemins():
     """Importe config/chemins.py, qui dit où sont les données.
 
     Returns:
-        module: chemins, pris dans le dépôt ou dans le dossier PHOTOID_CODE ; arrêt s'il est introuvable.
+        module: chemins, pris dans le dépôt, ou dans le dossier PHOTOID_CODE s'il est donné (essais).
     """
-    # les racines des données sont dans chemins.py seulement
-    candidats = [os.environ.get("PHOTOID_CODE") or os.path.dirname(os.path.abspath(__file__))]
-    for code in candidats:
-        if os.path.isfile(os.path.join(code, "config", "chemins.py")):
-            sys.path.insert(0, os.path.join(code, "config"))
-            import chemins
-            return chemins
-    sys.exit(f"STOP : config/chemins.py introuvable dans {candidats}")
+    depot = os.environ.get("PHOTOID_CODE") or os.path.dirname(os.path.abspath(__file__))
+    if not os.path.isfile(os.path.join(depot, "config", "chemins.py")):
+        sys.exit(f"STOP : config/chemins.py introuvable dans {depot}")
+    sys.path.insert(0, os.path.join(depot, "config"))
+    import chemins
+    return chemins
+
+
+def chemin_du_code(chemins, *morceaux):
+    """Écrit le chemin d'un fichier du dépôt, vu depuis le dossier de travail.
+
+    Args:
+        chemins (module): config/chemins.py.
+        *morceaux (str): le chemin dans le dépôt, ex. "etapes", "1_flair", "lancer_segmentation_etape1.sh".
+
+    Returns:
+        str: ex. etapes/1_flair/lancer_segmentation_etape1.sh, ou code/etapes/… si le dépôt est cloné sous code/.
+    """
+    return os.path.normpath(os.path.join(chemins.CODE_REL, *morceaux))
 
 
 def lire_videos(fichier):
@@ -192,19 +203,20 @@ def consigne_pour_changer_le_csv(fichier, v, champ, *valeurs):
     for i, (cas, valeur) in enumerate(valeurs):
         lignes += [f"        {'par' if i == 0 else 'ou'}, {cas} :",
                    f"           {ligne_du_fichier_des_videos(dict(v, **{champ: valeur}))}"]
-    return "\n".join(lignes + ["     3. enregistrer, puis relancer : python3 code/main.py"])
+    return "\n".join(lignes + ["     3. enregistrer, puis relancer main.py"])
 
 
 # ======================== ÉTAPE 1 — FLAIR (etapes/1_flair) : vidéo -> masques de chaque animal ========================
 # 1a. sbatch étape 1 (GPU) -> PDF des pistes ; 1b. l'OPÉRATEUR choisit les pistes (champ pistes) ;
 # 1c. sbatch étape 2 -> vidéo de tracking (si pistes = "aucun" : l'OPÉRATEUR clique d'abord l'animal dans un carnet) ;
 # 1d. l'OPÉRATEUR regarde la vidéo de tracking (champ verdict) ; 1e. « valider » (à taper) -> segmentation VALIDÉE.
-def avancement_flair_d_apres_les_fichiers(chemins, v):
-    """Dit où en est la segmentation (FLAIR) d'une vidéo, d'après ses fichiers.
+def avancement_flair(chemins, v, file_slurm):
+    """Dit où en est la segmentation (FLAIR) d'une vidéo, d'après la file SLURM puis ses fichiers.
 
     Args:
         chemins (module): config/chemins.py.
         v (dict): la vidéo.
+        file_slurm (set): noms des travaux en file.
 
     Returns:
         tuple[str, str]: (genre : COMMANDE, OPÉRATEUR, ATTENTE, PROBLÈME ou VALIDÉE ; texte : commande, consigne ou
@@ -212,6 +224,8 @@ def avancement_flair_d_apres_les_fichiers(chemins, v):
     """
     nom, video = v["video"], v["chemin"]
     ident = chemins.identifiant(nom, video)      # <date>_<nom> (date lue dans le chemin de la vidéo) : devant tous les noms
+    if {f"flair1_{ident}", f"flair2_{ident}"} & file_slurm:
+        return "ATTENTE", "travail dans la file SLURM"
     sortie = chemins.flair(nom, video)
     # les numéros DJI se répètent d'un jour à l'autre : c'est la date qui distingue deux vidéos du même nom.
     # Même nom ET même date (deux drones) : le vol noté par FLAIR doit être celui du chemin
@@ -221,7 +235,8 @@ def avancement_flair_d_apres_les_fichiers(chemins, v):
         return "PROBLÈME", f"« {ident} » existe déjà pour un autre vol que chemin : {vols[0]} (attendu : {vols[1]})"
     journaux = {n: sorted(glob.glob(os.path.join(glob.escape(sortie), f"{ident}_etape{n}_*.log"))) for n in (1, 2)}
     suivie = os.path.join(sortie, f"{ident}_tracked.mp4")
-    etape2 = "code/etapes/1_flair/lancer_segmentation_etape2.sh"
+    etape1 = chemin_du_code(chemins, "etapes", "1_flair", "lancer_segmentation_etape1.sh")
+    etape2 = chemin_du_code(chemins, "etapes", "1_flair", "lancer_segmentation_etape2.sh")
 
     # --- 1a / 1b : avant l'étape 2 (étape 1 à lancer, en cours, ou choix des pistes)
     if not journaux[2]:
@@ -240,7 +255,7 @@ def avancement_flair_d_apres_les_fichiers(chemins, v):
             if not os.path.isfile(os.path.join(chemins.RACINE, video)):
                 return "PROBLÈME", f"vidéo introuvable : {video}"
             return "COMMANDE", sbatch_gpu(chemins.DIVERS_REL, f"flair1_{ident}", "48G", "02:00:00",
-                                          "code/etapes/1_flair/lancer_segmentation_etape1.sh", nom, video,
+                                          etape1, nom, video,
                                           *REGLAGES_ETAPE1)
         if not v["pistes"]:   # 1b : choix de l'opérateur
             return "OPÉRATEUR", (f"1. ouvrir le PDF des pistes : {os.path.join(sortie, pdf[0])}\n"
@@ -270,7 +285,7 @@ def avancement_flair_d_apres_les_fichiers(chemins, v):
                                           "points", points)
         return "OPÉRATEUR", (f"1. ouvrir dans JupyterLab le carnet {os.path.join(sortie, f'{ident}_annotation.ipynb')}\n"
                              f"     2. cliquer l'animal sur chaque image proposée, puis exécuter la 2e cellule\n"
-                             f"     3. relancer : python3 code/main.py (rien à changer dans main.py)")
+                             f"     3. relancer : python3 {chemin_du_code(chemins, 'main.py')} (rien à changer dans main.py)")
     if not os.path.exists(suivie):
         return "PROBLÈME", f"étape 2 finie sans vidéo de tracking : lire {journal}"
 
@@ -285,24 +300,6 @@ def avancement_flair_d_apres_les_fichiers(chemins, v):
                                            ("sinon, avec les images où recliquer l'animal (numéros ou m:ss)",
                                             f"annoter 990 1:39 {repere}")))
     return "COMMANDE", shlex.join(["bash", etape2, ident, *(["valider"] if verdict == ["valide"] else verdict)])
-
-
-def avancement_flair(chemins, v, file_slurm):
-    """Étape 1 du pipeline : état de la segmentation d'une vidéo.
-
-    Args:
-        chemins (module): config/chemins.py.
-        v (dict): la vidéo.
-        file_slurm (set | None): travaux en file.
-
-    Returns:
-        tuple[str, str]: (genre, message) ; ATTENTE si un travail flair1_ ou flair2_ de la vidéo est en file, sinon la
-        sortie de avancement_flair_d_apres_les_fichiers.
-    """
-    ident = chemins.identifiant(v["video"], v["chemin"])
-    if {f"flair1_{ident}", f"flair2_{ident}"} & file_slurm:
-        return "ATTENTE", "travail dans la file SLURM"
-    return avancement_flair_d_apres_les_fichiers(chemins, v)
 
 
 # ===================== ÉTAPE 2 — frame_selection (etapes/2_frame_selection) : masques -> top 10 % =====================
@@ -452,7 +449,7 @@ def lister_les_consignes(chemins, videos, file_slurm, identites=None):
         ajouter_une_consigne([nom], genre, message)
     # étape 2, commande commune : une chaîne de score pour toutes les vidéos validées
     if a_scorer:
-        wrap = shlex.join(["bash", "code/etapes/2_frame_selection/lancer_selection.sh", *a_scorer])
+        wrap = shlex.join(["bash", chemin_du_code(chemins, "etapes", "2_frame_selection", "lancer_selection.sh"), *a_scorer])
         ajouter_une_consigne(a_scorer, "COMMANDE",
                 "sbatch --job-name=chaine_score --partition=cpu --cpus-per-task=16 --mem=64G --time=24:00:00 "
                 f"--output={chemins.DIVERS_REL}/chaine_score_%j.out --wrap {shlex.quote(wrap)}", "SCORE")
@@ -464,7 +461,7 @@ def lister_les_consignes(chemins, videos, file_slurm, identites=None):
                     f"{os.path.join(chemins.RACINE, identites or chemins.IDENTITES_REL)}", "SIFT")
         else:
             sortie = f"{chemins.DIVERS_REL}/sift_{datetime.datetime.now():%Y-%m-%d_%Hh%M%S}"
-            wrap = shlex.join(["bash", "code/etapes/4_matching/lancer_appariement.sh", sortie, identites, *comparables])
+            wrap = shlex.join(["bash", chemin_du_code(chemins, "etapes", "4_matching", "lancer_appariement.sh"), sortie, identites, *comparables])
             ajouter_une_consigne(comparables, "COMMANDE",
                     "sbatch --job-name=sift --partition=cpu --cpus-per-task=16 --mem=64G --time=03:00:00 "
                     f"--output={chemins.DIVERS_REL}/sift_%j.out --wrap {shlex.quote(wrap)}", "SIFT")
@@ -558,8 +555,8 @@ def main(arguments, videos=None, identites=None):
         None.
     """
     if {"-h", "--help", "--aide"} & set(arguments):
-        print(__doc__ + "\n    python3 code/main.py              # à blanc : affiche, ne lance rien"
-            "\n    python3 code/main.py --executer   # lance aussi les sbatch")
+        print(__doc__ + "\n    python3 main.py              # à blanc : affiche, ne lance rien"
+            "\n    python3 main.py --executer   # lance aussi les sbatch")
         return
     executer = "--executer" in arguments
     chemins = charger_chemins()
@@ -571,18 +568,12 @@ def main(arguments, videos=None, identites=None):
     file_slurm = travaux_en_file()
     if executer and file_slurm is None:   # sans la file, on pourrait lancer deux fois le même travail
         sys.exit("STOP : file SLURM non consultée (squeue indisponible) ; rien n'est lancé.")
-    attendu = os.path.join(chemins.RACINE, "code")
-    ici = os.path.dirname(os.path.abspath(__file__))
-    if os.path.realpath(ici) != os.path.realpath(attendu):
-        print(f"ATTENTION : ce dépôt est dans {ici}, mais les commandes affichées supposent {attendu} (voir "
-              f"README.md).")
-        if executer:
-            sys.exit("STOP : avec --executer, le dépôt doit être dans " + attendu)
     # calculées UNE fois : ce qui est affiché est ce qui est lancé
     consignes = lister_les_consignes(chemins, videos, file_slurm, identites)
     print(afficher_les_consignes(chemins, consignes, file_slurm is None, executer))
     if not executer:
         return
+    os.makedirs(os.path.join(chemins.RACINE, chemins.DIVERS_REL), exist_ok=True)   # SLURM n'écrit pas ses journaux dans un dossier absent
     print("\n--executer : lancement des commandes sbatch")
     for action, statut in lancer_les_commandes(consignes, chemins.RACINE, True, dire=print):
         if statut in ("lancée", "échec"):

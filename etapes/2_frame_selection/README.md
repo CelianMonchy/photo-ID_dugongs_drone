@@ -10,7 +10,7 @@ Une piste contient souvent plus de mille images. Beaucoup sont inutilisables : a
 
 ```
 cd /marbec-data/megafauna-deep/indonesia/photo_id
-bash code/etapes/2_frame_selection/lancer_selection.sh <vidéo> [<vidéo> ...]
+bash etapes/2_frame_selection/lancer_selection.sh <vidéo> [<vidéo> ...]
 ```
 
 En général, on ne tape pas cette commande : `main.py` la prépare. Le programme traite les vidéos l'une après l'autre. Chaque vidéo reçoit son dossier `…_2_frame_selection/`. Il contient `…_seuils/`, `…_recadrages/`, `…_mesures/`, `…_score/` et le journal `…_chaine.log`. Le programme n'écrase jamais une sélection finie : pour la refaire, on renomme son dossier. Il faut environ 1 h 40 pour 38 vidéos.
@@ -166,7 +166,6 @@ Limites :
 
 - Un masque en deux parties reliées n'est mesuré que sur la plus grande.
 - Les images retenues sont parfois presque identiques entre elles.
-- Le dépôt doit être cloné comme `photo_id/code`.
 
 Idées pour la suite, pas encore dans le code :
 

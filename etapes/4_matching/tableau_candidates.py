@@ -8,7 +8,8 @@ import argparse, csv, os, re, sys
 sys.path.insert(0, os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", "3_sift"))
 sys.path.insert(0, os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", "..", "config"))
 import chemins
-from fonctions_sift import lire_csv as lire, lire_identites   # lecteurs communs à SIFT et matching
+from fichiers_csv import lire_csv
+from fonctions_sift import lire_identites   # lecteur commun à SIFT et matching
 
 # codes calculés par fonctions_sift.categorie, écrits en clair dans le tableau que lit l'opérateur
 EN_CLAIR = {"B1": "même animal, même vol", "B2": "même animal, autre vol", "C": "autre animal, même vidéo",
@@ -133,7 +134,7 @@ def faire_le_tableau_du_top(argv=None):
         sys.exit("STOP : --top20, --identites et --sortie sont requis")
     if os.path.exists(a.sortie):
         sys.exit("STOP : %s existe deja (jamais ecrase)" % a.sortie)
-    par = garder_meilleures(lire(a.top20), a.k)
+    par = garder_meilleures(lire_csv(a.top20), a.k)
     cl, tx = mettre_le_top_en_forme(par, animal_de_chaque_piste(lire_identites(a.identites)))
     os.makedirs(a.sortie)
     with open(os.path.join(a.sortie, "top%d_interpistes_par_piste.csv" % a.k), "w", newline="", encoding="utf-8") as f:

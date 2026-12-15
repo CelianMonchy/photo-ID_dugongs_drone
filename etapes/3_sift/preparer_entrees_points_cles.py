@@ -8,7 +8,8 @@ import argparse, csv, datetime, glob, json, os, re, sys
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 sys.path.insert(0, os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", "..", "config"))
 import chemins
-from fonctions_sift import lire_csv as lire, lire_identites   # lecteurs communs à SIFT et matching
+from fichiers_csv import lire_csv
+from fonctions_sift import lire_identites   # lecteur commun à SIFT et matching
 
 
 def cle_de_l_image(l):
@@ -96,7 +97,7 @@ def main(argv=None):
         sys.exit("STOP : %s existe déjà (jamais écrasé)" % a.sortie)
     rec, entete = {}, None
     for d in a.recadrages:
-        lignes = lire(chemins.fichier(d, "recadrages_orientes.csv"))
+        lignes = lire_csv(chemins.fichier(d, "recadrages_orientes.csv"))
         if not lignes:
             sys.exit("STOP : le recadrages_orientes.csv de %s est vide" % d)
         for l in lignes:
@@ -110,7 +111,7 @@ def main(argv=None):
             l = dict(l, fichier_recadrage=os.path.abspath(os.path.join(d, l["fichier_recadrage"])),
                      fichier_masque=os.path.abspath(os.path.join(d, l["fichier_masque"])))
             rec[cle_de_l_image(l)] = l     # le dernier dossier l'emporte
-    top = lire(a.top_csv)
+    top = lire_csv(a.top_csv)
     manquent = sorted({cle_de_l_image(l) for l in top} - set(rec))
     if manquent:
         sys.exit("STOP : %d image(s) du top sans recadrage, dont %s" % (len(manquent), manquent[:5]))

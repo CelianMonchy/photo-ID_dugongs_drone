@@ -42,11 +42,11 @@ with tempfile.TemporaryDirectory() as t:
     ecrire(base, [dict(video="0003_V", piste="5", animal="dugong9", vol="M57", source="x")])
     s = os.path.join(t, "s")
     P.main(["--top-csv", top, "--recadrages", r1, r2, "--identites-base", base, "--sortie", s])
-    rec = {int(l["image"]): l for l in P.lire(os.path.join(s, "recadrages_orientes.csv"))}
+    rec = {int(l["image"]): l for l in P.lire_csv(os.path.join(s, "recadrages_orientes.csv"))}
     assert sorted(rec) == [1, 2], "1. seules les frames du top"
     assert rec[2]["fichier_recadrage"] == os.path.join(os.path.abspath(r2), "DJI_0001_M5/r_2.png"), "2. le dernier dossier l'emporte"
     assert os.path.isabs(rec[1]["fichier_masque"]) and os.path.join("/ailleurs", rec[1]["fichier_masque"]) == rec[1]["fichier_masque"], "3. chemins absolus, gardés par os.path.join"
-    idt = P.lire(os.path.join(s, "identites_pistes.csv"))
+    idt = P.lire_csv(os.path.join(s, "identites_pistes.csv"))
     assert [(l["video"], l["piste"], l["animal"], l["vol"]) for l in idt] == [("0003_V", "5", "dugong9", "M57"), ("DJI_0001_M5", "1", "inconnu", "M5")], "4. identités : base + nouvelle piste"
     ecrire(top, [dict(video="DJI_0001_M5", piste="1", image=9, temps_s=0.9)])
     try:
@@ -106,7 +106,7 @@ with tempfile.TemporaryDirectory() as t:
     dossier_video(miss, "20251105", "DJI_0001", "MAN_M4_BUKIDE5_M63_F1_2025_P")
     s10 = os.path.join(t, "s10")
     P.main(["--top-csv", top, "--recadrages", r1, "--identites-base", base, "--sortie", s10, "--resultats-racine", miss])
-    assert [(l["video"], l["vol"]) for l in P.lire(os.path.join(s10, "identites_pistes.csv"))][-1] == ("DJI_0001", "M63"), "10. vol lu dans la mission (dernier _M<n>_)"
+    assert [(l["video"], l["vol"]) for l in P.lire_csv(os.path.join(s10, "identites_pistes.csv"))][-1] == ("DJI_0001", "M63"), "10. vol lu dans la mission (dernier _M<n>_)"
     assert stop(os.path.join(t, "s11"), "--resultats-racine", os.path.join(t, "vide")).startswith("STOP") and not os.path.exists(os.path.join(t, "s11")), "11. vidéo introuvable dans les missions -> STOP, rien écrit"
     dossier_video(miss, "20251110", "DJI_0001", "MAN_MIN3_BUKIDE1_M60_F1_2025_F")
     m12 = stop(os.path.join(t, "s12"), "--resultats-racine", miss)
@@ -140,7 +140,7 @@ with tempfile.TemporaryDirectory() as t:
         f.write("video,piste,animal,vol,source\n")
     s14 = os.path.join(t, "s14")
     P.main(["--top-csv", top13, "--recadrages", r13, "--identites-base", seul, "--sortie", s14, "--resultats-racine", miss14])
-    assert [(l["video"], l["piste"], l["animal"], l["vol"]) for l in P.lire(os.path.join(s14, "identites_pistes.csv"))] == [(entier, "5", "inconnu", "M49")], "14. en-tête seul"
+    assert [(l["video"], l["piste"], l["animal"], l["vol"]) for l in P.lire_csv(os.path.join(s14, "identites_pistes.csv"))] == [(entier, "5", "inconnu", "M49")], "14. en-tête seul"
     # 15. cases vides, majuscule, espaces
     sale = os.path.join(t, "sale.csv")
     ecrire(sale, [dict(video="A", piste=str(i), animal=a, vol="M1", source="") for i, a in enumerate(["", "Inconnu", " inconnu ", " dugong9 "])])
@@ -151,7 +151,7 @@ with tempfile.TemporaryDirectory() as t:
     ecrire(top, [dict(video="DJI_0001", piste="1", image=1, temps_s=0.1)])
     dossier_video(os.path.join(t, "man15"), "20251105", "DJI_0001", "MAN_M4_X_M63_F1")
     P.main(["--top-csv", top, "--recadrages", r1, "--identites-base", sale, "--sortie", s15, "--resultats-racine", os.path.join(t, "man15")])
-    assert [l["animal"] for l in P.lire(os.path.join(s15, "identites_pistes.csv"))] == ["inconnu", "inconnu"], "15. fichier écrit pour le matching"
+    assert [l["animal"] for l in P.lire_csv(os.path.join(s15, "identites_pistes.csv"))] == ["inconnu", "inconnu"], "15. fichier écrit pour le matching"
     ecrire(sale, [dict(video="A", piste="1", Animal="dugong9", vol="M1", source="")])
     try:
         lire_identites(sale); m16 = ""

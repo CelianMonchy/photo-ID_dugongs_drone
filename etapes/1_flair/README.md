@@ -29,7 +29,7 @@ Chaque clic dit à SAM 2 « l'animal est ici ». Un clic posé sur un autre anim
 Pour regarder jusqu'à 8 vidéos de tracking côte à côte, ouvrir un carnet sous `photo_id` et lancer :
 
 ```python
-import sys; sys.path.insert(0, "code/outils")
+import sys; sys.path.insert(0, "outils")
 from visionner_videos import grille
 grille(["VIDEO_1", "VIDEO_2"])
 ```
@@ -145,7 +145,7 @@ Le récapitulatif a une ligne par vidéo. Il donne la qualité de la vidéo, les
 cd /marbec-data/megafauna-deep/indonesia/photo_id
 ID=<date>_<vidéo>
 S=resultats/<site>/$ID/${ID}_2_frame_selection
-../venv_sift/bin/python code/etapes/1_flair/stat/viz.py --score $S/${ID}_score/${ID}_scores_simples.csv \
+venv_sift/bin/python etapes/1_flair/stat/viz.py --score $S/${ID}_score/${ID}_scores_simples.csv \
        --recadrages $S/${ID}_recadrages/${ID}_recadrages_orientes.csv --masques $S/${ID}_seuils/${ID}_tous_les_masques_avec_raison.csv \
        --video $ID --sortie divers/figures_$ID
 ```

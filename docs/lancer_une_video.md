@@ -2,7 +2,7 @@
 
 On répète toujours la même boucle :
 
-1. Lancer `python3 code/main.py`. Il ne lance aucun calcul : il affiche la suite.
+1. Lancer `python3 main.py`. Il ne lance aucun calcul : il affiche la suite.
 2. Lire la ligne sous le nom de la vidéo.
 3. Faire ce qu'elle dit.
 4. Recommencer.
@@ -23,13 +23,13 @@ Les exemples prennent la vidéo `DJI_0042`, filmée le 20260508, et les pistes 1
 
 Ouvrir un terminal dans JupyterLab : bouton **+**, puis **Terminal**. Taper les commandes une par une.
 
-Aller dans le dossier de travail :
+Aller dans le dossier de travail. C'est le dossier où le dépôt est copié :
 ```bash
 cd /marbec-data/megafauna-deep/indonesia/photo_id
 ```
 Prendre la dernière version du code :
 ```bash
-git -C code pull --ff-only
+git pull --ff-only
 ```
 
 ### Trouver la vidéo
@@ -61,7 +61,7 @@ On lit les vidéos de Laura, on n'y écrit rien.
 
 Sur une installation neuve seulement, créer les deux tableaux. S'ils existent déjà, ces commandes ne changent rien :
 ```bash
-mkdir -p resultats
+mkdir -p resultats divers
 [ -f resultats/videos_a_traiter.csv ] || echo video,chemin,pistes,verdict > resultats/videos_a_traiter.csv
 [ -f resultats/identites_pistes.csv ] || echo video,piste,animal,vol,source > resultats/identites_pistes.csv
 ```
@@ -74,7 +74,7 @@ grep -qF "$NOM,$VIDEO," resultats/videos_a_traiter.csv || echo "$NOM,$VIDEO,," >
 ## 1. Chercher les animaux
 
 ```bash
-python3 code/main.py
+python3 main.py
 ```
 On lit :
 ```
@@ -96,7 +96,7 @@ Si `tail` répond `No such file`, le calcul n'a pas encore démarré.
 ## 2. Choisir les pistes (vous)
 
 ```bash
-python3 code/main.py
+python3 main.py
 ```
 On lit `OPÉRATEUR : 1. ouvrir le PDF des pistes : …/20260508_DJI_0042_all_masks.pdf`.
 
@@ -114,7 +114,7 @@ Séparer les numéros par un espace, jamais par une virgule. Si aucune piste n'e
 ## 3. Suivre les animaux choisis
 
 ```bash
-python3 code/main.py
+python3 main.py
 ```
 On lit `COMMANDE : sbatch --job-name=flair2_20260508_DJI_0042 … garder 1,3'`. Copier la ligne depuis `sbatch`, la coller, Entrée.
 
@@ -127,7 +127,7 @@ tail -f resultats/*/*_$NOM/*_1_flair_output/*_etape2_*.log
 
 Dans l'explorateur de gauche, ouvrir le dossier `photo_id`. Cliquer sur **+**, puis *Notebook*, puis **Python 3 (ipykernel)**. Coller ceci dans la cellule, avec le nom de la vidéo, puis `Maj+Entrée` :
 ```python
-import sys; sys.path.insert(0, "code/outils")
+import sys; sys.path.insert(0, "outils")
 from visionner_videos import grille
 grille(["DJI_0042"])
 ```
@@ -136,7 +136,7 @@ Regarder toute la vidéo. Le masque coloré reste-t-il sur le bon animal ?
 Si le dossier de travail a été changé avec `PHOTOID_RACINE`, le carnet ne reçoit pas cette variable. Il peut alors montrer une vidéo de l'ancien dossier. Dans ce cas, ouvrir le fichier que `main.py` indique (clic droit → *Download*).
 
 ```bash
-python3 code/main.py
+python3 main.py
 ```
 On lit deux lignes :
 ```
@@ -150,9 +150,9 @@ Recopier une des deux lignes dans le tableau, puis enregistrer. Le dernier nombr
 ## 5. Valider
 
 ```bash
-python3 code/main.py
+python3 main.py
 ```
-On lit `COMMANDE : bash code/etapes/1_flair/lancer_segmentation_etape2.sh 20260508_DJI_0042 valider`.
+On lit `COMMANDE : bash etapes/1_flair/lancer_segmentation_etape2.sh 20260508_DJI_0042 valider`.
 
 Copier depuis `bash`, coller, Entrée. Cette commande efface les images extraites de la vidéo. La vidéo d'origine n'est pas touchée.
 
@@ -161,7 +161,7 @@ Après un `annoter`, la commande finit par `annoter 0:12 1:05`. La lancer de la 
 ## 6. Choisir les meilleures images
 
 ```bash
-python3 code/main.py
+python3 main.py
 ```
 Tout en bas, on lit `SCORE :` puis une ligne `sbatch --job-name=chaine_score …`. La copier, la coller, Entrée. Puis suivre le journal :
 ```bash
@@ -172,7 +172,7 @@ Attendre `=== FIN NORMALE`, puis `Ctrl+C`.
 ## 7. Comparer
 
 ```bash
-python3 code/main.py
+python3 main.py
 ```
 Tout en bas, on lit `SIFT :` puis une ligne qui contient `divers/sift_<date>_<heure>`. La copier, la coller, Entrée. Elle compare les vidéos du tableau, et seulement elles.
 
@@ -188,16 +188,16 @@ Les résultats sont dans ce dossier :
 
 À faire seulement après `aucun` (étape 2) ou `annoter` (étape 4).
 
-1. Après `aucun` seulement : `python3 code/main.py` affiche un `sbatch` qui finit par `aucun`. Le lancer, puis attendre `=== FIN (carnet prêt)` et faire `Ctrl+C` :
+1. Après `aucun` seulement : `python3 main.py` affiche un `sbatch` qui finit par `aucun`. Le lancer, puis attendre `=== FIN (carnet prêt)` et faire `Ctrl+C` :
    ```bash
    tail -f resultats/*/*_$NOM/*_1_flair_output/*_etape2_*.log
    ```
    Après `annoter`, le carnet est déjà prêt : passer au point 2.
-2. Lancer `python3 code/main.py`. Il donne le chemin du carnet `20260508_DJI_0042_annotation.ipynb`. L'ouvrir.
+2. Lancer `python3 main.py`. Il donne le chemin du carnet `20260508_DJI_0042_annotation.ipynb`. L'ouvrir.
 3. Exécuter la 1re cellule (`Maj+Entrée`).
 4. Choisir l'image. Choisir l'animal dans « Je clique sur » (`ind_1`, `ind_2`…). Cliquer sur son corps. Le même `ind_` désigne le même animal sur toutes les images. Le bouton « + individu » en ajoute un. Le bouton « annuler » retire le dernier point.
 5. Exécuter la 2e cellule. Elle enregistre. Sans elle, rien n'est gardé.
-6. Lancer `python3 code/main.py`, puis le `sbatch` qui finit par `points …`. Reprendre ensuite à l'étape 4.
+6. Lancer `python3 main.py`, puis le `sbatch` qui finit par `points …`. Reprendre ensuite à l'étape 4.
 
 ## Ce que veut dire l'affichage
 

@@ -10,6 +10,7 @@ import cv2
 ICI = os.path.dirname(os.path.abspath(__file__))
 sys.path.insert(0, ICI)
 import fonctions_sift as ST
+from fichiers_csv import lire_csv
 sys.path.insert(0, os.path.join(ICI, "..", "..", "config"))
 import chemins
 
@@ -28,10 +29,10 @@ def rassembler_les_images(a):
     """
     # le recadrage et le masque de chaque image, retrouvés par vidéo, piste et numéro
     rec = {(l["video"], str(int(float(l["piste"]))), int(float(l["image"]))): l
-        for l in ST.lire_csv(chemins.fichier(a.recadrages_dossier, "recadrages_orientes.csv"))}
+        for l in lire_csv(chemins.fichier(a.recadrages_dossier, "recadrages_orientes.csv"))}
     # les images à comparer, rangées piste par piste
     notees = {}
-    for l in ST.lire_csv(a.scores_csv):
+    for l in lire_csv(a.scores_csv):
         notees.setdefault(ST.cle_de_la_piste(l["video"], l["piste"]), set()).add((int(float(l["image"])), float(l["temps_s"])))
     images, sans = [], {}
     for k in sorted(notees):

@@ -18,6 +18,15 @@ import main as M
 chemins = M.charger_chemins()
 ancienne = chemins.RACINE
 
+# 0. chemin_du_code : le dépôt copié dans photo_id, ou cloné sous code/
+ancien_rel = chemins.CODE_REL
+chemins.CODE_REL = "."
+assert M.chemin_du_code(chemins, "main.py") == "main.py" and M.chemin_du_code(chemins, "etapes", "x.sh") == "etapes/x.sh"
+chemins.CODE_REL = "code"
+assert M.chemin_du_code(chemins, "etapes", "x.sh") == "code/etapes/x.sh"
+chemins.CODE_REL = ancien_rel
+print("0. chemin_du_code : OK")
+
 
 def bilan(chemins, videos, file_slurm, identites=None):
     """Rend le texte que main.py afficherait pour ces vidéos."""
@@ -39,7 +48,7 @@ with tempfile.TemporaryDirectory() as r:
 
     def voir(pistes="", verdict="", chemin=video):
         """État de la fausse vidéo V1 pour des pistes et un verdict donnés (rend (genre, texte))."""
-        return M.avancement_flair_d_apres_les_fichiers(chemins, dict(video="V1", chemin=chemin, pistes=pistes, verdict=verdict))
+        return M.avancement_flair(chemins, dict(video="V1", chemin=chemin, pistes=pistes, verdict=verdict), set())
 
     def bil(pistes="2,5", verdict="valide 20260101_000001", **k):
         """Texte affiché par main.py pour la seule vidéo V1."""
@@ -52,7 +61,7 @@ with tempfile.TemporaryDirectory() as r:
     assert voir()[0] == "PROBLÈME"                                  # vidéo absente
     ecrire(video)
     genre, commande = voir()
-    assert genre == "COMMANDE" and "code/etapes/1_flair/lancer_segmentation_etape1.sh" in commande
+    assert genre == "COMMANDE" and "etapes/1_flair/lancer_segmentation_etape1.sh" in commande
     assert shlex.split(shlex.split(commande)[-1])[3] == video       # un chemin avec espace est transmis intact
     assert voir(chemin=os.path.relpath(video, r))[0] == "COMMANDE"  # chemin relatif à photo_id accepté
     sortie = chemins.flair("V1", video)
@@ -120,7 +129,7 @@ with tempfile.TemporaryDirectory() as r:
     #    reflets.
     #    Pourquoi : un score plus ancien que les masques, ou fait sans le filtre des reflets, n'est pas celui de la
     #    méthode actuelle ; il n'est pas compté.
-    assert "code/etapes/2_frame_selection/lancer_selection.sh" in bil()
+    assert "etapes/2_frame_selection/lancer_selection.sh" in bil()
     assert "file SLURM non consultée" in bil(file=None)
     assert "lancer_selection.sh" not in bil(file={"chaine_score"})
     assert "travail dans la file" in bil(file={"flair2_20260101_V1"})
@@ -155,7 +164,7 @@ with tempfile.TemporaryDirectory() as r:
     ident = os.path.join(r, "identites.csv")
     ecrire(ident, "video,piste,animal,vol,source\n")
     avec = bil(identites=ident)
-    assert "code/etapes/4_matching/lancer_appariement.sh" in avec and f"{ident} 20260101_V1" in avec, avec
+    assert "etapes/4_matching/lancer_appariement.sh" in avec and f"{ident} 20260101_V1" in avec, avec
     assert "lancer_appariement.sh" not in bil(file={"sift"}, identites=ident)
     sift = os.path.join(r, "divers", "sift_x")
     ecrire(os.path.join(sift, "top10_fusion.csv"), "video,piste,image\n20260101_V1,2,1\n", 2000)

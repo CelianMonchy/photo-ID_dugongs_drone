@@ -6,8 +6,13 @@
 set -e
 nom=$1; mode=$2; valeur=${3:-}   # pour le mode annoter, valeur = première image, les suivantes sont les arguments restants
 [ -n "$nom" ] && { [ "$mode" = "aucun" ] || [ "$mode" = "valider" ] || [ -n "$valeur" ]; } || { echo "Usage : bash lancer_segmentation_etape2.sh <nom> garder <n,n> | aucun | annoter <images> | points <fichier> | valider" >&2; exit 2; }
-CODE=$(cd "$(dirname "$0")" && pwd)          # code/etapes/1_flair
-PY=$HOME/venv_flair/bin/python
+CODE=$(cd "$(dirname "$0")" && pwd)          # <dépôt>/etapes/1_flair
+RACINE=$(python3 "$CODE/../../config/chemins.py" racine)   # le dossier de travail photo_id
+PY=${PY_FLAIR:-$RACINE/venv_flair/bin/python}              # environnement FLAIR : dans photo_id, sinon dans le HOME
+[ -x "$PY" ] || PY=$HOME/venv_flair/bin/python
+[ -x "$PY" ] || { echo "STOP : python de FLAIR introuvable ($RACINE/venv_flair ou $HOME/venv_flair). Voir README, Installer, ou PY_FLAIR=/chemin/python." >&2; exit 6; }
+PY_SIFT=${PY_SIFT:-$RACINE/venv_sift/bin/python}           # environnement des autres étapes
+[ -x "$PY_SIFT" ] || { echo "STOP : python de SIFT introuvable : $PY_SIFT. Voir README, Installer, ou PY_SIFT=/chemin/python." >&2; exit 6; }
 D=$("$PY" "$CODE/../../config/chemins.py" flair "$nom")          # <date>_<nom>_1_flair_output de la vidéo (déjà créé par l'étape 1)
 ID=$("$PY" "$CODE/../../config/chemins.py" id "$nom")            # <date>_<nom> : devant tous les noms
 IMAGES=$("$PY" "$CODE/../../config/chemins.py" images "$nom")    # <date>_<nom>_images_1920
@@ -29,9 +34,9 @@ case "$mode" in
              echo "=== FIN (validé) ($(date '+%H:%M:%S'))" >> "$journal"; exit 0;;
     *) echo "mode inconnu" >&2; exit 2;;
 esac
-"$CODE/../../../venv_sift/bin/python" -u "$CODE/stat/infos_masques.py" "$nom" < /dev/null >> "$journal" 2>&1
+"$PY_SIFT" -u "$CODE/stat/infos_masques.py" "$nom" < /dev/null >> "$journal" 2>&1
 echo "etape2 $(( $(date +%s) - debut_s ))" >> "$D/${ID}_temps_traitement.txt"   # FLAIR étape 2 + infos_masques
-"$CODE/../../../venv_sift/bin/python" -u "$CODE/stat/recap_videos.py" "$nom" < /dev/null >> "$journal" 2>&1 || echo "=== recap_videos.py en échec (voir ci-dessus)" >> "$journal"
+"$PY_SIFT" -u "$CODE/stat/recap_videos.py" "$nom" < /dev/null >> "$journal" 2>&1 || echo "=== recap_videos.py en échec (voir ci-dessus)" >> "$journal"
 # Images temporaires de la vidéo de tracking : effacées seulement si les résultats finaux existent
 if [ "${GARDER_IMAGES:-0}" != 1 ] && [ -s "$D/${ID}_tracked.mp4" ]; then
     echo "images de la vidéo de tracking effacées : $D/${ID}_tracked ; images 1920 GARDÉES jusqu'à « valider » : $IMAGES" >> "$journal"

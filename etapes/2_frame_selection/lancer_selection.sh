@@ -5,8 +5,10 @@
 # Usage  : bash lancer_selection.sh <nom> [<nom> ...]
 set -e
 [ $# -gt 0 ] || { echo "Usage : bash lancer_selection.sh <nom> [<nom> ...]" >&2; exit 2; }
-CODE=$(cd "$(dirname "$0")" && pwd)          # code/etapes/2_frame_selection
-PY=${PY:-$CODE/../../../venv_sift/bin/python}   # photo_id/venv_sift (requirements.txt)
+CODE=$(cd "$(dirname "$0")" && pwd)          # <dépôt>/etapes/2_frame_selection
+RACINE=$(python3 "$CODE/../../config/chemins.py" racine)   # le dossier de travail photo_id
+PY=${PY:-$RACINE/venv_sift/bin/python}                     # photo_id/venv_sift (requirements.txt)
+[ -x "$PY" ] || { echo "STOP : python introuvable : $PY. Voir README, Installer, ou PY=/chemin/python." >&2; exit 6; }
 dossier() { "$PY" "$CODE/../../config/chemins.py" "$1" "$2"; }   # dossier d'une étape pour une vidéo
 # une sélection finie et plus récente que les masques est gardée telle quelle
 ident() { "$PY" "$CODE/../../config/chemins.py" id "$1"; }       # <date>_<nom> : devant tous les noms

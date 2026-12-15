@@ -7,19 +7,24 @@ import glob
 import json
 import os
 import re
+import shutil
 import subprocess
 import sys
 import tempfile
 
-# RACINE = le dossier de travail « photo_id » : ce dépôt y est cloné sous le nom code/, et on lance tout depuis lui.
-# Les vidéos et les classeurs de Laura sont à côté, dans ../Data/MAN : on les lit, on n'y écrit jamais.
-# Pour travailler ailleurs (ordinateur, essai) : variable d'environnement PHOTOID_RACINE.
-RACINE = os.environ.get("PHOTOID_RACINE") or next(
-    (r for r in ("/marbec-data/megafauna-deep/indonesia/photo_id", os.path.expanduser("~/dugong-data/indonesia/photo_id")) if os.path.isdir(r)),
-    "/marbec-data/megafauna-deep/indonesia/photo_id")
+# DEPOT = le dossier de ce dépôt. RACINE = le dossier de travail « photo_id » : résultats, journaux, environnements Python.
+# Le dépôt est copié dans photo_id, ou cloné dans photo_id sous le nom code/ : dans les deux cas RACINE se trouve seul.
+# Pour travailler ailleurs : variable d'environnement PHOTOID_RACINE.
+DEPOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
+RACINE = os.environ.get("PHOTOID_RACINE") or (os.path.dirname(DEPOT) if os.path.basename(DEPOT) == "code" else DEPOT)
+CODE_REL = os.path.relpath(DEPOT, RACINE)      # « . » ou « code » : où est le dépôt, vu de RACINE
+if CODE_REL.startswith(".."):                  # dépôt hors de RACINE : on écrit son chemin complet
+    CODE_REL = DEPOT
 CHECKPOINTS = os.path.join(RACINE, "checkpoints")       # poids de SAM 2
+# Vidéos et classeurs de Laura : à côté de photo_id, dans ../Data/MAN. On les lit, on n'y écrit jamais.
+# Variable d'environnement PHOTOID_DONNEES pour un autre emplacement.
+DONNEES = os.environ.get("PHOTOID_DONNEES") or os.path.normpath(os.path.join(RACINE, "..", "Data", "MAN"))
 # Noms des dossiers : les fonctions les joignent à RACINE au moment de l'appel
-DONNEES_REL = os.path.join("..", "Data", "MAN")     # classeurs de Laura (les vidéos restent chez elle, jamais touchées)
 RESULTATS_REL = "resultats"                         # résultats : <site>/<date>_<vidéo>/<date>_<vidéo>_<numéro>_<étape>
 # ce qui n'appartient à aucune vidéo (matching entre toutes les vidéos, journaux SLURM)
 DIVERS_REL = "divers"
@@ -27,7 +32,6 @@ DIVERS_REL = "divers"
 VIDEOS_REL = os.path.join(RESULTATS_REL, "videos_a_traiter.csv")
 # identités déjà connues (video,piste,animal,vol,source), pour SIFT et matching
 IDENTITES_REL = os.path.join(RESULTATS_REL, "identites_pistes.csv")
-DONNEES = os.path.normpath(os.path.join(RACINE, DONNEES_REL))
 RESULTATS = os.path.join(RACINE, RESULTATS_REL)
 # classeurs des vols (annotation manuelle)
 CLASSEURS = {"sangihe": os.path.join(DONNEES, "Sangihe-island_MAN_flights.xlsx"),
@@ -136,23 +140,6 @@ def identifiant(nom, video=None):
     return os.path.basename(dossier_video(nom, video))
 
 
-def id_du_dossier(dossier):
-    """Lit l'identifiant de la vidéo dans le chemin d'un dossier ou d'un fichier sous resultats/<site>/.
-
-    Args:
-        dossier (str): chemin sous resultats/<site>/<date>_<nom>/.
-
-    Returns:
-        str: l'identifiant <date>_<nom> ; "" si le chemin n'est pas dans un dossier de vidéo (matching entre vidéos, divers).
-    """
-    morceaux = os.path.abspath(dossier).split(os.sep)
-    if RESULTATS_REL in morceaux:
-        i = morceaux.index(RESULTATS_REL) + 2          # resultats / <site> / <date>_<nom>
-        if i < len(morceaux) and IDENTIFIANT.match(morceaux[i]):
-            return morceaux[i]
-    return ""
-
-
 def fichier(dossier, suffixe):
     """Donne le chemin d'un fichier ou sous-dossier de vidéo : <dossier>/<date>_<nom>_<suffixe>.
 
@@ -163,20 +150,13 @@ def fichier(dossier, suffixe):
     Returns:
         str: le chemin ; hors d'un dossier de vidéo, le suffixe est gardé tel quel (pas d'identifiant à mettre).
     """
-    ident = id_du_dossier(dossier)
+    morceaux = os.path.abspath(dossier).split(os.sep)
+    ident = ""
+    if RESULTATS_REL in morceaux:          # resultats / <site> / <date>_<nom>
+        i = morceaux.index(RESULTATS_REL) + 2
+        if i < len(morceaux) and IDENTIFIANT.match(morceaux[i]):
+            ident = morceaux[i]
     return os.path.join(dossier, f"{ident}_{suffixe}" if ident else suffixe)
-
-
-def nom_depuis_dossier(dossier_flair):
-    """Retrouve l'identifiant d'une vidéo à partir de son dossier 1_flair_output.
-
-    Args:
-        dossier_flair (str): chemin <...>/<date>_<nom>/1_flair_output.
-
-    Returns:
-        str: l'identifiant <date>_<nom>, ex. 20260327_DJI_0356 (clé d'une vidéo : deux dates peuvent avoir le même nom).
-    """
-    return os.path.basename(os.path.dirname(dossier_flair))
 
 
 def dossier(etape, nom, video=None):
@@ -250,6 +230,16 @@ def _test():
     ailleurs = subprocess.run([sys.executable, "-B", "-c", "import chemins; print(chemins.RESULTATS, chemins.DONNEES)"], text=True, capture_output=True,
                               cwd=os.path.dirname(os.path.abspath(__file__)), env=dict(os.environ, PHOTOID_RACINE="/x/indonesia/photo_id")).stdout.split()
     assert ailleurs == ["/x/indonesia/photo_id/resultats", "/x/indonesia/Data/MAN"], ailleurs     # PHOTOID_RACINE déplace tout
+    # le dépôt copié dans photo_id, ou cloné dans photo_id sous le nom code/ : RACINE se trouve seul
+    sans_variable = {k: v for k, v in os.environ.items() if k not in ("PHOTOID_RACINE", "PHOTOID_DONNEES")}
+    with tempfile.TemporaryDirectory() as t:
+        for depot, racine, code in (("photo_id", "photo_id", "."), (os.path.join("photo_id", "code"), "photo_id", "code")):
+            os.makedirs(os.path.join(t, depot, "config"))
+            shutil.copy(os.path.abspath(__file__), os.path.join(t, depot, "config", "chemins.py"))
+            lu = subprocess.run([sys.executable, "-B", "-c", "import chemins; print(chemins.RACINE, chemins.CODE_REL, chemins.DONNEES)"],
+                                text=True, capture_output=True, env=sans_variable, cwd=os.path.join(t, depot, "config")).stdout.split()
+            base = os.path.realpath(t)
+            assert lu == [os.path.join(base, racine), code, os.path.join(base, "Data", "MAN")], (depot, lu)
     chez_laura = "/x/Sangihe-island-monitoring/Scientific/20251105/Bukide/Dika/MAN_X_M1/V1.MP4"
     assert depuis_video(chez_laura) == ("sangihe", "20251105") and mission(chez_laura) == "MAN_X_M1"
     assert depuis_video("/x/Um-island-monitoring/Scientific/20260101/Um/MAN_UM_M2/V1.MP4") == ("um", "20260101")
@@ -265,10 +255,8 @@ def _test():
         assert flair("V1") == os.path.join(v1, "20251105_V1_1_flair_output")
         assert images_1920("V1") == os.path.join(flair("V1"), "20251105_V1_images_1920")
         assert identifiant("V1") == "20251105_V1" and identifiant("V2", chez_laura) == "20251105_V2"
-        assert id_du_dossier(flair("V1")) == "20251105_V1" and id_du_dossier(os.path.join(r, "divers", "x")) == ""
         assert fichier(flair("V1"), "recap.csv") == os.path.join(flair("V1"), "20251105_V1_recap.csv")
         assert fichier(os.path.join(r, "divers", "x"), "recap.csv") == os.path.join(r, "divers", "x", "recap.csv")
-        assert nom_depuis_dossier(flair("V1")) == "20251105_V1"
         assert video_d_origine("V1") == ""                                    # temps.json pas encore écrit
         with open(fichier(flair("V1"), "temps.json"), "w") as f:
             json.dump({"video": chez_laura}, f)
@@ -292,9 +280,12 @@ if __name__ == "__main__":
     if sys.argv[1:] == ["--test"]:
         _test()
         sys.exit()
+    if sys.argv[1:] == ["racine"]:
+        print(RACINE)
+        sys.exit()
     if len(sys.argv) < 3 or sys.argv[1] not in tuple(ETAPES) + ("images", "id"):
         sys.exit("Usage : python chemins.py <flair|selection|sift|matching|images|id> <nom> [chemin de la "
-                 "vidéo]  |  --test")
+                 "vidéo]  |  racine  |  --test")
     video = sys.argv[3] if len(sys.argv) > 3 else None
     if sys.argv[1] == "id":
         print(identifiant(sys.argv[2], video))

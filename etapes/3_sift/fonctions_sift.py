@@ -3,9 +3,12 @@ Entrée : des recadrages et leurs masques.
 Sortie : les points-clés d'une image et le nombre d'inliers entre deux images.
 Usage  : importé par les programmes des étapes 3 et 4.
 """
-import csv, sys
+import csv, os, sys
 import numpy as np
 import cv2
+
+sys.path.insert(0, os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", "..", "config"))
+from fichiers_csv import lire_csv
 
 cv2.setNumThreads(0)      # un seul fil par processus : OpenCV multi-fil + fork peut bloquer les processus enfants
 # points-clés : 7 px au plus, puis les 100 les plus contrastés (réponse SIFT)
@@ -194,19 +197,6 @@ def categorie_de_la_paire(a, b):
     if a["animal"] == b["animal"]:
         return "B1" if a["vol"] == b["vol"] else "B2"
     return "D"
-
-
-def lire_csv(chemin):
-    """Lit un fichier CSV.
-
-    Args:
-        chemin (str): fichier CSV.
-
-    Returns:
-        list[dict]: ses lignes.
-    """
-    with open(chemin, encoding="utf-8", newline="") as f:
-        return list(csv.DictReader(f))
 
 
 def lire_identites(chemin):
