@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """Rôle   : le récapitulatif de FLAIR : une ligne par vidéo.
 Entrée : les fichiers de 1_flair_output/ et le classeur des vols (.xlsx, lecture seule).
-Sortie : <date>_<nom>_recap.csv et photo_id/recap_videos.csv.
+Sortie : <date>_<nom>_recap.csv et resultats/recap_videos.csv.
 Usage  : python recap_videos.py <nom>
 """
 import csv

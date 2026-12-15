@@ -9,7 +9,7 @@ Une piste contient souvent plus de mille images, et beaucoup sont inutilisables 
 ## Lancer
 
 ```
-cd /marbec-data/megafauna-deep/truel/indonesia
+cd /marbec-data/megafauna-deep/indonesia/photo_id
 bash code/etapes/2_frame_selection/lancer_selection.sh <vidéo> [<vidéo> ...]
 ```
 
@@ -166,7 +166,7 @@ Limites :
 
 - Un masque en deux parties reliées n'est mesuré que sur la plus grande.
 - Les images retenues sont parfois presque identiques entre elles.
-- Le dépôt doit être cloné comme `truel/indonesia/code`.
+- Le dépôt doit être cloné comme `photo_id/code`.
 
 Idées pour la suite, pas encore dans le code :
 

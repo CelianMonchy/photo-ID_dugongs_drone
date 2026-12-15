@@ -20,7 +20,7 @@ import chemins  # arborescence par date : config/chemins.py
 # RÉGLAGES : le nom de la vidéo (donné en ligne de commande) fixe tous les chemins, comme dans segmenter_la_video.py
 # ------------------------------------------------------------------------------------------------------------
 parser = argparse.ArgumentParser(description="Mesure le masque et la boîte de chaque individu, image par image.")
-parser.add_argument("nom", help="nom de la vidéo, ou son identifiant <date>_<nom> (dossier photo_id/<site>/<date>_<nom>/<date>_<nom>_1_flair_output)")
+parser.add_argument("nom", help="nom de la vidéo, ou son identifiant <date>_<nom> (dossier resultats/<site>/<date>_<nom>/<date>_<nom>_1_flair_output)")
 parser.add_argument("--masques",
                     help="dossier des masques, dans le dossier de la vidéo (défaut : <date>_<nom>_masques_gardes)")
 args = parser.parse_args()

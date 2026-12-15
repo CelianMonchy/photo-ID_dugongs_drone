@@ -9,10 +9,10 @@ set -e
 [ $# -ge 3 ] || { echo "Usage : bash lancer_appariement.sh <sortie> <identites.csv> <nom> [<nom> ...]" >&2; exit 2; }
 SORTIE=$1; IDENT=$2; shift 2
 CODE=$(cd "$(dirname "$0")/.." && pwd)                # code/etapes
-PY=${PY:-$CODE/../../../venv_sift/bin/python}   # truel/venv_sift (requirements.txt) ; OpenCV 5.0 de venv_flair fait échouer SIFT
+PY=${PY:-$CODE/../../venv_sift/bin/python}   # photo_id/venv_sift (requirements.txt) ; OpenCV 5.0 de venv_flair fait échouer SIFT
 chemin() { "$PY" -c 'import sys; sys.path.insert(0, sys.argv[1]); import chemins; print(getattr(chemins, sys.argv[2]))' "$CODE/../config" "$1"; }   # chemins lus dans config/chemins.py
 dossier() { "$PY" "$CODE/../config/chemins.py" "$1" "$2"; }   # dossier d'une étape pour une vidéo
-ROOT=$(chemin RACINE); RESULTATS=$(chemin RESULTATS)      # truel/indonesia ; truel/indonesia/photo_id
+ROOT=$(chemin RACINE); RESULTATS=$(chemin RESULTATS)      # photo_id ; photo_id/resultats
 cd "$ROOT"
 [ -e "$SORTIE" ] && { echo "STOP : $SORTIE existe déjà (rien n'est écrasé)." >&2; exit 3; }
 [ -f "$IDENT" ] || { echo "STOP : fichier introuvable : $IDENT" >&2; exit 4; }

@@ -33,7 +33,7 @@ def fabriquer(racine, nom, vol, morceaux=1):
     video = os.path.join(racine, "laura", "Sangihe-island-monitoring", "Scientific", "20260101", "Bukide",
                          "MAN_X_%s_F1" % vol, nom + ".MP4")
     ident = "20260101_" + nom
-    flair = os.path.join(racine, "photo_id", "sangihe", ident, ident + "_1_flair_output")
+    flair = os.path.join(racine, "resultats", "sangihe", ident, ident + "_1_flair_output")
     masques = os.path.join(flair, ident + "_masques_gardes")
     infos = os.path.join(flair, ident + "_infos_masques")
     for d in (os.path.dirname(video), masques, infos):
@@ -71,13 +71,13 @@ def lire(chemin):
 
 
 with tempfile.TemporaryDirectory() as t:
-    ENV = dict(os.environ, PHOTOID_TRUEL=t, PY=sys.executable, PYTHONDONTWRITEBYTECODE="1")
+    ENV = dict(os.environ, PHOTOID_RACINE=os.path.join(t, "indonesia"), PY=sys.executable, PYTHONDONTWRITEBYTECODE="1")
     racine = os.path.join(t, "indonesia")
     fabriquer(racine, "V1", "M1")
     fabriquer(racine, "V2", "M2")
     fabriquer(racine, "V3", "M3", morceaux=2)
     ID = lambda nom: "20260101_" + nom
-    dossier = lambda nom, etape: os.path.join(racine, "photo_id", "sangihe", ID(nom), ID(nom) + "_" + etape)
+    dossier = lambda nom, etape: os.path.join(racine, "resultats", "sangihe", ID(nom), ID(nom) + "_" + etape)
     dedans = lambda nom, etape, *p: os.path.join(dossier(nom, etape), *[ID(nom) + "_" + x for x in p])
 
     # 1. étape 2 : chaque vidéo reçoit sa sélection ; une vidéo sans image retenue ne bloque pas les autres
@@ -100,7 +100,7 @@ with tempfile.TemporaryDirectory() as t:
     print("2. rien n'est écrasé : OK")
 
     # 3. étapes 3 et 4 : SIFT dans le dossier de chaque vidéo, puis un top 5 par vidéo avec ses seules pistes
-    identites = os.path.join(racine, "photo_id", "identites_pistes.csv")
+    identites = os.path.join(racine, "resultats", "identites_pistes.csv")
     with open(identites, "w") as f:
         f.write("video,piste,animal,vol,source\n20260101_V1,1,A,M1,test\n")
     r = lancer(APPARIEMENT, "divers/sift_a", identites, "V1", "V2")

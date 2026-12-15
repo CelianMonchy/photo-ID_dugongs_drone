@@ -150,29 +150,29 @@ Personne n'a encore vérifié ces paires : ce ne sont **pas des identités**.
 Un seul programme à lancer, `main.py`. Pour chaque vidéo, il regarde ce qui est déjà fait et affiche la suite. La procédure complète, commande par commande, est dans le guide [Lancer une vidéo, pas à pas](docs/lancer_une_video.md).
 
 ```
-cd /marbec-data/megafauna-deep/truel/indonesia
+cd /marbec-data/megafauna-deep/indonesia/photo_id
 python3 code/main.py             # affiche la suite, ne lance rien
 python3 code/main.py --executer  # lance aussi les calculs (commandes sbatch), un par un
 ```
 
-`code/` est ce dépôt, cloné sous ce nom dans `truel/indonesia` et mis à jour avec `git pull` :
+`photo_id` est le dossier de travail. Le dépôt y est cloné sous le nom `code` et se met à jour avec `git pull` :
 
 ```
 git clone https://github.com/tanguyruel/photo-identification-dugongs-drone.git code
 ```
 
-Le dossier qui contient `indonesia/` se change avec la variable `PHOTOID_TRUEL`.
+Pour travailler ailleurs (ordinateur, essai), on donne ce dossier de travail avec la variable `PHOTOID_RACINE`. Les vidéos de Laura doivent alors être dans `../Data/MAN`.
 
 ### À savoir avant de lancer
 
-- Tout se lance depuis `truel/indonesia`, sur Marbec-GPU : les programmes y cherchent les vidéos et les résultats.
+- Tout se lance depuis `indonesia/photo_id`, sur Marbec-GPU : les programmes y cherchent les résultats, et les vidéos dans `../Data/MAN`.
 - FLAIR a son propre environnement Python (`venv_flair`), les autres étapes utilisent `venv_sift` (voir [Installer](#installer)).
 - La sélection, SIFT et le matching n'écrasent aucun résultat : ils refusent un dossier qui existe déjà, ou mettent l'ancien de côté (`_ancien_<date>`). En revanche, relancer l'étape 2 de FLAIR remplace ses masques gardés et sa vidéo de tracking.
 - Valider le tracking efface les images extraites de la vidéo (la vidéo d'origine n'est jamais touchée) et les masques proposés non gardés (`<date>_<vidéo>_masques_proposes`) : on ne peut plus cliquer l'animal ni changer de pistes sans refaire l'étape 1 de FLAIR. Les masques gardés (`<date>_<vidéo>_masques_gardes`) restent. Cette commande se tape à la main.
 
 ### Les deux fichiers à remplir
 
-Ils sont dans `photo_id/`, hors du dépôt : on les modifie sans toucher au code. Pour un nouveau projet, partir des exemples [videos_a_traiter.csv](docs/exemples/videos_a_traiter.csv) et [identites_pistes.csv](docs/exemples/identites_pistes.csv). Leurs noms sont inventés : les remplacer, et ne pas écraser un fichier déjà rempli.
+Ils sont dans `resultats/`, hors du dépôt : on les modifie sans toucher au code. Pour un nouveau projet, partir des exemples [videos_a_traiter.csv](docs/exemples/videos_a_traiter.csv) et [identites_pistes.csv](docs/exemples/identites_pistes.csv). Leurs noms sont inventés : les remplacer, et ne pas écraser un fichier déjà rempli.
 
 `videos_a_traiter.csv`, une ligne par vidéo :
 
@@ -184,7 +184,7 @@ DJI_0042,/marbec-data/megafauna-deep/indonesia/Data/MAN/Sangihe-island-monitorin
 | Colonne | À écrire | Ce que `main.py` en fait |
 |---|---|---|
 | `video` | le nom du fichier vidéo, ex. `DJI_0042` (lettres, chiffres, `_`, `-`) | précédé de la date lue dans `chemin`, il nomme les dossiers et les résultats |
-| `chemin` | le fichier vidéo, depuis `truel/indonesia` ou en chemin complet | il le lit sur place |
+| `chemin` | le fichier vidéo, en chemin complet ou depuis `photo_id` | il le lit sur place |
 | `pistes` | rien au départ | il propose l'étape 1 de FLAIR, puis demande le choix |
 | | `2 5` | il propose l'étape 2 avec ces pistes |
 | | `aucun` | il propose l'étape 2, qui prépare le carnet de clics |
@@ -198,7 +198,7 @@ DJI_0042,/marbec-data/megafauna-deep/indonesia/Data/MAN/Sangihe-island-monitorin
 
 | Colonne | À écrire | Ce qu'il change |
 |---|---|---|
-| `video` | `<date>_<vidéo>`, le nom du dossier de la vidéo sous `photo_id/` | un nom sans la date, qui peut désigner une vidéo comparée, arrête le calcul |
+| `video` | `<date>_<vidéo>`, le nom du dossier de la vidéo sous `resultats/` | un nom sans la date, qui peut désigner une vidéo comparée, arrête le calcul |
 | `piste` | le numéro de la piste dans cette vidéo | |
 | `animal` | le nom de l'animal, ou `inconnu` | voir ci-dessous |
 | `vol` | le numéro du vol (`M171`) | il distingue « même vol » et « autre vol » |
@@ -230,7 +230,7 @@ Un calcul tué sans message reste en `ATTENTE` : renommer son journal en `.log.e
 
 | Étape | Fichier à regarder | Contenu |
 |---|---|---|
-| 1 | `photo_id/recap_videos.csv` | une ligne par vidéo : qualité de la vidéo, temps de calcul, nombre de pistes |
+| 1 | `resultats/recap_videos.csv` | une ligne par vidéo : qualité de la vidéo, temps de calcul, nombre de pistes |
 | 2 | `…_2_frame_selection/…_score/…_top10_par_piste.csv` | les images retenues, avec leurs 4 notes, le score et le rang |
 | 3 | `…_3_sift_output/…_points/…_planches/` | les meilleures paires de chaque piste, un trait par point commun |
 | 4 | `…_4_matching_output/…_top5_<lancement>.csv` | pour chaque piste de la vidéo, ses 5 meilleures paires avec d'autres pistes |
@@ -269,18 +269,19 @@ Côté données, chaque vidéo a son dossier, avec un sous-dossier par étape.
 
 ```
 indonesia/
-├── code/                          ce dépôt
-├── data/man/                      les classeurs de Laura ; les vidéos restent chez elle (Data/MAN), jamais touchées
-├── photo_id/
-│   ├── videos_a_traiter.csv
-│   ├── identites_pistes.csv
-│   ├── recap_videos.csv
-│   └── <site>/<date>_<vidéo>/     date du vol (AAAAMMJJ, lue dans Scientific/AAAAMMJJ chez Laura) + nom de la vidéo
-│       ├── …_1_flair_output/      masques, PDF, vidéo de tracking
-│       ├── …_2_frame_selection/   images retenues, recadrages
-│       ├── …_3_sift_output/       points communs dans chaque piste
-│       └── …_4_matching_output/   top 5 des pistes de la vidéo
-└── divers/                        matching complet, journaux
+├── Data/MAN/                      les vidéos et les classeurs de Laura, jamais touchés
+└── photo_id/                      le dossier de travail : on lance tout depuis lui
+    ├── code/                      ce dépôt
+    ├── resultats/
+    │   ├── videos_a_traiter.csv
+    │   ├── identites_pistes.csv
+    │   ├── recap_videos.csv
+    │   └── <site>/<date>_<vidéo>/     date du vol (AAAAMMJJ, lue dans Scientific/AAAAMMJJ chez Laura) + nom de la vidéo
+    │       ├── …_1_flair_output/      masques, PDF, vidéo de tracking
+    │       ├── …_2_frame_selection/   images retenues, recadrages
+    │       ├── …_3_sift_output/       points communs dans chaque piste
+    │       └── …_4_matching_output/   top 5 des pistes de la vidéo
+    └── divers/                    matching complet, journaux
 ```
 
 Seul le matching compare des vidéos entre elles. Le tableau de toutes les pistes et les fichiers de calcul sont dans `divers/sift_<date>/`.
@@ -303,9 +304,9 @@ Les tests passent avec les versions de `requirements.txt` sur l'ordinateur, sur 
 - Sur un ordinateur (étapes 2 à 4 et tests) : `pip install -r requirements.txt`, avec Python 3.14.
 - Sur Marbec-GPU, deux environnements Python :
   - `~/venv_flair` pour FLAIR (versions dans `requirements-serveur-venv_flair.txt`) ;
-  - `truel/venv_sift` pour tout le reste, mêmes versions que sur l'ordinateur. À créer une fois :
-    `python3 -m venv /marbec-data/megafauna-deep/truel/venv_sift && /marbec-data/megafauna-deep/truel/venv_sift/bin/pip install -r <(grep -vE '^(ipykernel|jupyterlab)==' requirements.txt)`
-- Pour FLAIR, il faut aussi les poids de SAM 2 (`truel/indonesia/checkpoints/sam2_hiera_large.pt`, environ 900 Mo, [lien officiel de Meta](https://dl.fbaipublicfiles.com/segment_anything_2/072824/sam2_hiera_large.pt)) et, pour le carnet de clics, le noyau Jupyter `flair` :
+  - `resultats/venv_sift` pour tout le reste, mêmes versions que sur l'ordinateur. À créer une fois :
+    `python3 -m venv /marbec-data/megafauna-deep/indonesia/photo_id/venv_sift && /marbec-data/megafauna-deep/indonesia/photo_id/venv_sift/bin/pip install -r <(grep -vE '^(ipykernel|jupyterlab)==' requirements.txt)`
+- Pour FLAIR, il faut aussi les poids de SAM 2 (`resultats/checkpoints/sam2_hiera_large.pt`, environ 900 Mo, [lien officiel de Meta](https://dl.fbaipublicfiles.com/segment_anything_2/072824/sam2_hiera_large.pt)) et, pour le carnet de clics, le noyau Jupyter `flair` :
   `~/venv_flair/bin/python -m ipykernel install --user --name flair`
 
 </details>
@@ -321,7 +322,7 @@ bash tests/tester_tout.sh
 Sur Marbec-GPU, le Python du serveur n'a pas les bibliothèques et les tests échouent : il faut donner celui de `venv_sift`.
 
 ```
-bash tests/tester_tout.sh /marbec-data/megafauna-deep/truel/venv_sift/bin/python
+bash tests/tester_tout.sh /marbec-data/megafauna-deep/indonesia/photo_id/venv_sift/bin/python
 ```
 
 Les programmes sont rejoués sur de petites images dessinées exprès, dont on connaît la bonne réponse. Si tout affiche `OK`, ce que les tests couvrent marche encore (FLAIR, qui demande un GPU, n'est pas testé). Cela prend une minute et demie, ne touche pas aux vraies données, et GitHub le refait à chaque envoi.

@@ -8,7 +8,7 @@ Pour chaque piste, on cherche les images d'autres pistes qui lui ressemblent le 
 
 ## Lancer
 
-`main.py` affiche la commande quand les images sont prêtes et que `photo_id/identites_pistes.csv` existe :
+`main.py` affiche la commande quand les images sont prêtes et que `resultats/identites_pistes.csv` existe :
 
 ```
 bash code/etapes/4_matching/lancer_appariement.sh <sortie> <identites.csv> <vidéo> [<vidéo> ...]
@@ -56,7 +56,7 @@ Le lanceur dessine aussi les paires, avec un trait vert par point commun. Elles 
 Chaque paire a son nombre d'inliers écrit au début de son titre. Pour refaire les dessins d'un ancien lancement :
 
 ```
-cd /marbec-data/megafauna-deep/truel/indonesia
+cd /marbec-data/megafauna-deep/indonesia/photo_id
 ../venv_sift/bin/python code/etapes/4_matching/planches_paires.py <sortie> [--echelle 1.0]
 ```
 

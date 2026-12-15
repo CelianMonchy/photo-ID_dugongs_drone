@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 """Rôle   : le seul programme à lancer : dit la prochaine étape de chaque vidéo.
-Entrée : videos_a_traiter.csv et les dossiers des vidéos (photo_id/).
+Entrée : videos_a_traiter.csv et les dossiers des vidéos (resultats/).
 Sortie : à l'écran, les commandes et les choix à faire ; rien n'est lancé sans --executer.
 Usage  : python3 code/main.py [--executer]
 """
@@ -18,14 +18,14 @@ import sys
 
 sys.dont_write_bytecode = True   # importer chemins.py ne doit rien écrire à côté du code
 
-# L'OPÉRATEUR remplit un fichier HORS DU DÉPÔT, photo_id/videos_a_traiter.csv (chemins.VIDEOS_REL), une ligne par vidéo :
+# L'OPÉRATEUR remplit un fichier HORS DU DÉPÔT, resultats/videos_a_traiter.csv (chemins.VIDEOS_REL), une ligne par vidéo :
 #   video   : nom unique « numéro_vol » (lettres, chiffres, _ ou -), ex. DJI_0042_M171
-#   chemin  : fichier vidéo chez Laura (Data/MAN/.../Scientific/AAAAMMJJ/...), relatif à truel/indonesia ou absolu
+#   chemin  : fichier vidéo chez Laura (Data/MAN/.../Scientific/AAAAMMJJ/...), relatif à photo_id ou absolu
 #   pistes  : vide = pas encore choisi ; « 2 5 » = numéros des pistes gardées (lus dans le PDF) ;
 #             « aucun » = aucune piste bonne : on cliquera l'animal dans un carnet
 #   verdict : vide = vidéo de tracking pas encore regardée ; sinon recopier la ligne proposée par le programme :
 #             « valide <repère> » (tracking bon) ou « annoter <images> <repère> » (recliquer l'animal sur ces images)
-# Les identités déjà connues sont dans photo_id/identites_pistes.csv (chemins.IDENTITES_REL),
+# Les identités déjà connues sont dans resultats/identites_pistes.csv (chemins.IDENTITES_REL),
 # nécessaire pour SIFT et matching.
 # Hors du dépôt : modifier ces fichiers sur le serveur ne gêne jamais un git pull.
 
@@ -126,10 +126,10 @@ def derniere_ligne(journal):
 
 
 def sbatch_gpu(divers, travail, memoire, duree, *arguments):
-    """Fabrique la commande SLURM d'un calcul sur GPU, lancée depuis truel/indonesia.
+    """Fabrique la commande SLURM d'un calcul sur GPU, lancée depuis photo_id.
 
     Args:
-        divers (str): dossier des journaux SLURM, relatif à truel/indonesia (chemins.DIVERS_REL).
+        divers (str): dossier des journaux SLURM, relatif à photo_id (chemins.DIVERS_REL).
         travail (str): nom du travail SLURM.
         memoire (str): mémoire demandée, ex. "48G".
         duree (str): durée maximale, ex. "02:00:00".
@@ -236,7 +236,7 @@ def etat(chemins, v):
             if not fin.startswith("=== FIN"):
                 return "ATTENTE", f"étape 1 en cours (ou interrompue) : lire {journaux[1][-1]}"
         if not pdf:
-            # chemin relatif à truel/indonesia, comme les commandes
+            # chemin relatif à photo_id, comme les commandes
             if not os.path.isfile(os.path.join(chemins.RACINE, video)):
                 return "PROBLÈME", f"vidéo introuvable : {video}"
             return "COMMANDE", sbatch_gpu(chemins.DIVERS_REL, f"flair1_{ident}", "48G", "02:00:00",

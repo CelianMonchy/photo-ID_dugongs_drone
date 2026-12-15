@@ -83,5 +83,5 @@ def grille(noms, colonnes=4):
     """
     from IPython.display import HTML
     prefixe = os.environ.get("JUPYTERHUB_SERVICE_PREFIX", "/")
-    racine = os.environ.get("PHOTOID_RACINE_JUPYTER", chemins.TRUEL)   # racine de l'explorateur de JupyterLab
+    racine = os.environ.get("PHOTOID_RACINE_JUPYTER", chemins.RACINE)   # racine de l'explorateur de JupyterLab
     return HTML(page([(n, video_de_tracking(n)) for n in noms], racine, prefixe, colonnes))

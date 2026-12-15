@@ -22,7 +22,7 @@ Ouvrir un terminal dans JupyterLab : bouton **+**, puis **Terminal**. Taper les 
 
 Aller dans le dossier de travail :
 ```bash
-cd /marbec-data/megafauna-deep/truel/indonesia
+cd /marbec-data/megafauna-deep/indonesia/photo_id
 ```
 Prendre la dernière version du code :
 ```bash
@@ -33,18 +33,18 @@ Donner le nom de la vidéo (celui du fichier, sans `.MP4`) et le chemin du fichi
 NOM=DJI_0042
 VIDEO=/chemin/complet/vers/DJI_0042.MP4
 ```
-Les vidéos du projet sont dans `/marbec-data/megafauna-deep/indonesia/Data/MAN/` (on les lit, on n'y écrit rien). Le chemin doit contenir `Scientific/AAAAMMJJ` : cette date devient le début du nom du dossier de résultats (`photo_id/<site>/AAAAMMJJ_<vidéo>`).
+Les vidéos du projet sont dans `/marbec-data/megafauna-deep/indonesia/Data/MAN/` (on les lit, on n'y écrit rien). Le chemin doit contenir `Scientific/AAAAMMJJ` : cette date devient le début du nom du dossier de résultats (`resultats/<site>/AAAAMMJJ_<vidéo>`).
 
 Sur une installation neuve seulement, créer les deux tableaux (s'ils existent déjà, ces commandes ne changent rien) :
 ```bash
-mkdir -p photo_id
-[ -f photo_id/videos_a_traiter.csv ] || echo video,chemin,pistes,verdict > photo_id/videos_a_traiter.csv
-[ -f photo_id/identites_pistes.csv ] || echo video,piste,animal,vol,source > photo_id/identites_pistes.csv
+mkdir -p resultats
+[ -f resultats/videos_a_traiter.csv ] || echo video,chemin,pistes,verdict > resultats/videos_a_traiter.csv
+[ -f resultats/identites_pistes.csv ] || echo video,piste,animal,vol,source > resultats/identites_pistes.csv
 ```
 
 Inscrire la vidéo dans le tableau (relancer la commande ne crée pas de doublon) :
 ```bash
-grep -qF "$NOM,$VIDEO," photo_id/videos_a_traiter.csv || echo "$NOM,$VIDEO,," >> photo_id/videos_a_traiter.csv
+grep -qF "$NOM,$VIDEO," resultats/videos_a_traiter.csv || echo "$NOM,$VIDEO,," >> resultats/videos_a_traiter.csv
 ```
 
 `main.py` affiche **toutes** les vidéos du tableau. Les autres, marquées `VALIDÉE`, sont déjà faites : il ne se passe rien pour elles.
@@ -67,7 +67,7 @@ squeue -u $USER
 ```
 Suivre son journal jusqu'à `=== FIN NORMALE`, puis `Ctrl+C` (cela arrête l'affichage, pas le calcul) :
 ```bash
-tail -f photo_id/*/*_$NOM/*_1_flair_output/*_etape1_*.log
+tail -f resultats/*/*_$NOM/*_1_flair_output/*_etape1_*.log
 ```
 Si `tail` répond `No such file`, le calcul n'a pas encore démarré.
 
@@ -78,9 +78,9 @@ python3 code/main.py
 ```
 On lit `OPÉRATEUR : 1. ouvrir le PDF des pistes : …/20260508_DJI_0042_1_flair_output/20260508_DJI_0042_all_masks.pdf`.
 
-1. **Ouvrir le PDF** : dans l'explorateur de gauche, `indonesia` → `photo_id` → le site → `date_vidéo` → `…_1_flair_output`, puis double-clic.
+1. **Ouvrir le PDF** : dans l'explorateur de gauche, `photo_id` → `resultats` → le site → `date_vidéo` → `…_1_flair_output`, puis double-clic.
 2. **Noter les numéros** des pistes qui sont bien des dugongs.
-3. **Ouvrir le tableau** : clic droit sur `photo_id/videos_a_traiter.csv` → *Open With* → *Editor*. Pas en affichage tableau : une colonne ajoutée par mégarde arrête `main.py`.
+3. **Ouvrir le tableau** : clic droit sur `resultats/videos_a_traiter.csv` → *Open With* → *Editor*. Pas en affichage tableau : une colonne ajoutée par mégarde arrête `main.py`.
 4. **Remplir la 3e case** de la ligne de la vidéo, puis `Cmd+S` (ou `Ctrl+S`).
 
 ```
@@ -98,7 +98,7 @@ On lit `COMMANDE : sbatch --job-name=flair2_20260508_DJI_0042 … garder 1,3'`. 
 
 Suivre jusqu'à `=== FIN NORMALE`, puis `Ctrl+C` :
 ```bash
-tail -f photo_id/*/*_$NOM/*_1_flair_output/*_etape2_*.log
+tail -f resultats/*/*_$NOM/*_1_flair_output/*_etape2_*.log
 ```
 
 ## 4. Vérifier le tracking ✋
@@ -111,7 +111,7 @@ grille(["DJI_0042"])
 ```
 Regarder **toute** la vidéo : le masque coloré reste-t-il sur le bon animal ?
 
-Attention, si le dossier de travail a été changé avec `PHOTOID_TRUEL` : le carnet ne reçoit pas cette variable et peut montrer une vidéo du dossier habituel. Regarder alors le fichier que `main.py` indique (clic droit → *Download*).
+Attention, si le dossier de travail a été changé avec `PHOTOID_RACINE` : le carnet ne reçoit pas cette variable et peut montrer une vidéo du dossier habituel. Regarder alors le fichier que `main.py` indique (clic droit → *Download*).
 
 ```bash
 python3 code/main.py
@@ -143,7 +143,7 @@ python3 code/main.py
 ```
 Tout en bas, on lit `SCORE :` puis une ligne `sbatch --job-name=chaine_score …`. Copier, coller, Entrée.
 ```bash
-tail -f photo_id/*/*_$NOM/*_2_frame_selection/*_chaine.log
+tail -f resultats/*/*_$NOM/*_2_frame_selection/*_chaine.log
 ```
 Attendre `=== FIN NORMALE`, puis `Ctrl+C`.
 
@@ -166,7 +166,7 @@ Seulement après `aucun` (étape 2) ou `annoter` (étape 4).
 
 1. **Après `aucun` seulement** : `python3 code/main.py` affiche un `sbatch` qui finit par `aucun`. Le lancer, puis attendre `=== FIN (carnet prêt)` (`Ctrl+C` ensuite) :
    ```bash
-   tail -f photo_id/*/*_$NOM/*_1_flair_output/*_etape2_*.log
+   tail -f resultats/*/*_$NOM/*_1_flair_output/*_etape2_*.log
    ```
    Après `annoter`, le carnet est déjà préparé : passer au point 2.
 2. `python3 code/main.py` donne le chemin du carnet `20260508_DJI_0042_annotation.ipynb`. L'ouvrir.

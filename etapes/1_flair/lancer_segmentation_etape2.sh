@@ -29,9 +29,9 @@ case "$mode" in
              echo "=== FIN (validé) ($(date '+%H:%M:%S'))" >> "$journal"; exit 0;;
     *) echo "mode inconnu" >&2; exit 2;;
 esac
-"$CODE/../../../../venv_sift/bin/python" -u "$CODE/stat/infos_masques.py" "$nom" < /dev/null >> "$journal" 2>&1
+"$CODE/../../../venv_sift/bin/python" -u "$CODE/stat/infos_masques.py" "$nom" < /dev/null >> "$journal" 2>&1
 echo "etape2 $(( $(date +%s) - debut_s ))" >> "$D/${ID}_temps_traitement.txt"   # FLAIR étape 2 + infos_masques
-"$CODE/../../../../venv_sift/bin/python" -u "$CODE/stat/recap_videos.py" "$nom" < /dev/null >> "$journal" 2>&1 || echo "=== recap_videos.py en échec (voir ci-dessus)" >> "$journal"
+"$CODE/../../../venv_sift/bin/python" -u "$CODE/stat/recap_videos.py" "$nom" < /dev/null >> "$journal" 2>&1 || echo "=== recap_videos.py en échec (voir ci-dessus)" >> "$journal"
 # Images temporaires de la vidéo de tracking : effacées seulement si les résultats finaux existent
 if [ "${GARDER_IMAGES:-0}" != 1 ] && [ -s "$D/${ID}_tracked.mp4" ]; then
     echo "images de la vidéo de tracking effacées : $D/${ID}_tracked ; images 1920 GARDÉES jusqu'à « valider » : $IMAGES" >> "$journal"

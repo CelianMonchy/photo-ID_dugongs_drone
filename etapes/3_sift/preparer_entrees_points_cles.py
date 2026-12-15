@@ -88,7 +88,7 @@ def main(argv=None):
                     help="facultatif (identités déjà connues) : sans lui, aucune identité n'est écrite et le numéro de "
                     "vol n'est pas exigé")
     ap.add_argument("--resultats-racine",
-                    help="facultatif : dossier <site>/<date>_<vidéo> (ex. photo_id) où lire le vol des vidéos "
+                    help="facultatif : dossier <site>/<date>_<vidéo> (ex. resultats) où lire le vol des vidéos "
                     "dont le nom n'a pas de _M<n>")
     ap.add_argument("--sortie", required=True)
     a = ap.parse_args(argv)

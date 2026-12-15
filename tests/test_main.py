@@ -54,7 +54,7 @@ with tempfile.TemporaryDirectory() as r:
     genre, commande = voir()
     assert genre == "COMMANDE" and "code/etapes/1_flair/lancer_segmentation_etape1.sh" in commande
     assert shlex.split(shlex.split(commande)[-1])[3] == video       # un chemin avec espace est transmis intact
-    assert voir(chemin=os.path.relpath(video, r))[0] == "COMMANDE"  # chemin relatif à truel/indonesia accepté
+    assert voir(chemin=os.path.relpath(video, r))[0] == "COMMANDE"  # chemin relatif à photo_id accepté
     sortie = chemins.flair("V1", video)
     log1 = chemins.fichier(sortie, "etape1_20260101_000000.log")
     ecrire(log1, "=== FLAIR")

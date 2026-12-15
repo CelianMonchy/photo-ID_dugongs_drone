@@ -7,26 +7,27 @@ import glob
 import json
 import os
 import re
+import subprocess
 import sys
 import tempfile
 
-# Racine des données : la variable PHOTOID_TRUEL si elle existe, sinon le serveur, sinon le Mac.
-TRUEL = os.environ.get("PHOTOID_TRUEL") or next(
-    (r for r in ("/marbec-data/megafauna-deep/truel", os.path.expanduser("~/dugong-data/truel")) if os.path.isdir(r)),
-    "/marbec-data/megafauna-deep/truel")
-RACINE = os.path.join(TRUEL, "indonesia")
-CHECKPOINTS = os.path.join(RACINE, "checkpoints")       # poids de SAM 2 (à côté de venv_flair)
-# Noms des dossiers SOUS la racine (relatifs : les fonctions les joignent à RACINE au
-# moment de l'appel ; les commandes de main.py partent de RACINE)
-DONNEES_REL = os.path.join("data", "man")          # classeurs de Laura (les vidéos restent chez elle, jamais touchées)
-RESULTATS_REL = "photo_id"                          # résultats : <site>/<date>_<vidéo>/<date>_<vidéo>_<numéro>_<étape>
+# RACINE = le dossier de travail « photo_id » : ce dépôt y est cloné sous le nom code/, et on lance tout depuis lui.
+# Les vidéos et les classeurs de Laura sont à côté, dans ../Data/MAN : on les lit, on n'y écrit jamais.
+# Pour travailler ailleurs (ordinateur, essai) : variable d'environnement PHOTOID_RACINE.
+RACINE = os.environ.get("PHOTOID_RACINE") or next(
+    (r for r in ("/marbec-data/megafauna-deep/indonesia/photo_id", os.path.expanduser("~/dugong-data/indonesia/photo_id")) if os.path.isdir(r)),
+    "/marbec-data/megafauna-deep/indonesia/photo_id")
+CHECKPOINTS = os.path.join(RACINE, "checkpoints")       # poids de SAM 2
+# Noms des dossiers : les fonctions les joignent à RACINE au moment de l'appel
+DONNEES_REL = os.path.join("..", "Data", "MAN")     # classeurs de Laura (les vidéos restent chez elle, jamais touchées)
+RESULTATS_REL = "resultats"                         # résultats : <site>/<date>_<vidéo>/<date>_<vidéo>_<numéro>_<étape>
 # ce qui n'appartient à aucune vidéo (matching entre toutes les vidéos, journaux SLURM)
 DIVERS_REL = "divers"
 # rempli par l'opérateur, lu par main.py : video,chemin,pistes,verdict
 VIDEOS_REL = os.path.join(RESULTATS_REL, "videos_a_traiter.csv")
 # identités déjà connues (video,piste,animal,vol,source), pour SIFT et matching
 IDENTITES_REL = os.path.join(RESULTATS_REL, "identites_pistes.csv")
-DONNEES = os.path.join(RACINE, DONNEES_REL)
+DONNEES = os.path.normpath(os.path.join(RACINE, DONNEES_REL))
 RESULTATS = os.path.join(RACINE, RESULTATS_REL)
 # classeurs des vols (annotation manuelle)
 CLASSEURS = {"sangihe": os.path.join(DONNEES, "Sangihe-island_MAN_flights.xlsx"),
@@ -81,7 +82,7 @@ def dossiers_flair(nom="*"):
         obligatoire si deux vidéos de dates différentes ont le même nom), ou "*" (défaut) pour toutes les vidéos.
 
     Returns:
-        list[str]: chemins <racine>/photo_id/<site>/<date>_<nom>/<date>_<nom>_1_flair_output, triés.
+        list[str]: chemins <racine>/resultats/<site>/<date>_<nom>/<date>_<nom>_1_flair_output, triés.
     """
     ident = nom if IDENTIFIANT.match(nom) else "????????_" + nom
     return sorted(glob.glob(os.path.join(glob.escape(RACINE), RESULTATS_REL, "*", ident, ident + "_" + ETAPES["flair"])))
@@ -106,7 +107,7 @@ def trouver(nom):
 
 
 def dossier_video(nom, video=None):
-    """Donne le dossier d'une vidéo : photo_id/<site>/<date>_<nom>/.
+    """Donne le dossier d'une vidéo : resultats/<site>/<date>_<nom>/.
 
     Args:
         nom (str): nom de la vidéo.
@@ -136,17 +137,17 @@ def identifiant(nom, video=None):
 
 
 def id_du_dossier(dossier):
-    """Lit l'identifiant de la vidéo dans le chemin d'un dossier ou d'un fichier sous photo_id/<site>/.
+    """Lit l'identifiant de la vidéo dans le chemin d'un dossier ou d'un fichier sous resultats/<site>/.
 
     Args:
-        dossier (str): chemin sous photo_id/<site>/<date>_<nom>/.
+        dossier (str): chemin sous resultats/<site>/<date>_<nom>/.
 
     Returns:
         str: l'identifiant <date>_<nom> ; "" si le chemin n'est pas dans un dossier de vidéo (matching entre vidéos, divers).
     """
     morceaux = os.path.abspath(dossier).split(os.sep)
     if RESULTATS_REL in morceaux:
-        i = morceaux.index(RESULTATS_REL) + 2          # photo_id / <site> / <date>_<nom>
+        i = morceaux.index(RESULTATS_REL) + 2          # resultats / <site> / <date>_<nom>
         if i < len(morceaux) and IDENTIFIANT.match(morceaux[i]):
             return morceaux[i]
     return ""
@@ -156,7 +157,7 @@ def fichier(dossier, suffixe):
     """Donne le chemin d'un fichier ou sous-dossier de vidéo : <dossier>/<date>_<nom>_<suffixe>.
 
     Args:
-        dossier (str): dossier qui le contient, sous photo_id/<site>/<date>_<nom>/.
+        dossier (str): dossier qui le contient, sous resultats/<site>/<date>_<nom>/.
         suffixe (str): le nom sans l'identifiant, ex. recap.csv ou masques_gardes.
 
     Returns:
@@ -246,18 +247,21 @@ def _test():
     """
     global RACINE
     ancienne = RACINE
+    ailleurs = subprocess.run([sys.executable, "-B", "-c", "import chemins; print(chemins.RESULTATS, chemins.DONNEES)"], text=True, capture_output=True,
+                              cwd=os.path.dirname(os.path.abspath(__file__)), env=dict(os.environ, PHOTOID_RACINE="/x/indonesia/photo_id")).stdout.split()
+    assert ailleurs == ["/x/indonesia/photo_id/resultats", "/x/indonesia/Data/MAN"], ailleurs     # PHOTOID_RACINE déplace tout
     chez_laura = "/x/Sangihe-island-monitoring/Scientific/20251105/Bukide/Dika/MAN_X_M1/V1.MP4"
     assert depuis_video(chez_laura) == ("sangihe", "20251105") and mission(chez_laura) == "MAN_X_M1"
     assert depuis_video("/x/Um-island-monitoring/Scientific/20260101/Um/MAN_UM_M2/V1.MP4") == ("um", "20260101")
     with tempfile.TemporaryDirectory() as r:
         RACINE = r
-        v1 = os.path.join(r, "photo_id", "sangihe", "20251105_V1")
+        v1 = os.path.join(r, "resultats", "sangihe", "20251105_V1")
         os.makedirs(os.path.join(v1, "20251105_V1_1_flair_output"))
-        os.makedirs(os.path.join(r, "photo_id", "sangihe", "20260214_V3", "20260214_V3_1_flair_output"))
-        os.makedirs(os.path.join(r, "photo_id", "sangihe", "20260509_V3", "20260509_V3_1_flair_output"))    # même nom, autre date
+        os.makedirs(os.path.join(r, "resultats", "sangihe", "20260214_V3", "20260214_V3_1_flair_output"))
+        os.makedirs(os.path.join(r, "resultats", "sangihe", "20260509_V3", "20260509_V3_1_flair_output"))    # même nom, autre date
         assert trouver("V1") == ("sangihe", "20251105_V1") and trouver("20260509_V3") == ("sangihe", "20260509_V3")
         assert dossier("sift", "V1") == os.path.join(v1, "20251105_V1_3_sift_output")
-        assert dossier("sift", "V2", chez_laura) == os.path.join(r, "photo_id", "sangihe", "20251105_V2", "20251105_V2_3_sift_output")
+        assert dossier("sift", "V2", chez_laura) == os.path.join(r, "resultats", "sangihe", "20251105_V2", "20251105_V2_3_sift_output")
         assert flair("V1") == os.path.join(v1, "20251105_V1_1_flair_output")
         assert images_1920("V1") == os.path.join(flair("V1"), "20251105_V1_images_1920")
         assert identifiant("V1") == "20251105_V1" and identifiant("V2", chez_laura) == "20251105_V2"

@@ -8,13 +8,13 @@ import contextlib, csv, io, json, os, sys, tempfile
 from openpyxl import Workbook
 
 t = tempfile.TemporaryDirectory()
-os.environ["PHOTOID_TRUEL"] = t.name
+os.environ["PHOTOID_RACINE"] = os.path.join(t.name, "indonesia")
 sys.path.insert(0, os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", "etapes", "1_flair", "stat"))
 import recap_videos as M
 
 mission = "MAN_MIN3_BUKIDE1_M151_F2_2026_F"
 laura = f"/laura/Sangihe-island-monitoring/Scientific/20260508/Bukide/{mission}/DJI_0001.MP4"   # le vol vient du chemin de Laura
-os.makedirs(M.chemins.flair("DJI_0001", laura))   # photo_id/sangihe/20260508_DJI_0001/20260508_DJI_0001_1_flair_output
+os.makedirs(M.chemins.flair("DJI_0001", laura))   # resultats/sangihe/20260508_DJI_0001/20260508_DJI_0001_1_flair_output
 with open(M.chemins.fichier(M.chemins.flair("DJI_0001"), "temps.json"), "w") as f:
     json.dump({"video": laura}, f)
 os.makedirs(M.chemins.DONNEES)

@@ -26,7 +26,7 @@ On clique dans deux cas : `pistes` vaut `aucun`, ou le verdict est `annoter`. Le
 
 Chaque clic dit à SAM 2 « l'animal est ici » ; les clics posés sur un autre animal de la même image lui disent « pas ici ». On enregistre avec la 2e cellule. Ensuite, seuls les animaux cliqués deviennent des pistes, numérotées à partir de 1 : il faut cliquer tous ceux que l'on veut garder. Les clics servent au masque et au tracking, pas à reconnaître l'individu ([ce que fait une personne](../../README.md#ce-que-fait-une-personne)).
 
-Pour regarder jusqu'à 8 vidéos de tracking côte à côte, dans un carnet ouvert sous `truel/indonesia` :
+Pour regarder jusqu'à 8 vidéos de tracking côte à côte, dans un carnet ouvert sous `photo_id` :
 
 ```python
 import sys; sys.path.insert(0, "code/outils")
@@ -136,15 +136,15 @@ Tout va dans le dossier `1_flair_output/` de la vidéo : images extraites, carne
 | Programme | Ce qu'il produit | Quand |
 |---|---|---|
 | `infos_masques.py` | `infos_masques.csv` : taille, morceaux, recouvrement, IoU de chaque masque (lu par la sélection d'images) | automatique |
-| `recap_videos.py <vidéo>` | la ligne de la vidéo dans `photo_id/recap_videos.csv` | automatique, à la fin de FLAIR |
+| `recap_videos.py <vidéo>` | la ligne de la vidéo dans `resultats/recap_videos.csv` | automatique, à la fin de FLAIR |
 | `viz.py` | une figure par piste : score dans le temps, meilleure image et dernière du top | à la main |
 
 Le récapitulatif a une ligne par vidéo : la qualité de la vidéo, les temps de calcul, le nombre de pistes proposées et gardées, les images où deux pistes se chevauchent (IoU > 0,5, seuil provisoire), la présence d'une mère avec son petit, le vol (zone, date, drone), l'annotation manuelle et la cohérence entre les deux. Trois colonnes se remplissent à la main et sont conservées quand la ligne est refaite : `laura_nb_individus_identifies`, `laura_id_dugong` et `remarque`. Tous les tableaux produits sont en CSV ; seul le classeur des vols est lu en `.xlsx`.
 
 ```
-cd /marbec-data/megafauna-deep/truel/indonesia
+cd /marbec-data/megafauna-deep/indonesia/photo_id
 ID=<date>_<vidéo>
-S=photo_id/<site>/$ID/${ID}_2_frame_selection
+S=resultats/<site>/$ID/${ID}_2_frame_selection
 ../venv_sift/bin/python code/etapes/1_flair/stat/viz.py --score $S/${ID}_score/${ID}_scores_simples.csv \
        --recadrages $S/${ID}_recadrages/${ID}_recadrages_orientes.csv --masques $S/${ID}_seuils/${ID}_tous_les_masques_avec_raison.csv \
        --video $ID --sortie divers/figures_$ID

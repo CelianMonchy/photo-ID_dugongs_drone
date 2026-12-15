@@ -204,7 +204,7 @@ with tempfile.TemporaryDirectory() as r:
     for date, nom in (("20251105", "DJI_20251105123244_0001_V"), ("20251106", "DJI_0507"), ("20251107", "X_0003_V"),
                       ("20251108", "Y_0003_V")):
         ident = date + "_" + nom
-        os.makedirs(os.path.join(r, "photo_id", "site", ident, ident + "_" + chemins.ETAPES["flair"]))
+        os.makedirs(os.path.join(r, "resultats", "site", ident, ident + "_" + chemins.ETAPES["flair"]))
     assert S.nom_complet("0001_V") == "20251105_DJI_20251105123244_0001_V"
     assert S.nom_complet("DJI_0507") == S.nom_complet("20251106_DJI_0507") == "20251106_DJI_0507"
     for court in ("0003_V", "DJI_9999"):                                  # 2 dossiers possibles, puis aucun
