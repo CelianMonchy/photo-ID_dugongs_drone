@@ -58,18 +58,6 @@ def page_html(videos, racine, prefixe, colonnes=4):
     return f'<div style="display:grid;grid-template-columns:repeat({colonnes},1fr);gap:10px">{cases}</div>'
 
 
-def video_de_tracking(nom):
-    """Donne le fichier de la vidéo de tracking d'une vidéo passée dans FLAIR.
-
-    Args:
-        nom (str): nom de la vidéo, ex. DJI_0881, ou son identifiant <date>_<nom>.
-
-    Returns:
-        str: <1_flair_output>/<date>_<nom>_tracked.mp4.
-    """
-    return chemins.fichier(chemins.flair(nom), "tracked.mp4")
-
-
 def grille(noms, colonnes=4):
     """Affiche, dans une cellule de carnet JupyterLab, les vidéos de tracking des vidéos nommées.
 
@@ -83,4 +71,4 @@ def grille(noms, colonnes=4):
     from IPython.display import HTML
     prefixe = os.environ.get("JUPYTERHUB_SERVICE_PREFIX", "/")
     racine = os.environ.get("PHOTOID_RACINE_JUPYTER", chemins.RACINE)   # racine de l'explorateur de JupyterLab
-    return HTML(page_html([(n, video_de_tracking(n)) for n in noms], racine, prefixe, colonnes))
+    return HTML(page_html([(n, chemins.fichier(chemins.flair(n), "tracked.mp4")) for n in noms], racine, prefixe, colonnes))

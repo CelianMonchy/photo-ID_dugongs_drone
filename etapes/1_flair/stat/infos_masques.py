@@ -332,19 +332,6 @@ def qualite_du_masque(gris, sombre, masque, union_autres, boite):
     }
 
 
-def arrondir(valeur, decimales):
-    """Arrondit une valeur qui peut être vide.
-
-    Args:
-        valeur (float | str): un nombre, ou "".
-        decimales (int): le nombre de décimales.
-
-    Returns:
-        float | str: la valeur arrondie, ou "".
-    """
-    return round(valeur, decimales) if valeur != "" else ""
-
-
 # ------------------------------------------------------------------------------------------------------------
 # PROGRAMME : une image après l'autre, un individu après l'autre
 # ------------------------------------------------------------------------------------------------------------
@@ -406,7 +393,7 @@ for fichier in fichiers:
             # le bord retiré, la zone gardée, les reflets et la netteté
             "masque_bord_aire_px": aire - q["aire_zone"], "masque-bord_aire_px": q["aire_zone"],
             "masque-bord_blancs_ecrases_%": q["blancs_pct"], "masque-bord_reflets_%": q["reflets_pct"],
-            "masque-bord_nettete_laplacien": arrondir(q["nettete"], 1),
+            "masque-bord_nettete_laplacien": round(q["nettete"], 1) if q["nettete"] != "" else "",
         })
 
     # Pour comparer avec l'image suivante.

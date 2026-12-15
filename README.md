@@ -8,30 +8,27 @@
 
 [![tests](https://github.com/tanguyruel/photo-identification-dugongs-drone/actions/workflows/tests.yml/badge.svg)](https://github.com/tanguyruel/photo-identification-dugongs-drone/actions/workflows/tests.yml)
 
-Ce dépôt contient les programmes qui aident à retrouver un même dugong d'une vidéo de drone à l'autre.
+Ce dépôt aide à retrouver un même dugong d'une vidéo de drone à l'autre.
 
-Un dugong se reconnaît aux cicatrices de son dos. Elles viennent surtout des [coups de défenses entre dugongs](https://doi.org/10.1111/mms.12788), parfois des bateaux, des engins de pêche ou des prédateurs. [Chaque animal a les siennes](https://doi.org/10.3389/fmars.2025.1721628), ce qui permet de l'identifier, même si les plus fines s'estompent avec le temps.
+Un dugong se reconnaît aux cicatrices de son dos. Elles viennent surtout des [coups de défenses entre dugongs](https://doi.org/10.1111/mms.12788), parfois des bateaux, des engins de pêche ou des prédateurs. [Chaque animal a les siennes](https://doi.org/10.3389/fmars.2025.1721628).
 
-Pour chaque dugong filmé, les programmes retiennent les images où le dos apparaît le mieux, puis les comparent à celles des autres pistes et classent les plus ressemblantes. Les programmes ne nomment pas les dugongs. C'est une personne qui décide si deux pistes montrent le même animal.
+Pour chaque dugong filmé, les programmes gardent les images où le dos se voit le mieux. Ils les comparent aux images des autres dugongs et classent les paires qui se ressemblent le plus. Ils ne nomment aucun dugong : une personne décide si deux pistes montrent le même animal.
 
 <details>
-<summary><b>Les mots utilisés (piste, masque, inlier, paire candidate…)</b></summary>
+<summary><b>Les mots utilisés</b></summary>
 
 | Mot | Sens |
 |---|---|
-| FLAIR | la méthode de détection reprise pour l'étape 1 : SAM 2 découpe et suit les animaux, CLIP reconnaît le dugong |
-| tracking | retrouver le même animal d'une image à la suivante |
-| piste | un animal suivi dans une vidéo. Son numéro ne vaut que dans cette vidéo, et un même animal peut avoir plusieurs pistes |
+| FLAIR | la méthode de l'étape 1 : SAM 2 découpe et suit les animaux, CLIP reconnaît le dugong |
+| piste | un animal suivi (tracking) dans une vidéo. Son numéro ne vaut que dans cette vidéo, et un même animal peut avoir plusieurs pistes |
 | masque | la silhouette de l'animal sur une image |
-| recadrage | l'image découpée autour de l'animal, tournée à l'horizontale, tête à droite |
-| seuil absolu | une limite fixe : l'image qui ne la respecte pas est écartée |
+| recadrage | l'image découpée autour de l'animal, à l'horizontale, tête à droite |
 | point-clé | un petit détail contrasté de la peau, que SIFT sait retrouver |
 | inlier | un point-clé retrouvé sur deux images, à une place cohérente avec les autres |
-| paire candidate | deux images prises dans deux pistes différentes, classées par leur nombre d'inliers (une ligne du top 5) |
+| paire candidate | deux images de deux pistes différentes, classées par leur nombre d'inliers |
 | correspondance proposée | deux pistes reliées par une paire candidate : une suggestion à vérifier |
-| identité confirmée | le nom d'animal qu'une personne, sûre d'elle, écrit dans `identites_pistes.csv` |
-| faux match | deux animaux différents pris pour le même |
-| match manqué | deux pistes d'un même animal qu'on ne rapproche pas |
+| identité confirmée | le nom d'animal qu'une personne écrit dans `identites_pistes.csv` quand elle est sûre |
+| faux match, match manqué | deux animaux différents pris pour le même ; deux pistes du même animal non rapprochées |
 
 </details>
 
