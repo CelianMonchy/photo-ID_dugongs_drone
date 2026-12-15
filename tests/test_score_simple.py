@@ -28,7 +28,7 @@ with tempfile.TemporaryDirectory() as t:
                 if im == 5:
                     l["ecarte"] = "trop petit"          # frame écartée : ne doit pas être notée
                 w.writerow(l)
-    S.principal(["--mesures-dossier", mes, "--sortie", os.path.join(t, "s")])
+    S.calculer_le_score(["--mesures-dossier", mes, "--sortie", os.path.join(t, "s")])
     lignes = list(csv.DictReader(open(os.path.join(t, "s", "scores_simples.csv"))))
     top = list(csv.DictReader(open(os.path.join(t, "s", "top10_par_piste.csv"))))
 
@@ -58,7 +58,7 @@ with tempfile.TemporaryDirectory() as t:
     # 4. dossier de sortie existant : refus
     #    Pourquoi : relancer n'efface pas un résultat déjà écrit.
     try:
-        S.principal(["--mesures-dossier", mes, "--sortie", os.path.join(t, "s")]); raise AssertionError("écrasé")
+        S.calculer_le_score(["--mesures-dossier", mes, "--sortie", os.path.join(t, "s")]); raise AssertionError("écrasé")
     except SystemExit:
         print("4. sortie existante non écrasée : OK")
 
@@ -77,7 +77,7 @@ with tempfile.TemporaryDirectory() as t:
                 r = 8.0 if im == 0 else (7.99 if im == 1 else (0.5 if im % 2 == 0 else 20.0)) if piste == 1 else 12.0
                 l.update(video=video, piste=piste, image=im, temps_s=im * 0.1, ecarte="", reflets_zone_pct=r)
                 w.writerow(l)
-    S.principal(["--mesures-dossier", mes2, "--sortie", os.path.join(t, "s2"), "--reflets-max", "8"])
+    S.calculer_le_score(["--mesures-dossier", mes2, "--sortie", os.path.join(t, "s2"), "--reflets-max", "8"])
     l2 = list(csv.DictReader(open(os.path.join(t, "s2", "scores_simples.csv"))))
     images = sorted(int(l["image"]) for l in l2)
     attendu = [1] + [i for i in range(2, 100) if i % 2 == 0]
@@ -91,7 +91,7 @@ with tempfile.TemporaryDirectory() as t:
     assert pj["frames_notees_par_piste"]["DJI_9003_M3 p2"] == 0 and not any(l["piste"] == "2" for l in l2)
     print("7. piste entièrement sous le filtre : aucune ligne inventée, comptes écartés dans parametres.json : OK")
     try:
-        S.principal(["--mesures-dossier", mes, "--sortie", os.path.join(t, "s3"), "--reflets-max", "8"]); raise AssertionError("filtre sans colonne")
+        S.calculer_le_score(["--mesures-dossier", mes, "--sortie", os.path.join(t, "s3"), "--reflets-max", "8"]); raise AssertionError("filtre sans colonne")
     except SystemExit as e:
         assert "reflets_zone_pct" in str(e), e
         print("8. colonne reflets absente : STOP (rien deviné) : OK")

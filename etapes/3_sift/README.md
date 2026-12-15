@@ -57,9 +57,9 @@ Nous avons retenu 100 points et la limite de 7 px : avec 10 px, il y avait plus 
 | `fonctions_sift.points_sift` | cette image et son masque | les points-clés et leur description |
 | `fonctions_sift.sens_detail` | deux images | les inliers de la première vers la seconde |
 | `fonctions_sift.lire_identites` | le fichier des identités | ses lignes, une case vide ou `Inconnu` écrite `inconnu` |
-| `points_cles_dans_la_piste.construire` | la liste des images et leurs recadrages | les images rangées piste par piste |
-| `points_cles_dans_la_piste.paires` | ces images | toutes les paires d'une même piste |
-| `points_cles_dans_la_piste.qualite` | les résultats des paires | pour chaque image, avec combien d'autres elle s'apparie |
+| `points_cles_dans_la_piste.rassembler_les_images` | la liste des images et leurs recadrages | les images rangées piste par piste |
+| `points_cles_dans_la_piste.lister_les_paires` | ces images | toutes les paires d'une même piste |
+| `points_cles_dans_la_piste.qualite_par_image_de_la_piste` | les résultats des paires | pour chaque image, avec combien d'autres elle s'apparie |
 | `points_cles_dans_la_piste.planches` | les meilleures paires | les planches de contrôle |
 
 Les arguments de chaque fonction sont décrits dans le code.

@@ -170,7 +170,7 @@ with tempfile.TemporaryDirectory() as t:
     #    Pourquoi : un masque écarté sur le bord doit porter la bonne raison.
     info = dict(temps_s=0.0, morceaux="1", recouvrement_pct=0.0, iou=0.9, reflets_pct=0.0, nettete=1.0, longueur=500.0)
     formes = {(1, 1): dict(sens="oui", contact=2.1), (1, 2): dict(sens="oui", contact=2.0), (1, 3): None}
-    raisons = [m["raison"] for m in S.trier("v", formes, {k: dict(info) for k in formes})]
+    raisons = [m["raison"] for m in S.trier_les_masques("v", formes, {k: dict(info) for k in formes})]
     assert raisons == ["coupe_par_le_bord", "passe", "sens_non_fiable"], raisons
 
     # 11. dernier seuil : les PETITS, d'après la taille des masques. Piste 2 à 0,43 de la piste 1 -> petit, toute écartée ;
@@ -205,11 +205,11 @@ with tempfile.TemporaryDirectory() as r:
                       ("20251108", "Y_0003_V")):
         ident = date + "_" + nom
         os.makedirs(os.path.join(r, "resultats", "site", ident, ident + "_" + chemins.ETAPES["flair"]))
-    assert S.nom_complet("0001_V") == "20251105_DJI_20251105123244_0001_V"
-    assert S.nom_complet("DJI_0507") == S.nom_complet("20251106_DJI_0507") == "20251106_DJI_0507"
+    assert S.identifiant_de_la_video("0001_V") == "20251105_DJI_20251105123244_0001_V"
+    assert S.identifiant_de_la_video("DJI_0507") == S.identifiant_de_la_video("20251106_DJI_0507") == "20251106_DJI_0507"
     for court in ("0003_V", "DJI_9999"):                                  # 2 dossiers possibles, puis aucun
         try:
-            S.nom_complet(court)
+            S.identifiant_de_la_video(court)
             assert False, court
         except SystemExit as e:
             assert str(e).startswith("STOP") and court in str(e), e
@@ -222,6 +222,6 @@ def masque(video, piste):
     return {"video": video, "piste": piste, "raison": "passe", "nettete_laplacien": 1.0,
             "masque_d_avant": "",
             "echecs": dict.fromkeys(S.ECHECS, False)}
-bilan = S.compter([masque("B", 2), masque("A", 1), masque("B", 1), masque("A", 3)], ["video", "piste"])
+bilan = S.compter_par_groupe([masque("B", 2), masque("A", 1), masque("B", 1), masque("A", 3)], ["video", "piste"])
 assert [(r["video"], r["piste"]) for r in bilan] == [("B", 1), ("B", 2), ("A", 1), ("A", 3)], bilan
 print("OK")

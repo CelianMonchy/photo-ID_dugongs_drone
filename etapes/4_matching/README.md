@@ -102,12 +102,12 @@ Les réglages SIFT sont ceux de l'[étape 3](../3_sift) (100 points, 7 px). Il n
 
 | Fonction | Ce qui entre | Ce qui sort |
 |---|---|---|
-| `apparier_entre_pistes.selection` | les paires de chaque piste (étape 3) | les images qui représentent la piste |
-| `tableau_candidates.animaux` | le fichier des identités | l'animal connu de chaque piste |
+| `apparier_entre_pistes.choisir_les_images_de_chaque_piste` | les paires de chaque piste (étape 3) | les images qui représentent la piste |
+| `tableau_candidates.animal_de_chaque_piste` | le fichier des identités | l'animal connu de chaque piste |
 | `tableau_candidates.garder_meilleures` | le classement des paires | les 5 meilleures paires de chaque piste |
-| `tableau_candidates.construire` | ces paires et les identités | le tableau à lire |
-| `planches_paires.planche` | des paires d'images | les paires dessinées, les unes sous les autres |
-| `planches_paires.exemple` | des groupes de paires du top 5 | une image avec la plus forte de chaque groupe, pour le README |
+| `tableau_candidates.mettre_le_top_en_forme` | ces paires et les identités | le tableau à lire |
+| `planches_paires.empiler_les_paires` | des paires d'images | les paires dessinées, les unes sous les autres |
+| `planches_paires.dessiner_la_paire_la_plus_forte` | des groupes de paires du top 5 | une image avec la plus forte de chaque groupe, pour le README |
 
 Les arguments de chaque fonction sont décrits dans le code.
 

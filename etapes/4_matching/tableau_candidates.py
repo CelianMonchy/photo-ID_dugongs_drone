@@ -34,7 +34,7 @@ def garder_meilleures(lignes, n=3):
     return par
 
 
-def animaux(ids):
+def animal_de_chaque_piste(ids):
     """Associe chaque piste à son animal.
 
     Args:
@@ -46,7 +46,7 @@ def animaux(ids):
     return {"%s p%s" % (l["video"], int(float(l["piste"]))): l["animal"] for l in ids}
 
 
-def meme_animal(piste, lignes, an):
+def compter_les_bons_partenaires(piste, lignes, an):
     """Compte combien de partenaires proposés sont bien le même animal.
 
     Args:
@@ -67,7 +67,7 @@ def meme_animal(piste, lignes, an):
 COLONNES = ["piste", "rang", "autre_piste", "inliers", "categorie", "animal_piste", "animal_autre", "image", "autre_image"]
 
 
-def construire(par, an):
+def mettre_le_top_en_forme(par, an):
     """Met le top de chaque piste en forme pour l'opérateur.
 
     Args:
@@ -87,11 +87,11 @@ def construire(par, an):
                                    autre_image=l["autre_image"]))
         cases = " | ".join("%s (%s inl, %s)" % (l["autre_piste"], l["inliers"], EN_CLAIR.get(l["categorie"], l["categorie"])) for l in ls)
         texte.append("%s [%s] : %s | meme animal : %s" % (piste, an.get(piste, "inconnu"), cases,
-                                                          meme_animal(piste, ls, an) or "-"))
+                                                          compter_les_bons_partenaires(piste, ls, an) or "-"))
     return csv_lignes, texte
 
 
-def autotest():
+def verifier_sur_de_fausses_donnees():
     """Vérifie le tableau sur de fausses données.
 
     Returns:
@@ -103,13 +103,13 @@ def autotest():
     # meme partenaire repete, 4e paire exclue
     assert len(par["A p1"]) == 3 and [l["autre_piste"] for l in par["A p1"]] == ["B p1", "B p1", "C p1"]
     an = {"A p1": "x", "B p1": "x", "C p1": "inconnu"}
-    assert meme_animal("A p1", par["A p1"], an) == "2/3 (1 inconnu)" and meme_animal("C p1", par["A p1"], an) == ""
-    cl, tx = construire(par, an)
+    assert compter_les_bons_partenaires("A p1", par["A p1"], an) == "2/3 (1 inconnu)" and compter_les_bons_partenaires("C p1", par["A p1"], an) == ""
+    cl, tx = mettre_le_top_en_forme(par, an)
     assert len(cl) == 3 and "B p1 (9 inl, même animal, même vol)" in tx[0] and cl[0]["categorie"] == "même animal, même vol"
     print("autotest OK")
 
 
-def principal(argv=None):
+def faire_le_tableau_du_top(argv=None):
     """Fait le tableau du top par piste dans un dossier neuf (ou l'autotest avec --test).
 
     Args:
@@ -128,13 +128,13 @@ def principal(argv=None):
     ap.add_argument("--test", action="store_true")
     a = ap.parse_args(argv)
     if a.test:
-        return autotest()
+        return verifier_sur_de_fausses_donnees()
     if not (a.top20 and a.identites and a.sortie):
         sys.exit("STOP : --top20, --identites et --sortie sont requis")
     if os.path.exists(a.sortie):
         sys.exit("STOP : %s existe deja (jamais ecrase)" % a.sortie)
     par = garder_meilleures(lire(a.top20), a.k)
-    cl, tx = construire(par, animaux(lire_identites(a.identites)))
+    cl, tx = mettre_le_top_en_forme(par, animal_de_chaque_piste(lire_identites(a.identites)))
     os.makedirs(a.sortie)
     with open(os.path.join(a.sortie, "top%d_interpistes_par_piste.csv" % a.k), "w", newline="", encoding="utf-8") as f:
         w = csv.DictWriter(f, COLONNES)
@@ -155,4 +155,4 @@ def principal(argv=None):
 
 
 if __name__ == "__main__":
-    principal()
+    faire_le_tableau_du_top()

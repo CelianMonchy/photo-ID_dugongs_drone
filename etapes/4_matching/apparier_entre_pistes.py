@@ -16,7 +16,7 @@ sys.path.insert(0, os.path.join(ICI, "..", "..", "config"))
 import chemins
 
 
-def nom_piste(im):
+def nom_lisible_de_la_piste(im):
     """Donne le nom lisible d'une piste.
 
     Args:
@@ -28,7 +28,7 @@ def nom_piste(im):
     return "%s p%s" % (im["video"], im["piste"])
 
 
-def selection(images, p, k, ecart):
+def choisir_les_images_de_chaque_piste(images, p, k, ecart):
     """Choisit les images de chaque piste qui serviront à la comparer aux autres pistes : celles de ses meilleures paires internes.
 
     Args:
@@ -47,7 +47,7 @@ def selection(images, p, k, ecart):
     # pour chaque paire : le meilleur des deux sens, et la somme pour départager
     inl, both = np.maximum(a, b), a + b
     low = np.where(a >= b, p["lowe_i_vers_j"], p["lowe_j_vers_i"]).astype(np.int64)
-    piste = np.array([nom_piste(im) for im in images])
+    piste = np.array([nom_lisible_de_la_piste(im) for im in images])
     sortie = {}
     for nom in sorted(set(piste)):
         # les paires de cette piste, assez éloignées dans le temps
@@ -65,7 +65,7 @@ def selection(images, p, k, ecart):
     return sortie
 
 
-def ecrire(chemin, entete, lignes):
+def ecrire_csv(chemin, entete, lignes):
     """Écrit un CSV.
 
     Args:
@@ -82,7 +82,7 @@ def ecrire(chemin, entete, lignes):
         w.writerows(lignes)
 
 
-def lire_options(argv):
+def lire_les_options(argv):
     """Lit les options de la ligne de commande.
 
     Args:
@@ -114,7 +114,7 @@ def lire_options(argv):
     return ap.parse_args(argv)
 
 
-def verifier_reglages(dossier, points):
+def refuser_reglages_differents(dossier, points):
     """Refuse de mélanger des calculs faits avec des réglages différents.
 
     Args:
@@ -139,7 +139,7 @@ def verifier_reglages(dossier, points):
     return parametres
 
 
-def charger_videos(a):
+def charger_les_videos(a):
     """Relit l'étape 3 de chaque vidéo et choisit les images de ses pistes.
 
     Args:
@@ -151,8 +151,8 @@ def charger_videos(a):
     """
     images, sel, empreintes, decalages = [], {}, [], {}
     for dossier, scores, recadrages in zip(a.dossiers_sift, a.scores_csv, a.recadrages_dossier):
-        parametres = verifier_reglages(dossier, a.points)
-        les_siennes, _ = SA.construire(argparse.Namespace(scores_csv=scores, recadrages_dossier=recadrages))
+        parametres = refuser_reglages_differents(dossier, a.points)
+        les_siennes, _ = SA.rassembler_les_images(argparse.Namespace(scores_csv=scores, recadrages_dossier=recadrages))
         # les images doivent être celles que l'étape 3 a comparées, dans le même ordre
         lignes = ST.lire_csv(chemins.fichier(dossier, "images.csv"))
         attendues = [(im["video"], im["piste"], im["image"]) for im in les_siennes]
@@ -160,11 +160,11 @@ def charger_videos(a):
         if ecrites != attendues:
             sys.exit("STOP : le images.csv de %s ne correspond pas aux images reconstruites depuis %s et %s"
                      % (dossier, scores, recadrages))
-        choix = selection(les_siennes, np.load(chemins.fichier(dossier, "paires.npz")), a.paires, a.ecart)
+        choix = choisir_les_images_de_chaque_piste(les_siennes, np.load(chemins.fichier(dossier, "paires.npz")), a.paires, a.ecart)
         # les paires internes restent listées ; seules les images comparées entre pistes changent
         if a.toutes_les_images:
             for nom, s in choix.items():
-                s["frames"] = [g for g, im in enumerate(les_siennes) if nom_piste(im) == nom]
+                s["frames"] = [g for g, im in enumerate(les_siennes) if nom_lisible_de_la_piste(im) == nom]
         if set(choix) & set(sel):
             sys.exit("STOP : piste(s) %s présente(s) dans deux dossiers de SIFT (--dossiers-sift)" % sorted(set(choix) & set(sel)))
         # les indices de ce dossier sont décalés à la suite des précédents
@@ -178,7 +178,7 @@ def charger_videos(a):
     return images, sel, empreintes, decalages
 
 
-def comparer(images, garde, X, Y, a):
+def comparer_les_paires(images, garde, X, Y, a):
     """Extrait les points-clés puis compare chaque paire d'images dans les deux sens.
 
     Args:
@@ -213,15 +213,15 @@ def ecrire_selection(sortie, images, sel):
         None.
     """
     noms = sorted(sel)
-    ecrire(os.path.join(sortie, "selection_par_piste.csv"),
+    ecrire_csv(os.path.join(sortie, "selection_par_piste.csv"),
            ["piste", "paires", "frames_distinctes", "inliers_1re_paire", "inliers_20e_paire", "egalites_a_la_coupure"],
            [[n, len(sel[n]["paires"]), len(sel[n]["frames"]), sel[n]["paires"][0][2], sel[n]["coupure"],
              sel[n]["egalites_a_la_coupure"]] for n in noms])
-    ecrire(os.path.join(sortie, "selection_paires_intra.csv"),
+    ecrire_csv(os.path.join(sortie, "selection_paires_intra.csv"),
            ["piste", "rang", "image_i", "temps_i_s", "image_j", "temps_j_s", "inliers", "indice_i", "indice_j"],
            [[n, r, images[i]["image"], images[i]["temps_s"], images[j]["image"], images[j]["temps_s"], v, i, j]
             for n in noms for r, (i, j, v) in enumerate(sel[n]["paires"], 1)])
-    ecrire(os.path.join(sortie, "frames_par_piste.csv"),
+    ecrire_csv(os.path.join(sortie, "frames_par_piste.csv"),
            ["piste", "image", "temps_s", "indice_global", "paires_ou_elle_figure"],
            [[n, images[f]["image"], images[f]["temps_s"], f, sum(f in (i, j) for i, j, _ in sel[n]["paires"])]
             for n in noms for f in sel[n]["frames"]])
@@ -249,13 +249,13 @@ def ecrire_matrices(sortie, noms, piste_x, piste_y, inl):
     moy, part = tot / np.maximum(nb, 1), 100 * sup / np.maximum(nb, 1)
     for fichier, matrice, arrondi in (("matrice_inliers_total.csv", tot, 0), ("matrice_paires.csv", nb, 0),
                                       ("matrice_inliers_moyen.csv", moy, 4), ("matrice_part_sup3.csv", part, 2)):
-        ecrire(os.path.join(sortie, fichier), ["piste"] + noms,
+        ecrire_csv(os.path.join(sortie, fichier), ["piste"] + noms,
                [[noms[r]] + [("" if r == c else round(float(matrice[r, c]), arrondi)) for c in range(len(noms))]
                 for r in range(len(noms))])
     return tot
 
 
-def fiche(image, identites):
+def infos_de_l_image(image, identites):
     """Rassemble ce qu'on sait d'une image pour juger une paire.
 
     Args:
@@ -265,7 +265,7 @@ def fiche(image, identites):
     Returns:
         dict: video, piste, animal, vol, temps_s.
     """
-    connu = identites[ST.cle(image["video"], image["piste"])]
+    connu = identites[ST.cle_de_la_piste(image["video"], image["piste"])]
     return dict(video=image["video"], piste=image["piste"], animal=connu["animal"], vol=connu["vol"],
                 temps_s=image["temps_s"])
 
@@ -299,14 +299,14 @@ def meilleures_paires(images, identites, noms, garde, X, Y, res, piste_x, piste_
             en_x = piste_x[o] == n
             ici, autre = (garde[X[o]], garde[Y[o]]) if en_x else (garde[Y[o]], garde[X[o]])
             aller, retour = (res[o, 0], res[o, 2]) if en_x else (res[o, 2], res[o, 0])
-            categorie = ST.categorie(fiche(images[ici], identites), fiche(images[autre], identites))
-            top.append([nom, rang, images[ici]["image"], images[ici]["temps_s"], nom_piste(images[autre]),
+            categorie = ST.categorie_de_la_paire(infos_de_l_image(images[ici], identites), infos_de_l_image(images[autre], identites))
+            top.append([nom, rang, images[ici]["image"], images[ici]["temps_s"], nom_lisible_de_la_piste(images[autre]),
                         images[autre]["image"], images[autre]["temps_s"], int(inl[o]), int(aller), int(retour),
                         int(low[o]), categorie or "inconnue"])
     return top
 
 
-def resumer(noms, sel, top, tot, points):
+def resumer_par_piste(noms, sel, top, tot, points):
     """Compose le tableau de lecture rapide, une ligne par piste.
 
     Args:
@@ -335,7 +335,7 @@ def resumer(noms, sel, top, tot, points):
                  "Seuil de 3 inliers (matrice_part_sup3.csv) : descriptif seulement, non recalibré à %d points." % points]
 
 
-def empreinte(chemin):
+def empreinte_du_programme(chemin):
     """Identifie la version d'un programme.
 
     Args:
@@ -356,7 +356,7 @@ def main(argv=None):
     Returns:
         None.
     """
-    a = lire_options(argv)
+    a = lire_les_options(argv)
     # on n'écrase jamais un résultat
     if os.path.exists(a.sortie) and not a.estimer:
         sys.exit("REFUS : %s existe déjà (jamais écrasé)" % a.sortie)
@@ -367,19 +367,19 @@ def main(argv=None):
         sys.exit("STOP : il faut autant de --scores-csv et de --recadrages-dossier que de --dossiers-sift")
 
     # 1. pour chaque vidéo : relire son étape 3 et choisir les images de ses pistes
-    images, sel, empreintes_sift, decalages = charger_videos(a)
+    images, sel, empreintes_sift, decalages = charger_les_videos(a)
 
     # 2. chaque piste doit être dans le fichier des identités, même comme « inconnu »
-    identites = {ST.cle(l["video"], l["piste"]): l for l in ST.lire_identites(a.identites)}
+    identites = {ST.cle_de_la_piste(l["video"], l["piste"]): l for l in ST.lire_identites(a.identites)}
     for im in images:
-        if ST.cle(im["video"], im["piste"]) not in identites:
-            sys.exit("STOP : piste %s sans identité dans %s" % (nom_piste(im), a.identites))
+        if ST.cle_de_la_piste(im["video"], im["piste"]) not in identites:
+            sys.exit("STOP : piste %s sans identité dans %s" % (nom_lisible_de_la_piste(im), a.identites))
 
     # 3. toutes les paires d'images prises dans deux pistes différentes
     garde = sorted({f for s in sel.values() for f in s["frames"]})
     if not garde:
         sys.exit("STOP : aucune piste n'a deux images à %g s d'écart ou plus : rien à comparer" % a.ecart)
-    pistes = np.array([nom_piste(images[g]) for g in garde])
+    pistes = np.array([nom_lisible_de_la_piste(images[g]) for g in garde])
     x, y = np.triu_indices(len(garde), 1)
     numero = np.unique(pistes, return_inverse=True)[1]
     autres = numero[x] != numero[y]
@@ -394,7 +394,7 @@ def main(argv=None):
     # 4. SIFT sur chaque paire ; on garde le résultat brut
     os.makedirs(a.sortie)
     t0 = time.time()
-    res = comparer(images, garde, X, Y, a)
+    res = comparer_les_paires(images, garde, X, Y, a)
     np.savez_compressed(os.path.join(a.sortie, "paires_interpistes.npz"), local_i=X, local_j=Y,
                         indice_i=np.array(garde)[X], indice_j=np.array(garde)[Y], inliers_i_vers_j=res[:, 0],
                         lowe_i_vers_j=res[:, 1], inliers_j_vers_i=res[:, 2], lowe_j_vers_i=res[:, 3])
@@ -406,10 +406,10 @@ def main(argv=None):
     ecrire_selection(a.sortie, images, sel)
     tot = ecrire_matrices(a.sortie, noms, piste_x, piste_y, np.maximum(res[:, 0], res[:, 2]).astype(np.int64))
     top = meilleures_paires(images, identites, noms, garde, X, Y, res, piste_x, piste_y, a.top_inter)
-    ecrire(os.path.join(a.sortie, "top20_interpistes_par_piste.csv"),
+    ecrire_csv(os.path.join(a.sortie, "top20_interpistes_par_piste.csv"),
            ["piste", "rang", "image", "temps_s", "autre_piste", "autre_image", "autre_temps_s", "inliers",
             "inliers_sens_piste_vers_autre", "inliers_sens_autre_vers_piste", "appariements_lowe", "categorie"], top)
-    md = resumer(noms, sel, top, tot, a.points)
+    md = resumer_par_piste(noms, sel, top, tot, a.points)
     open(os.path.join(a.sortie, "resume.md"), "w", encoding="utf-8").write("\n".join(md) + "\n")
 
     # 6. les réglages et les versions, pour refaire le calcul
@@ -422,8 +422,8 @@ def main(argv=None):
                    recadrages=a.recadrages_dossier, identites=a.identites, opencv=cv2.__version__, numpy=np.__version__,
                    processus=a.processus, duree_s=round(time.time() - t0),
                    date=datetime.datetime.now().isoformat(timespec="seconds"),
-                   empreinte_programme=empreinte(os.path.abspath(__file__)), empreinte_fonctions_sift=empreinte(ST.__file__),
-                   empreinte_points_cles=empreinte(SA.__file__)),
+                   empreinte_programme=empreinte_du_programme(os.path.abspath(__file__)), empreinte_fonctions_sift=empreinte_du_programme(ST.__file__),
+                   empreinte_points_cles=empreinte_du_programme(SA.__file__)),
               open(os.path.join(a.sortie, "parametres.json"), "w", encoding="utf-8"), ensure_ascii=False, indent=1)
     print("\n".join(md))
     print("écrit :", a.sortie)

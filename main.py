@@ -100,7 +100,7 @@ def verifier_videos(videos):
     return propres
 
 
-def lire_texte(fichier):
+def texte_du_fichier(fichier):
     """Lit un fichier texte.
 
     Args:
@@ -122,7 +122,7 @@ def derniere_ligne_du_journal(journal):
     Returns:
         str: dernière ligne, ou "" si le journal est vide.
     """
-    return (lire_texte(journal).rstrip().splitlines() or [""])[-1]
+    return (texte_du_fichier(journal).rstrip().splitlines() or [""])[-1]
 
 
 def sbatch_gpu(divers, travail, memoire, duree, *arguments):
@@ -199,7 +199,7 @@ def consigne_pour_changer_le_csv(fichier, v, champ, *valeurs):
 # 1a. sbatch étape 1 (GPU) -> PDF des pistes ; 1b. l'OPÉRATEUR choisit les pistes (champ pistes) ;
 # 1c. sbatch étape 2 -> vidéo de tracking (si pistes = "aucun" : l'OPÉRATEUR clique d'abord l'animal dans un carnet) ;
 # 1d. l'OPÉRATEUR regarde la vidéo de tracking (champ verdict) ; 1e. « valider » (à taper) -> segmentation VALIDÉE.
-def etat_de_flair(chemins, v):
+def avancement_flair_d_apres_les_fichiers(chemins, v):
     """Dit où en est la segmentation (FLAIR) d'une vidéo, d'après ses fichiers.
 
     Args:
@@ -231,7 +231,7 @@ def etat_de_flair(chemins, v):
         if journaux[1]:
             fin = derniere_ligne_du_journal(journaux[1][-1])
             # lancer_segmentation_etape1.sh écrit FIN NORMALE ou ÉCHEC ; sans l'un des deux, le calcul n'est pas fini
-            if "=== ÉCHEC" in lire_texte(journaux[1][-1]) or (fin.startswith("=== FIN") and not pdf):
+            if "=== ÉCHEC" in texte_du_fichier(journaux[1][-1]) or (fin.startswith("=== FIN") and not pdf):
                 return "PROBLÈME", f"étape 1 en échec ou sans PDF : lire {journaux[1][-1]}"
             if not fin.startswith("=== FIN"):
                 return "ATTENTE", f"étape 1 en cours (ou interrompue) : lire {journaux[1][-1]}"
@@ -260,7 +260,7 @@ def etat_de_flair(chemins, v):
         calculs = [j for j in journaux[2] if derniere_ligne_du_journal(j).startswith("=== FIN NORMALE")]
         return "VALIDÉE", calculs[-1] if calculs else journal
     if not fin.startswith("=== FIN"):
-        if "Traceback" in lire_texte(journal) or "STOP" in fin:
+        if "Traceback" in texte_du_fichier(journal) or "STOP" in fin:
             return "PROBLÈME", f"étape 2 en échec : lire {journal} ; cause corrigée, renommer ce journal en .log.echec et relancer main.py"
         return "ATTENTE", f"étape 2 en cours (ou interrompue) : lire {journal}"
     if "carnet" in fin:   # pistes = "aucun" ou « annoter » : l'opérateur clique l'animal
@@ -287,7 +287,7 @@ def etat_de_flair(chemins, v):
     return "COMMANDE", shlex.join(["bash", etape2, ident, *(["valider"] if verdict == ["valide"] else verdict)])
 
 
-def prochaine_action_flair(chemins, v, file_slurm):
+def avancement_flair(chemins, v, file_slurm):
     """Étape 1 du pipeline : état de la segmentation d'une vidéo.
 
     Args:
@@ -297,18 +297,18 @@ def prochaine_action_flair(chemins, v, file_slurm):
 
     Returns:
         tuple[str, str]: (genre, message) ; ATTENTE si un travail flair1_ ou flair2_ de la vidéo est en file, sinon la
-        sortie de etat.
+        sortie de avancement_flair_d_apres_les_fichiers.
     """
     ident = chemins.identifiant(v["video"], v["chemin"])
     if {f"flair1_{ident}", f"flair2_{ident}"} & file_slurm:
         return "ATTENTE", "travail dans la file SLURM"
-    return etat_de_flair(chemins, v)
+    return avancement_flair_d_apres_les_fichiers(chemins, v)
 
 
 # ===================== ÉTAPE 2 — frame_selection (etapes/2_frame_selection) : masques -> top 10 % =====================
 # Pour une vidéo VALIDÉE : seuils absolus, recadrages 4K, mesures, score (filtre reflets < 8 %), top 10 % par piste.
 # Résultats dans <date>_<vidéo>/<date>_<vidéo>_2_frame_selection. Les vidéos à scorer sont regroupées dans UNE commande commune.
-def prochaine_action_selection(chemins, nom, video, journal, file_slurm):
+def avancement_selection(chemins, nom, video, journal, file_slurm):
     """Étape 2 du pipeline : état du score d'une vidéo validée, lu dans <date>_<vidéo>_2_frame_selection.
 
     Args:
@@ -324,7 +324,7 @@ def prochaine_action_selection(chemins, nom, video, journal, file_slurm):
     """
     dossier = chemins.dossier("selection", nom)
     chaine = chemins.fichier(dossier, "chaine.log")
-    texte = lire_texte(chaine) if os.path.isfile(chaine) else ""
+    texte = texte_du_fichier(chaine) if os.path.isfile(chaine) else ""
     if "=== FIN NORMALE" in texte and os.path.getmtime(chaine) >= os.path.getmtime(journal):
         parametres = chemins.fichier(chemins.fichier(dossier, "score"), "parametres.json")
         if not os.path.exists(parametres):
@@ -369,11 +369,11 @@ def lancements_sift_de_la_video(divers, nom, depuis):
             except (OSError, ValueError, KeyError, csv.Error):
                 continue   # fusion absente ou illisible : ce lancement ne compte pas
             if nom in videos and os.path.getmtime(journal) >= depuis:
-                (finis if "=== FIN NORMALE" in lire_texte(journal) else ouverts).append(journal)
+                (finis if "=== FIN NORMALE" in texte_du_fichier(journal) else ouverts).append(journal)
     return finis, ouverts
 
 
-def prochaine_action_sift_et_matching(chemins, nom, score, file_slurm):
+def avancement_sift_et_matching(chemins, nom, score, file_slurm):
     """Étapes 3 et 4 du pipeline : état de SIFT et du matching d'une vidéo dont le score est fait.
 
     Args:
@@ -403,7 +403,7 @@ def prochaine_action_sift_et_matching(chemins, nom, score, file_slurm):
 
 
 # ============== LE PIPELINE, VIDÉO PAR VIDÉO : étape 1, puis 2 si validée, puis 3-4 si le score est fait ==============
-def lister_les_actions(chemins, videos, file_slurm, identites=None):
+def lister_les_consignes(chemins, videos, file_slurm, identites=None):
     """Parcourt le pipeline vidéo par vidéo et fait la liste de ce qu'il reste à faire.
 
     Args:
@@ -413,13 +413,13 @@ def lister_les_actions(chemins, videos, file_slurm, identites=None):
         identites (str | None): fichier des identités des pistes, pour SIFT.
 
     Returns:
-        list[dict]: actions (videos, genre, message, commande, titre) : une par vidéo, puis les commandes communes SCORE
+        list[dict]: consignes (videos, genre, message, commande, titre) : une par vidéo, puis les commandes communes SCORE
             et SIFT.
     """
     file_slurm = file_slurm or set()
-    actions_a_faire = []
+    consignes = []
 
-    def ajouter_une_action(noms, genre, message, titre=None):
+    def ajouter_une_consigne(noms, genre, message, titre=None):
         """Ajoute une action à la liste.
 
         Args:
@@ -431,53 +431,53 @@ def lister_les_actions(chemins, videos, file_slurm, identites=None):
         Returns:
             None.
         """
-        actions_a_faire.append({"videos": noms, "genre": genre, "message": message, "titre": titre,
+        consignes.append({"videos": noms, "genre": genre, "message": message, "titre": titre,
                       "commande": message if genre == "COMMANDE" else None})
 
     a_scorer, comparables, nouvelles = [], [], []
     for v in verifier_videos(videos):
         nom = v["video"]
         ident = chemins.identifiant(nom, v["chemin"])        # <date>_<nom> : la clé de la vidéo après l'étape 1
-        genre, message = prochaine_action_flair(chemins, v, file_slurm)                              # étape 1
+        genre, message = avancement_flair(chemins, v, file_slurm)                              # étape 1
         if genre == "VALIDÉE":
-            genre, message, score, a_lancer = prochaine_action_selection(chemins, ident, v["chemin"], message, file_slurm)   # étape 2
+            genre, message, score, a_lancer = avancement_selection(chemins, ident, v["chemin"], message, file_slurm)   # étape 2
             if a_lancer:
                 a_scorer.append(ident)
             if score:
-                genre, message, comparable, a_lancer = prochaine_action_sift_et_matching(chemins, ident, score, file_slurm)   # étapes 3-4
+                genre, message, comparable, a_lancer = avancement_sift_et_matching(chemins, ident, score, file_slurm)   # étapes 3-4
                 if comparable:
                     comparables.append(ident)
                 if a_lancer:
                     nouvelles.append(ident)
-        ajouter_une_action([nom], genre, message)
+        ajouter_une_consigne([nom], genre, message)
     # étape 2, commande commune : une chaîne de score pour toutes les vidéos validées
     if a_scorer:
         wrap = shlex.join(["bash", "code/etapes/2_frame_selection/lancer_selection.sh", *a_scorer])
-        ajouter_une_action(a_scorer, "COMMANDE",
+        ajouter_une_consigne(a_scorer, "COMMANDE",
                 "sbatch --job-name=chaine_score --partition=cpu --cpus-per-task=16 --mem=64G --time=24:00:00 "
                 f"--output={chemins.DIVERS_REL}/chaine_score_%j.out --wrap {shlex.quote(wrap)}", "SCORE")
     # étapes 3-4, commande commune : dès qu'une vidéo est nouvelle, le matching compare TOUTES les vidéos scorées
     if nouvelles:
         if not identites or not os.path.isfile(os.path.join(chemins.RACINE, identites)):
-            ajouter_une_action(nouvelles, "OPÉRATEUR",
+            ajouter_une_consigne(nouvelles, "OPÉRATEUR",
                     f"déposer le fichier des identités déjà connues (colonnes video,piste,animal,vol,source) : "
                     f"{os.path.join(chemins.RACINE, identites or chemins.IDENTITES_REL)}", "SIFT")
         else:
             sortie = f"{chemins.DIVERS_REL}/sift_{datetime.datetime.now():%Y-%m-%d_%Hh%M%S}"
             wrap = shlex.join(["bash", "code/etapes/4_matching/lancer_appariement.sh", sortie, identites, *comparables])
-            ajouter_une_action(comparables, "COMMANDE",
+            ajouter_une_consigne(comparables, "COMMANDE",
                     "sbatch --job-name=sift --partition=cpu --cpus-per-task=16 --mem=64G --time=03:00:00 "
                     f"--output={chemins.DIVERS_REL}/sift_%j.out --wrap {shlex.quote(wrap)}", "SIFT")
-    return actions_a_faire
+    return consignes
 
 
 # ============================================ AFFICHAGE ET LANCEMENT ============================================
-def afficher_les_actions(chemins, actions_a_faire, file_inconnue=False, executer=False):
-    """Met la liste des actions en texte pour l'opérateur.
+def afficher_les_consignes(chemins, consignes, file_inconnue=False, executer=False):
+    """Met la liste des consignes en texte pour l'opérateur.
 
     Args:
         chemins (module): config/chemins.py.
-        actions_a_faire (list[dict]): sortie de lister_les_actions.
+        consignes (list[dict]): sortie de lister_les_consignes.
         file_inconnue (bool): True si la file SLURM n'a pas pu être lue.
         executer (bool): True avec --executer, pour ne pas annoncer « rien n'est lancé ».
 
@@ -489,7 +489,7 @@ def afficher_les_actions(chemins, actions_a_faire, file_inconnue=False, executer
     texte = [entete, f"  cd {shlex.quote(chemins.RACINE)}", ""]
     if file_inconnue:
         texte.insert(0, "ATTENTION : file SLURM non consultée ; vérifier squeue avant de relancer une commande.")
-    for a in actions_a_faire:
+    for a in consignes:
         if a["titre"] is None:
             texte.append(f"{a['videos'][0]}\n  {a['genre']} : {a['message']}")
         elif a["commande"]:
@@ -512,11 +512,11 @@ def executer_commande(commande, cwd):
     return subprocess.run(commande, shell=True, cwd=cwd).returncode
 
 
-def lancer_les_commandes(actions_a_faire, racine, executer=False, runner=executer_commande, dire=lambda texte: None):
+def lancer_les_commandes(consignes, racine, executer=False, runner=executer_commande, dire=lambda texte: None):
     """Lance les commandes sbatch de la liste, dans l'ordre (seulement avec executer=True).
 
     Args:
-        actions_a_faire (list[dict]): sortie de lister_les_actions.
+        consignes (list[dict]): sortie de lister_les_consignes.
         racine (str): dossier de départ des commandes.
         executer (bool): False = à blanc, rien n'est lancé.
         runner (callable): fonction qui exécute une commande (executer_commande ; remplacée dans les tests).
@@ -527,7 +527,7 @@ def lancer_les_commandes(actions_a_faire, racine, executer=False, runner=execute
             échec.
     """
     resultats, arret = [], False
-    for action in actions_a_faire:
+    for action in consignes:
         commande = action["commande"]
         lancable = action["genre"] == "COMMANDE" and bool(commande) and commande.startswith("sbatch ")
         if not lancable:
@@ -579,12 +579,12 @@ def main(arguments, videos=None, identites=None):
         if executer:
             sys.exit("STOP : avec --executer, le dépôt doit être dans " + attendu)
     # calculées UNE fois : ce qui est affiché est ce qui est lancé
-    actions_a_faire = lister_les_actions(chemins, videos, file_slurm, identites)
-    print(afficher_les_actions(chemins, actions_a_faire, file_slurm is None, executer))
+    consignes = lister_les_consignes(chemins, videos, file_slurm, identites)
+    print(afficher_les_consignes(chemins, consignes, file_slurm is None, executer))
     if not executer:
         return
     print("\n--executer : lancement des commandes sbatch")
-    for action, statut in lancer_les_commandes(actions_a_faire, chemins.RACINE, True, dire=print):
+    for action, statut in lancer_les_commandes(consignes, chemins.RACINE, True, dire=print):
         if statut in ("lancée", "échec"):
             print(f"  {statut} : {', '.join(action['videos'])}")
 

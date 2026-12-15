@@ -116,7 +116,7 @@ with tempfile.TemporaryDirectory() as tmp:
         w_.writeheader()
         w_.writerows(lignes)
     sortie = os.path.join(tmp, "sortie")
-    M.principal(["--recadrages-dossier", dossier, "--sortie", sortie])
+    M.mesurer_les_recadrages(["--recadrages-dossier", dossier, "--sortie", sortie])
     lus = list(csv.DictReader(open(os.path.join(sortie, "mesures_zone.csv"), encoding="utf-8")))
     verifier("bout en bout : les 40 images des 2 vidéos sont mesurées",
              len(lus) == 40 and {r["video"] for r in lus} == {"V1", "V2"}, len(lus))
@@ -127,7 +127,7 @@ with tempfile.TemporaryDirectory() as tmp:
     verifier("bout en bout : parametres.json note L_REF et le nombre de lignes",
              parametres["L_REF"] == 400 and parametres["lignes_ecrites"] == 40)
     try:
-        M.principal(["--recadrages-dossier", dossier, "--sortie", sortie])
+        M.mesurer_les_recadrages(["--recadrages-dossier", dossier, "--sortie", sortie])
         verifier("bout en bout : refuse d'écraser un dossier existant", False)
     except SystemExit:
         verifier("bout en bout : refuse d'écraser un dossier existant", True)

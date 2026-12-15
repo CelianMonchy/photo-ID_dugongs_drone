@@ -24,7 +24,7 @@ COLONNES = ["video", "piste", "image", "temps_s"] + MESURES
 NAN = float("nan")
 
 
-def normaliser(bgr, masque):
+def ramener_a_longueur_commune(bgr, masque):
     """Ramène un recadrage et son masque à une longueur de corps commune (L_REF = 400 px).
 
     Args:
@@ -44,7 +44,7 @@ def normaliser(bgr, masque):
     return b, m
 
 
-def aplatir(f, m):
+def retirer_eclairage_lent(f, m):
     """Retire l'éclairage lent de l'image, dans le masque.
 
     Args:
@@ -71,7 +71,7 @@ def mesurer_zone(bgr, masque):
     Returns:
         dict: une valeur par colonne de MESURES ; nan si la zone du dos est trop petite.
     """
-    b, m = normaliser(bgr, masque)
+    b, m = ramener_a_longueur_commune(bgr, masque)
     f = cv2.cvtColor(b, cv2.COLOR_BGR2GRAY).astype(np.float32)
     # la zone du dos : sans les deux bouts ni les bords
     zone = S.zone_de_mesure(m, **ZONE)
@@ -89,7 +89,7 @@ def mesurer_zone(bgr, masque):
     if int(valide.sum()) < ZONE_MIN:
         return o
     # netteté : variance du laplacien, sur l'image à l'éclairage aplati
-    plat = aplatir(f, m)
+    plat = retirer_eclairage_lent(f, m)
     p1, p998 = np.percentile(plat[m], [1, 99.8])
     B = (np.clip((plat - p1) / (p998 - p1 + 1e-6), 0, 1) * 255).astype(np.uint8)
     lap_b = cv2.Laplacian(B, cv2.CV_64F)[cv2.erode(valide.astype(np.uint8), np.ones((3, 3), np.uint8)) > 0]
@@ -103,7 +103,7 @@ def mesurer_zone(bgr, masque):
     return o
 
 
-def principal(argv=None):
+def mesurer_les_recadrages(argv=None):
     """Mesure tous les recadrages d'un dossier et écrit mesures_zone.csv dans un dossier neuf.
 
     Args:
@@ -160,4 +160,4 @@ def principal(argv=None):
 
 
 if __name__ == "__main__":
-    principal()
+    mesurer_les_recadrages()

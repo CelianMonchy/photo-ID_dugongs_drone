@@ -13,7 +13,7 @@ import matplotlib.pyplot as plt
 BLEU, ROUGE, GRIS = "#4b6ef5", "#e1616e", "#d4d4da"      # top, hors top, écarté
 
 
-def lire(chemin):
+def lire_csv(chemin):
     """Lit un fichier CSV.
 
     Args:
@@ -26,7 +26,7 @@ def lire(chemin):
         return list(csv.DictReader(f))
 
 
-def fr(x, forme):
+def nombre_en_francais(x, forme):
     """Écrit un nombre avec une virgule décimale.
 
     Args:
@@ -39,7 +39,7 @@ def fr(x, forme):
     return (forme % x).replace(".", ",")
 
 
-def figure(video, piste, score, masques, recadrages, dossier_images):
+def figure_d_une_piste(video, piste, score, masques, recadrages, dossier_images):
     """Dessine la figure de contrôle d'une piste, pour voir où se trouve le top dans le temps.
 
     Args:
@@ -96,8 +96,8 @@ def figure(video, piste, score, masques, recadrages, dossier_images):
         a = fig.add_subplot(bloc)
         a.imshow(plt.imread(os.path.join(dossier_images, lignes[0]["fichier_recadrage"])))
         a.axis("off")
-        a.set_title(f"{nom} (rang {l['rang']}) · {fr(float(l['temps_s']), '%.1f')} s · score "
-                    f"{fr(float(l['score']), '%+.2f')}", fontsize=11)
+        a.set_title(f"{nom} (rang {l['rang']}) · {nombre_en_francais(float(l['temps_s']), '%.1f')} s · score "
+                    f"{nombre_en_francais(float(l['score']), '%+.2f')}", fontsize=11)
 
     traits = [plt.Line2D([], [], color=ROUGE, lw=5, label="noté, hors du top"),
               plt.Line2D([], [], color=BLEU, lw=5, label="top (10 % de la piste, au moins 40 images)"),
@@ -119,15 +119,15 @@ if __name__ == "__main__":
     a = ap.parse_args()
     if os.path.exists(a.sortie):
         sys.exit(f"STOP : {a.sortie} existe déjà (rien n'est écrasé).")
-    score, recad = lire(a.score), lire(a.recadrages)
-    masques = lire(a.masques) if a.masques else []
+    score, recad = lire_csv(a.score), lire_csv(a.recadrages)
+    masques = lire_csv(a.masques) if a.masques else []
     pistes = [a.piste] if a.piste else sorted({l["piste"] for l in score if l["video"] == a.video and l["dans_le_top"] == "oui"},
                                               key=int)
     if not pistes:
         sys.exit(f"STOP : aucune piste avec un top pour {a.video}")
     os.makedirs(a.sortie)
     for p in pistes:
-        fig, _ = figure(a.video, p, score, masques, recad, os.path.dirname(os.path.abspath(a.recadrages)))
+        fig, _ = figure_d_une_piste(a.video, p, score, masques, recad, os.path.dirname(os.path.abspath(a.recadrages)))
         fig.savefig(os.path.join(a.sortie, f"{a.video}_piste{p}.png"), dpi=200, bbox_inches="tight")
         plt.close(fig)
         print("écrit :", os.path.join(a.sortie, f"{a.video}_piste{p}.png"))

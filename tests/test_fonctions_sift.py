@@ -39,14 +39,14 @@ def d(**k):
     """Rend une image fictive (dict) : celle de base, modifiée par les champs k."""
     return {**a, **k}
 controle("catégorie A : même vidéo et même piste, coupée à 1 s",
-         S.categorie(a, d(temps_s=1.5)) == "A_moins_1s" and S.categorie(a, d(temps_s=3.0)) == "A_1s_et_plus")
+         S.categorie_de_la_paire(a, d(temps_s=1.5)) == "A_moins_1s" and S.categorie_de_la_paire(a, d(temps_s=3.0)) == "A_1s_et_plus")
 controle("catégories B1 / B2 : même animal, vidéos différentes, même vol ou non",
-         S.categorie(a, d(video="V2")) == "B1" and S.categorie(a, d(video="V2", vol="M2")) == "B2")
+         S.categorie_de_la_paire(a, d(video="V2")) == "B1" and S.categorie_de_la_paire(a, d(video="V2", vol="M2")) == "B2")
 controle("catégories C / D : animaux différents, même vidéo ou non ; même animal même vidéo piste différente = non "
          "compté",
-         S.categorie(a, d(piste="2", animal="y")) == "C" and S.categorie(a, d(video="V2", animal="y")) == "D" and S.categorie(a, d(piste="2")) is None)
+         S.categorie_de_la_paire(a, d(piste="2", animal="y")) == "C" and S.categorie_de_la_paire(a, d(video="V2", animal="y")) == "D" and S.categorie_de_la_paire(a, d(piste="2")) is None)
 controle("identité inconnue : comptée seulement en A",
-         S.categorie(d(animal="inconnu"), d(video="V2")) is None and S.categorie(d(animal="inconnu"), d(temps_s=9.0)) == "A_1s_et_plus")
+         S.categorie_de_la_paire(d(animal="inconnu"), d(video="V2")) is None and S.categorie_de_la_paire(d(animal="inconnu"), d(temps_s=9.0)) == "A_1s_et_plus")
 
 with tempfile.TemporaryDirectory() as tmp:
     # --- équivalence avec le notebook SIFT de référence : 3 vues du même fond (fictif) + 3 autres fonds
@@ -67,7 +67,7 @@ with tempfile.TemporaryDirectory() as tmp:
            x in enumerate(["a1", "a2", "a3", "b1", "b2", "c1"]) for y in ["a1", "a2", "a3", "b1", "b2", "c1"][i + 1:]}
     noms = [v[0] for v in vues]
     S.REGLAGES.update(points=150, taille_max_px=10.0)     # réglages avec lesquels la référence a été relevée
-    ext = [S.extraire(os.path.join(dossier, x + ".png"), os.path.join(dm, x + ".npy")) for x in noms]
+    ext = [S.extraire_les_points_cles(os.path.join(dossier, x + ".png"), os.path.join(dm, x + ".npy")) for x in noms]
     S.PTS, S.DES, S.LONG = [e[0] for e in ext], [e[1] for e in ext], [e[2] for e in ext]
     mine = {}
     for i in range(len(noms)):

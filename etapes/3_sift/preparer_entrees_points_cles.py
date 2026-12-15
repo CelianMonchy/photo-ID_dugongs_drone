@@ -11,7 +11,7 @@ import chemins
 from fonctions_sift import lire_csv as lire, lire_identites   # lecteurs communs à SIFT et matching
 
 
-def cle(l):
+def cle_de_l_image(l):
     """Fabrique la clé qui désigne une image.
 
     Args:
@@ -23,7 +23,7 @@ def cle(l):
     return l["video"], str(int(float(l["piste"]))), int(float(l["image"]))
 
 
-def vol(video, racine):
+def numero_de_vol(video, racine):
     """Trouve le numéro de vol d'une vidéo.
 
     Args:
@@ -109,12 +109,12 @@ def main(argv=None):
         for l in lignes:
             l = dict(l, fichier_recadrage=os.path.abspath(os.path.join(d, l["fichier_recadrage"])),
                      fichier_masque=os.path.abspath(os.path.join(d, l["fichier_masque"])))
-            rec[cle(l)] = l     # le dernier dossier l'emporte
+            rec[cle_de_l_image(l)] = l     # le dernier dossier l'emporte
     top = lire(a.top_csv)
-    manquent = sorted({cle(l) for l in top} - set(rec))
+    manquent = sorted({cle_de_l_image(l) for l in top} - set(rec))
     if manquent:
         sys.exit("STOP : %d image(s) du top sans recadrage, dont %s" % (len(manquent), manquent[:5]))
-    garde = [rec[k] for k in sorted({cle(l) for l in top})]
+    garde = [rec[k] for k in sorted({cle_de_l_image(l) for l in top})]
     base = lire_identites(a.identites_base) if a.identites_base else None
     doubles = noms_en_double({l["video"]: l.get("vol", "") for l in base or []}, {l["video"] for l in top})
     # les noms horodatés sont lus en entier ; un ancien nom coupé ferait d'une piste connue une piste « inconnu »
@@ -125,7 +125,7 @@ def main(argv=None):
     connues = {(l["video"], str(int(float(l["piste"])))) for l in base or []}
     # [] = fichier sans aucun animal connu
     nouvelles = sorted({(l["video"], str(int(float(l["piste"])))) for l in top} - connues) if base is not None else []
-    vols = {v: vol(v, a.resultats_racine) for v, _ in nouvelles}
+    vols = {v: numero_de_vol(v, a.resultats_racine) for v, _ in nouvelles}
     sans_vol = sorted(v for v, m in vols.items() if not m)
     if sans_vol:     # un vol vide classerait plus tard deux pistes « même vol » (B1) à tort
         sys.exit("STOP : vidéo(s) dont le vol (_M<n> du nom du vol de Laura) est introuvable : %s" % sans_vol)

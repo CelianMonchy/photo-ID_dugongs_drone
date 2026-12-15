@@ -149,7 +149,7 @@ def lire_pistes(dossier):
     return pistes
 
 
-def longueur(polys):
+def longueur_de_l_animal(polys):
     """Mesure la longueur d'un animal sur une image.
 
     Args:
@@ -174,6 +174,6 @@ def pistes_petites(pistes, seuil=SEUIL_PETIT):
     """
     if len(pistes) < 2:
         return []
-    mediane = {p: float(np.median([longueur(polys) for polys in images.values()])) for p, images in pistes.items()}
+    mediane = {p: float(np.median([longueur_de_l_animal(polys) for polys in images.values()])) for p, images in pistes.items()}
     grande = max(mediane.values())
     return sorted(p for p, m in mediane.items() if m / grande < seuil)

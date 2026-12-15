@@ -24,7 +24,7 @@ REFLETS_MAX = 8.0          # le même seuil que lancer_selection.sh
 VERT, ROSE = (0, 255, 0), (255, 0, 255)
 
 
-def lire(*chemin):
+def lire_csv(*chemin):
     """Lit un fichier CSV.
 
     Args:
@@ -40,7 +40,7 @@ def lire(*chemin):
         return list(csv.DictReader(f))
 
 
-def cle(ligne):
+def cle_de_l_image(ligne):
     """Désigne une image.
 
     Args:
@@ -52,7 +52,7 @@ def cle(ligne):
     return ligne["video"], ligne["piste"], ligne["image"]
 
 
-def choisir(dossier):
+def choisir_les_deux_exemples(dossier):
     """Choisit les deux exemples avec une règle fixe.
 
     Args:
@@ -63,20 +63,20 @@ def choisir(dossier):
     """
     # les images refusées à cause des reflets, piste par piste
     ecartees = collections.defaultdict(list)
-    for l in lire(dossier, "mesures", "mesures_zone.csv"):
+    for l in lire_csv(dossier, "mesures", "mesures_zone.csv"):
         if l["reflets_zone_pct"] and float(l["reflets_zone_pct"]) >= REFLETS_MAX:
-            ecartees[cle(l)[:2]].append(l)
+            ecartees[cle_de_l_image(l)[:2]].append(l)
     if not ecartees:
         sys.exit("STOP : aucune image écartée pour reflets dans cette sélection.")
     # on montre la piste qui en a le plus
     piste = max(ecartees, key=lambda k: len(ecartees[k]))
     rejetees = sorted(ecartees[piste], key=lambda l: float(l["reflets_zone_pct"]))
     # son image la mieux notée, et une image refusée « moyenne »
-    gardee = next(l for l in lire(dossier, "score", "scores_simples.csv") if cle(l)[:2] == piste and l["rang"] == "1")
+    gardee = next(l for l in lire_csv(dossier, "score", "scores_simples.csv") if cle_de_l_image(l)[:2] == piste and l["rang"] == "1")
     return gardee, rejetees[len(rejetees) // 2]
 
 
-def recadrage(dossier, ligne, montrer_reflets=False):
+def lire_le_recadrage(dossier, ligne, montrer_reflets=False):
     """Lit le recadrage d'une image et dessine dessus la zone du dos.
 
     Args:
@@ -87,11 +87,11 @@ def recadrage(dossier, ligne, montrer_reflets=False):
     Returns:
         tuple: (recadrage RGB seul, recadrage RGB avec la zone).
     """
-    r = next(l for l in lire(dossier, "recadrages", "recadrages_orientes.csv") if cle(l) == cle(ligne))
+    r = next(l for l in lire_csv(dossier, "recadrages", "recadrages_orientes.csv") if cle_de_l_image(l) == cle_de_l_image(ligne))
     base = chemins.fichier(dossier, "recadrages")
     bgr = cv2.imread(os.path.join(base, r["fichier_recadrage"]))
     masque = np.load(os.path.join(base, r["fichier_masque"])) > 0
-    b, m = M.normaliser(bgr, masque)
+    b, m = M.ramener_a_longueur_commune(bgr, masque)
     zone = S.zone_de_mesure(m, **S.ZONES["mesure"])
     annote = b.copy()
     if montrer_reflets:
@@ -133,7 +133,7 @@ def image_et_masque(ligne):
     return image[:, :, ::-1], zoom[:, :, ::-1]
 
 
-def principal(dossier, sortie):
+def fabriquer_la_figure(dossier, sortie):
     """Compose les cinq vignettes et écrit l'image, sans jamais écraser.
 
     Args:
@@ -146,10 +146,10 @@ def principal(dossier, sortie):
     if os.path.exists(sortie):
         sys.exit(f"STOP : {sortie} existe déjà.")
     # on choisit les deux images, puis on dessine les 5 vignettes
-    gardee, rejetee = choisir(dossier)
+    gardee, rejetee = choisir_les_deux_exemples(dossier)
     entiere, zoom = image_et_masque(gardee)
-    nu, avec_zone = recadrage(dossier, gardee)
-    _, reflets = recadrage(dossier, rejetee, montrer_reflets=True)
+    nu, avec_zone = lire_le_recadrage(dossier, gardee)
+    _, reflets = lire_le_recadrage(dossier, rejetee, montrer_reflets=True)
     figure = plt.figure(figsize=(13, 6.5))
     grille = figure.add_gridspec(2, 6)
     pour_cent = ("%.0f" % float(rejetee["reflets_zone_pct"]))
@@ -163,7 +163,7 @@ def principal(dossier, sortie):
         axe.axis("off")
     figure.tight_layout()
     figure.savefig(sortie, dpi=120)
-    print(f"écrit : {sortie} ; gardée {cle(gardee)} ; écartée {cle(rejetee)}")
+    print(f"écrit : {sortie} ; gardée {cle_de_l_image(gardee)} ; écartée {cle_de_l_image(rejetee)}")
 
 
 def paires_communes(dossier, animal, sortie):
@@ -181,8 +181,8 @@ def paires_communes(dossier, animal, sortie):
     """
     if os.path.exists(sortie):
         sys.exit(f"STOP : {sortie} existe déjà.")
-    vol = {f"{l['video']} p{l['piste']}": l["vol"] for l in lire(dossier, "entrees", "identites_pistes.csv")}
-    justes = [l for l in lire(dossier, "top5_interpistes", "top5_interpistes_par_piste.csv")
+    vol = {f"{l['video']} p{l['piste']}": l["vol"] for l in lire_csv(dossier, "entrees", "identites_pistes.csv")}
+    justes = [l for l in lire_csv(dossier, "top5_interpistes", "top5_interpistes_par_piste.csv")
               if l["animal_piste"] == animal and l["animal_autre"] == animal]
     choisies = []
     # la meilleure paire du même vol, et la meilleure entre deux vols
@@ -192,16 +192,16 @@ def paires_communes(dossier, animal, sortie):
             choisies.append((titre, max(lot, key=lambda l: int(l["inliers"]))))
     if not choisies:
         sys.exit(f"STOP : aucune paire entre deux pistes de « {animal} ».")
-    images, _ = SA.construire(argparse.Namespace(scores_csv=os.path.join(dossier, "top10_fusion.csv"),
+    images, _ = SA.rassembler_les_images(argparse.Namespace(scores_csv=os.path.join(dossier, "top10_fusion.csv"),
                                                  recadrages_dossier=os.path.join(dossier, "entrees")))
     par_nom = {(f"{im['video']} p{im['piste']}", im["image"]): im for im in images}
     figure, axes = plt.subplots(len(choisies), 1, figsize=(11, 3.6 * len(choisies)), squeeze=False)
     # on recalcule les points des deux images pour dessiner les traits
     for axe, (titre, l) in zip(axes[:, 0], choisies):
         deux = [par_nom[l["piste"], int(l["image"])], par_nom[l["autre_piste"], int(l["autre_image"])]]
-        ext = [ST.extraire(im["fichier"], im["masque"]) for im in deux]
+        ext = [ST.extraire_les_points_cles(im["fichier"], im["masque"]) for im in deux]
         ST.PTS, ST.DES, ST.LONG = [e[0] for e in ext], [e[1] for e in ext], [e[2] for e in ext]
-        dessin, inliers, _ = SA.dessiner(deux, 0, 1, 1.5, cv2.BFMatcher(cv2.NORM_L2))
+        dessin, inliers, _ = SA.dessiner_une_paire(deux, 0, 1, 1.5, cv2.BFMatcher(cv2.NORM_L2))
         axe.imshow(dessin[34:, :, ::-1])     # sans le bandeau, qui nomme les vidéos
         axe.set_title(f"{titre} : {inliers} points communs (traits verts)", fontsize=11)
         axe.axis("off")
@@ -220,4 +220,4 @@ if __name__ == "__main__":
     if a.animal:
         paires_communes(a.dossier, a.animal, a.sortie)
     else:
-        principal(a.dossier, a.sortie)
+        fabriquer_la_figure(a.dossier, a.sortie)

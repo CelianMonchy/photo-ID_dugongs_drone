@@ -14,10 +14,10 @@ sys.path.insert(0, ICI)
 sys.path.insert(0, os.path.join(ICI, "..", "3_sift"))
 import fonctions_sift as ST
 import points_cles_dans_la_piste as SA
-from apparier_entre_pistes import nom_piste
+from apparier_entre_pistes import nom_lisible_de_la_piste
 
 
-def planche(images, lignes, echelle, fond=0):
+def empiler_les_paires(images, lignes, echelle, fond=0):
     """Empile des paires dessinées, chacune sous son titre.
 
     Args:
@@ -34,8 +34,8 @@ def planche(images, lignes, echelle, fond=0):
         # les points-clés ne sont calculés qu'une fois par image
         for g in (i, j):
             if g not in ST.PTS:
-                ST.PTS[g], ST.DES[g], ST.LONG[g] = ST.extraire(images[g]["fichier"], images[g]["masque"])
-        figure, inliers, _ = SA.dessiner(images, i, j, echelle, app, fond)
+                ST.PTS[g], ST.DES[g], ST.LONG[g] = ST.extraire_les_points_cles(images[g]["fichier"], images[g]["masque"])
+        figure, inliers, _ = SA.dessiner_une_paire(images, i, j, echelle, app, fond)
         ecarts += inliers != attendu
         bandeau = np.full((30, figure.shape[1], 3), 90, np.uint8)
         # OpenCV ne sait pas écrire les accents
@@ -60,7 +60,7 @@ def ecrire_image(chemin, image):
         sys.exit("STOP : écriture impossible : %s" % chemin)
 
 
-def exemple(images, indice, groupes, chemin):
+def dessiner_la_paire_la_plus_forte(images, indice, groupes, chemin):
     """Dessine la paire la plus forte de chaque groupe, avec un titre lisible, pour le README.
 
     Args:
@@ -81,7 +81,7 @@ def exemple(images, indice, groupes, chemin):
         l = max(choix, key=lambda x: int(x["inliers"]))
         i, j = indice[(l["piste"], int(l["image"]))], indice[(l["autre_piste"], int(l["autre_image"]))]
         # on enlève le bandeau technique et on met un titre lisible
-        figure, ecarts = planche(images, [("", i, j, int(l["inliers"]))], 1.5, fond=255)
+        figure, ecarts = empiler_les_paires(images, [("", i, j, int(l["inliers"]))], 1.5, fond=255)
         if ecarts:
             sys.exit("STOP : les images ont changé depuis le calcul, pas d'image d'exemple")
         figure = figure[64:-12]
@@ -96,7 +96,7 @@ def exemple(images, indice, groupes, chemin):
                                                        value=(255, 255, 255)) for v in vues]))
 
 
-def principal(argv=None):
+def dessiner_les_planches(argv=None):
     """Dessine les deux séries de planches d'un lancement du matching, sans rien écraser.
 
     Args:
@@ -124,18 +124,18 @@ def principal(argv=None):
     ST.PTS, ST.DES, ST.LONG = {}, {}, {}
     images = []
     for sc, rd in zip(par["scores_csv"], par["recadrages"]):
-        images += SA.construire(argparse.Namespace(scores_csv=sc, recadrages_dossier=rd))[0]
-    indice = {(nom_piste(im), im["image"]): g for g, im in enumerate(images)}
+        images += SA.rassembler_les_images(argparse.Namespace(scores_csv=sc, recadrages_dossier=rd))[0]
+    indice = {(nom_lisible_de_la_piste(im), im["image"]): g for g, im in enumerate(images)}
 
     top5 = ST.lire_csv(os.path.join(a.lancement, "top5_interpistes", "top5_interpistes_par_piste.csv"))
     if a.exemple:
-        return exemple(images, indice, [(titre, [l for l in top5 if l["categorie"] == categorie]) for titre, categorie in
+        return dessiner_la_paire_la_plus_forte(images, indice, [(titre, [l for l in top5 if l["categorie"] == categorie]) for titre, categorie in
                                         (("Même vol", "même animal, même vol"),
                                          ("Deux vols différents", "même animal, autre vol"))], a.exemple)
     if a.candidates:
         vol = {"%s p%d" % (l["video"], int(float(l["piste"]))): l["vol"] for l in ST.lire_identites(par["identites"])}
         sans_nom = [l for l in top5 if l["animal_piste"] == l["animal_autre"] == "inconnu"]
-        return exemple(images, indice, [
+        return dessiner_la_paire_la_plus_forte(images, indice, [
             ("Animaux non identifiés, même vol", [l for l in sans_nom if vol[l["piste"]] == vol[l["autre_piste"]]]),
             ("Animaux non identifiés, deux vols différents",
              [l for l in sans_nom if vol[l["piste"]] != vol[l["autre_piste"]]])], a.candidates)
@@ -158,7 +158,7 @@ def principal(argv=None):
     for serie, pistes in series.items():
         os.makedirs(dossiers[serie])
         for piste, lignes in sorted(pistes.items()):
-            image, n = planche(images, lignes, a.echelle)
+            image, n = empiler_les_paires(images, lignes, a.echelle)
             ecarts += n
             ecrire_image(os.path.join(dossiers[serie], piste.replace(" ", "_") + ".jpg"), image)
         print("%d planches dans %s" % (len(pistes), dossiers[serie]), flush=True)
@@ -168,4 +168,4 @@ def principal(argv=None):
 
 
 if __name__ == "__main__":
-    principal()
+    dessiner_les_planches()

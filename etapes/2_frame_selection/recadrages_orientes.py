@@ -10,7 +10,7 @@ import cv2
 ICI = os.path.dirname(os.path.abspath(__file__))
 sys.path.insert(0, ICI)
 from orienter_masques import analyser_forme, dessiner_seul, orienter, MARGE_DESSIN
-from seuils_absolus_masques import nom_complet
+from seuils_absolus_masques import identifiant_de_la_video
 sys.path.insert(0, os.path.join(ICI, "..", "..", "config"))
 import chemins
 
@@ -143,7 +143,7 @@ def origine_du_masque(polygones):
     return np.vstack([np.asarray(p, np.float64) for p in polygones]).min(axis=0) - MARGE_DESSIN
 
 
-def matrice(infos, origine, echelle):
+def matrice_image_vers_recadrage(infos, origine, echelle):
     """Construit la transformation qui passe de l'image de la vidéo au recadrage orienté.
 
     Args:
@@ -161,7 +161,7 @@ def matrice(infos, origine, echelle):
     return M, (infos["recadrage_largeur_px"], infos["recadrage_hauteur_px"])
 
 
-def traiter_video(court, lignes, chemin_video, dossier_masques, sortie, *, ouvrir):
+def recadrer_une_video(court, lignes, chemin_video, dossier_masques, sortie, *, ouvrir):
     """Fait les recadrages d'une vidéo, tête à droite, à la résolution de la vidéo.
 
     Args:
@@ -208,7 +208,7 @@ def traiter_video(court, lignes, chemin_video, dossier_masques, sortie, *, ouvri
                 comptes["sans_orientation"] += 1
                 continue
             origine = origine_du_masque(polygones_n[p])
-            M, taille = matrice(infos, origine, echelle)
+            M, taille = matrice_image_vers_recadrage(infos, origine, echelle)
             # on tourne et on découpe ; le masque du corps est écrit à part
             recadrage = cv2.warpAffine(image, M, taille, flags=cv2.INTER_CUBIC, borderValue=0)
             nom = f"{court}_p{p}_{n:05d}"
@@ -228,7 +228,7 @@ def traiter_video(court, lignes, chemin_video, dossier_masques, sortie, *, ouvri
     return sorties, comptes
 
 
-def principal(argv=None):
+def recadrer_les_masques(argv=None):
     """Recadre chaque masque retenu et écrit les recadrages et recadrages_orientes.csv dans un dossier neuf.
 
     Args:
@@ -263,8 +263,8 @@ def principal(argv=None):
         # une vidéo après l'autre ; le tableau se remplit au fur et à mesure
         for v in videos:
             t0 = time.time()
-            dossier_masques, video, temps = chemin_de_la_video(nom_complet(v))
-            sorties, comptes = traiter_video(v, par_video[v], video, dossier_masques, a.sortie,
+            dossier_masques, video, temps = chemin_de_la_video(identifiant_de_la_video(v))
+            sorties, comptes = recadrer_une_video(v, par_video[v], video, dossier_masques, a.sortie,
                                             ouvrir=lambda c: ImagesFlair(c, temps))
             w.writerows(sorties)
             f.flush()
@@ -282,4 +282,4 @@ def principal(argv=None):
 
 
 if __name__ == "__main__":
-    principal()
+    recadrer_les_masques()

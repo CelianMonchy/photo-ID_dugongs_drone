@@ -16,7 +16,7 @@ import chemins
 ECARTS = (1.0, 5.0)     # écart de temps minimal (s) entre deux frames partenaires
 
 
-def construire(a):
+def rassembler_les_images(a):
     """Rassemble les images notées qui ont un recadrage.
 
     Args:
@@ -32,7 +32,7 @@ def construire(a):
     # les images à comparer, rangées piste par piste
     notees = {}
     for l in ST.lire_csv(a.scores_csv):
-        notees.setdefault(ST.cle(l["video"], l["piste"]), set()).add((int(float(l["image"])), float(l["temps_s"])))
+        notees.setdefault(ST.cle_de_la_piste(l["video"], l["piste"]), set()).add((int(float(l["image"])), float(l["temps_s"])))
     images, sans = [], {}
     for k in sorted(notees):
         for image, temps in sorted(notees[k]):
@@ -47,7 +47,7 @@ def construire(a):
     return images, sans
 
 
-def paires(images):
+def lister_les_paires(images):
     """Liste toutes les paires d'images d'une même piste.
 
     Args:
@@ -84,7 +84,7 @@ def _paquet(p):
     return sortie
 
 
-def qualite(images, I, J, res, dt):
+def qualite_par_image_de_la_piste(images, I, J, res, dt):
     """Résume chaque image : avec combien d'autres images de sa piste elle s'apparie bien.
 
     Args:
@@ -111,7 +111,7 @@ def qualite(images, I, J, res, dt):
     return inl, sortie
 
 
-def dessiner(images, i, j, echelle, app, fond=0):
+def dessiner_une_paire(images, i, j, echelle, app, fond=0):
     """Dessine une paire dans son meilleur sens : images côte à côte, points-clés, un trait par inlier.
 
     Args:
@@ -183,7 +183,7 @@ def planches(images, I, J, inl, dt, a, sortie):
             continue
         # celles qui ont le plus d'inliers
         haut = m[np.argsort(-inl[m], kind="stable")[:a.nb_paires]]
-        figs = [dessiner(images, int(I[p]), int(J[p]), a.echelle, app) for p in haut]
+        figs = [dessiner_une_paire(images, int(I[p]), int(J[p]), a.echelle, app) for p in haut]
         largeur = max(f[0].shape[1] for f in figs)
         cv2.imwrite(os.path.join(chemins.fichier(sortie, "planches"), k + ".png"),
                     np.vstack([cv2.copyMakeBorder(f[0], 0, 6, 0, largeur - f[0].shape[1], cv2.BORDER_CONSTANT) for f in figs]))
@@ -226,9 +226,9 @@ def main(argv=None):
     if a.taille_max is not None:
         ST.REGLAGES["taille_max_px"] = a.taille_max
     # 1. les images du top, rangées piste par piste
-    images, sans = construire(a)
+    images, sans = rassembler_les_images(a)
     # 2. toutes les paires d'images d'une même piste (jamais entre deux pistes)
-    I, J = paires(images)
+    I, J = lister_les_paires(images)
     par_piste = {}
     for im in images:
         par_piste[(im["video"], im["piste"])] = par_piste.get((im["video"], im["piste"]), 0) + 1
@@ -269,7 +269,7 @@ def main(argv=None):
     np.savez_compressed(chemins.fichier(a.sortie, "paires.npz"), i=I, j=J, inliers_i_vers_j=res[:, 0],
                         lowe_i_vers_j=res[:, 1], inliers_j_vers_i=res[:, 2], lowe_j_vers_i=res[:, 3], dt=dt)
     # 6. les tableaux par image
-    inl, q = qualite(images, I, J, res, dt)
+    inl, q = qualite_par_image_de_la_piste(images, I, J, res, dt)
     with open(chemins.fichier(a.sortie, "qualite_par_image.csv"), "w", encoding="utf-8", newline="") as f:
         w = csv.writer(f)
         w.writerow(["indice", "video", "piste", "image", "temps_s", "points_sift"]

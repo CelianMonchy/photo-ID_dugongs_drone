@@ -105,7 +105,7 @@ forme = (int(np.ceil((np.vstack(POLYS)[:, 1].max() - origine[1] + RO.MARGE_DESSI
          int(np.ceil((np.vstack(POLYS)[:, 0].max() - origine[0] + RO.MARGE_DESSIN) * 2.0)) + 1)
 masque = charger_masque([p - origine for p in POLYS], forme, 2.0)
 direct = orienter(masque, RO.MARGE_PX, analyser_forme(masque))["infos"]
-M, taille = RO.matrice(infos, origine, 2.0)
+M, taille = RO.matrice_image_vers_recadrage(infos, origine, 2.0)
 R = np.array([[infos["matrice_a"], infos["matrice_b"]], [infos["matrice_c"], infos["matrice_d"]]])
 # translation dans les coordonnées du masque redessiné
 t_travail = M[:, 2] + R @ (2.0 * origine)
@@ -148,7 +148,7 @@ with tempfile.TemporaryDirectory() as t:
     fabriquer_masques(masques, POLYS)
     lignes = [dict(video="DJI_0507", piste=1, image=n, temps_s=n / 30.0) for n in (0, 3)]
     s4k = os.path.join(t, "s4k")
-    lig4, c4 = RO.traiter_video("DJI_0507", lignes, "faux.mp4", masques, s4k, ouvrir=lambda chemin: FauxCap(IMG))
+    lig4, c4 = RO.recadrer_une_video("DJI_0507", lignes, "faux.mp4", masques, s4k, ouvrir=lambda chemin: FauxCap(IMG))
     verifier(len(lig4) == 2 and not any(c4.values()), "2 masques recadrés, aucun écarté : %s" % c4)
     rec4 = cv2.imread(os.path.join(s4k, lig4[0]["fichier_recadrage"]), cv2.IMREAD_UNCHANGED)
     m4 = np.load(os.path.join(s4k, lig4[0]["fichier_masque"]))
@@ -164,17 +164,17 @@ with tempfile.TemporaryDirectory() as t:
     verifier(rouge.sum() > 1000, "corps présent dans le recadrage")
     # 6. masque absent, image absente
     #    Pourquoi : un fichier manquant est compté au lieu d'être ignoré.
-    _, c = RO.traiter_video("DJI_0507", [dict(lignes[0], piste=2)], "faux.mp4", masques,
+    _, c = RO.recadrer_une_video("DJI_0507", [dict(lignes[0], piste=2)], "faux.mp4", masques,
                             os.path.join(t, "s_sans_masque"), ouvrir=lambda chemin: FauxCap(IMG))
     verifier(c["sans_masque"] == 1, "piste absente du fichier de masques : comptée (%s)" % c)
-    _, c = RO.traiter_video("DJI_0507", [dict(lignes[0], image=50)], "faux.mp4", masques,
+    _, c = RO.recadrer_une_video("DJI_0507", [dict(lignes[0], image=50)], "faux.mp4", masques,
                             os.path.join(t, "s_sans_image"), ouvrir=lambda chemin: FauxCap(IMG, nb=10))
     verifier(c["sans_image"] == 1, "image après la fin de la vidéo : comptée (%s)" % c)
 
     # 7. principal() de bout en bout (vidéo et chemins simulés) et refus
     #    Pourquoi : on lance le programme entier : fichiers écrits, dossier existant refusé.
-    ancien = (RO.chemin_de_la_video, RO.nom_complet, RO.ImagesFlair)
-    RO.chemin_de_la_video, RO.nom_complet, RO.ImagesFlair = (lambda nom: (masques, "faux.mp4", {})), (lambda v: v), (lambda chemin, temps: FauxCap(IMG))
+    ancien = (RO.chemin_de_la_video, RO.identifiant_de_la_video, RO.ImagesFlair)
+    RO.chemin_de_la_video, RO.identifiant_de_la_video, RO.ImagesFlair = (lambda nom: (masques, "faux.mp4", {})), (lambda v: v), (lambda chemin, temps: FauxCap(IMG))
     try:
         entree = os.path.join(t, "entree.csv")
         with open(entree, "w", newline="") as f:
@@ -182,7 +182,7 @@ with tempfile.TemporaryDirectory() as t:
             w.writeheader()
             w.writerows(lignes)
         sortie = os.path.join(t, "sortie")
-        RO.principal(["--masques-csv", entree, "--sortie", sortie])
+        RO.recadrer_les_masques(["--masques-csv", entree, "--sortie", sortie])
         with open(os.path.join(sortie, "recadrages_orientes.csv"), newline="") as f:
             lecteur = csv.DictReader(f)
             rows = list(lecteur)
@@ -195,7 +195,7 @@ with tempfile.TemporaryDirectory() as t:
         def doit_s_arreter(argv, mot):
             """Lance principal(argv) et vérifie qu'il s'arrête avec un message qui contient mot."""
             try:
-                RO.principal(argv)
+                RO.recadrer_les_masques(argv)
             except SystemExit as e:
                 verifier(mot in str(e), "refus : %s" % mot)
                 return
@@ -207,7 +207,7 @@ with tempfile.TemporaryDirectory() as t:
             f.write("video,piste,image,temps_s\n")
         doit_s_arreter(["--masques-csv", vide, "--sortie", os.path.join(t, "z")], "aucune vidéo")
     finally:
-        RO.chemin_de_la_video, RO.nom_complet, RO.ImagesFlair = ancien
+        RO.chemin_de_la_video, RO.identifiant_de_la_video, RO.ImagesFlair = ancien
 
 # 8. vraie vidéo à 29,97 images/s : le lecteur rend les mêmes images que la commande ffmpeg de FLAIR
 #    Pourquoi : le masque n n'a de sens que sur l'image n ; une image voisine ferait mesurer les reflets à côté.

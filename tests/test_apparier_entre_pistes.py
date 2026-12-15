@@ -70,9 +70,9 @@ with tempfile.TemporaryDirectory() as tmp:
     #    Pourquoi : les frames comparées entre pistes viennent de cette sélection ; elle est reproductible et respecte
     #    l'écart de 5 s.
     a = S.argparse.Namespace(scores_csv=sc, recadrages_dossier=rec)
-    images, _ = SA.construire(a)
+    images, _ = SA.rassembler_les_images(a)
     p = np.load(os.path.join(sift, "paires.npz"))
-    sel = S.selection(images, p, 5, 5.0)
+    sel = S.choisir_les_images_de_chaque_piste(images, p, 5, 5.0)
     controle("sélection : 3 pistes, 5 paires chacune, toutes à 5 s ou plus d'écart",
              sorted(sel) == ["V1 p1", "V2 p1", "V3 p1"] and all(len(s["paires"]) == 5 for s in sel.values())
              and all(abs(images[i]["temps_s"] - images[j]["temps_s"]) >= 5 for s in sel.values() for i, j,
@@ -80,7 +80,7 @@ with tempfile.TemporaryDirectory() as tmp:
     controle("sélection : inliers décroissants, frames sans doublon (au plus 10) et uniquement de la piste",
              all([v for _, _, v in s["paires"]] == sorted([v for _, _, v in s["paires"]], reverse=True) and len(s["frames"]) == len(set(s["frames"])) <= 10
              and all(images[f]["video"] + " p1" == k for f in s["frames"]) for k, s in sel.items()))
-    controle("sélection : reproductible (même départage)", S.selection(images, p, 5, 5.0) == sel)
+    controle("sélection : reproductible (même départage)", S.choisir_les_images_de_chaque_piste(images, p, 5, 5.0) == sel)
     controle("sélection : égalités à la coupure comptées (au moins 1 : la paire de la coupure elle-même)",
              all(s["egalites_a_la_coupure"] >= 1 for s in sel.values()))
 
@@ -114,7 +114,7 @@ with tempfile.TemporaryDirectory() as tmp:
     # mêmes inliers que fonctions_sift.sens_detail pour 3 paires du fichier
     q = np.load(os.path.join(sortie, "paires_interpistes.npz"))
     sous = [0, len(q["local_i"]) // 2, len(q["local_i"]) - 1]
-    ext = {g: ST.extraire(images[g]["fichier"], images[g]["masque"]) for k in sous for g in (int(q["indice_i"][k]), int(q["indice_j"][k]))}
+    ext = {g: ST.extraire_les_points_cles(images[g]["fichier"], images[g]["masque"]) for k in sous for g in (int(q["indice_i"][k]), int(q["indice_j"][k]))}
     ok = True
     for k in sous:
         gi, gj = int(q["indice_i"][k]), int(q["indice_j"][k])

@@ -42,7 +42,7 @@ SEUIL_CHEVAUCHEMENT = 0.5
 REDUCTION = 4
 
 
-def masque(polys, forme):
+def masque_reduit(polys, forme):
     """Redessine des polygones en masque, REDUCTION fois plus petit (calcul plus rapide).
 
     Args:
@@ -212,7 +212,7 @@ def ligne_video(nom):
     # --- pistes qui se chevauchent, sur les pistes gardées (signe d'un changement d'animal possible) ---
     chevauchements = 0
     for i in sorted({i for images in gardees.values() for i in images}):     # image par image, pour la mémoire
-        actuels = {p: masque(images[i], forme) for p, images in gardees.items() if i in images}
+        actuels = {p: masque_reduit(images[i], forme) for p, images in gardees.items() if i in images}
         if any(iou(actuels[a], actuels[b]) > SEUIL_CHEVAUCHEMENT for a in actuels for b in actuels if a < b):
             chevauchements += 1
     L["images_chevauchement_pistes"] = chevauchements if etape2_faite else ""

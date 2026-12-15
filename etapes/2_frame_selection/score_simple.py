@@ -46,10 +46,10 @@ def lire_mesures(dossier):
             for l in lecteur:
                 if not l.get("ecarte"):          # colonne des anciennes mesures : images alors écartées sur le masque
                     brut.setdefault((l["video"], int(l["piste"])), []).append(l)
-    return {cle: preparer(ls) for cle, ls in sorted(brut.items())}
+    return {cle: mettre_en_tableaux(ls) for cle, ls in sorted(brut.items())}
 
 
-def preparer(lignes):
+def mettre_en_tableaux(lignes):
     """Met les lignes d'une piste en tableaux, sans les images dont un critère manque ni les doublons.
 
     Args:
@@ -108,7 +108,7 @@ def z_oriente(piste):
     return Z
 
 
-def rangs(score, images):
+def classer_par_score(score, images):
     """Range les images par score.
 
     Args:
@@ -125,7 +125,7 @@ def rangs(score, images):
     return r
 
 
-def taille_top(n, part=PART, minimum=MINIMUM):
+def taille_du_top(n, part=PART, minimum=MINIMUM):
     """Donne la taille du top d'une piste.
 
     Args:
@@ -158,7 +158,7 @@ def garder_sous_reflets(p, reflets_max, cle=""):
             "reflets": p["reflets"][ok]}
 
 
-def noter(pistes, part=PART, minimum=MINIMUM, reflets_max=None):
+def noter_les_images(pistes, part=PART, minimum=MINIMUM, reflets_max=None):
     """Calcule le score de chaque image, son rang dans la piste, et le top.
 
     Args:
@@ -181,9 +181,9 @@ def noter(pistes, part=PART, minimum=MINIMUM, reflets_max=None):
         Z = z_oriente(p)
         # 3. le score est leur somme
         score = Z.sum(axis=1)
-        rang = rangs(score, p["image"])
+        rang = classer_par_score(score, p["image"])
         # 4. la taille du top : 10 % de la piste, au moins 40 images
-        k = taille_top(len(score), part, minimum)
+        k = taille_du_top(len(score), part, minimum)
         for i in np.argsort(rang):
             lignes.append({"video": video, "piste": piste, "image": int(p["image"][i]), "temps_s": float(p["temps"][i]),
                            **{"z_" + c.replace(" ", "_").replace("é", "e"): round(float(Z[i, j]), 4) for j,
@@ -193,7 +193,7 @@ def noter(pistes, part=PART, minimum=MINIMUM, reflets_max=None):
     return lignes
 
 
-def ecrire(chemin, lignes):
+def ecrire_csv(chemin, lignes):
     """Écrit des lignes dans un CSV.
 
     Args:
@@ -209,7 +209,7 @@ def ecrire(chemin, lignes):
         w.writerows(lignes)
 
 
-def principal(argv=None):
+def calculer_le_score(argv=None):
     """Calcule le score et le top, et écrit scores_simples.csv et top10_par_piste.csv dans un dossier neuf.
 
     Args:
@@ -231,12 +231,12 @@ def principal(argv=None):
         sys.exit(f"STOP : {a.sortie} existe déjà (rien n'est écrasé).")
     # lire les mesures, noter, puis écrire
     pistes = lire_mesures(a.mesures_dossier)
-    lignes = noter(pistes, a.part, a.minimum, a.reflets_max)
+    lignes = noter_les_images(pistes, a.part, a.minimum, a.reflets_max)
     if not lignes:
         sys.exit("STOP : aucune image notée.")
     os.makedirs(a.sortie)
-    ecrire(fichier(a.sortie, "scores_simples.csv"), lignes)
-    ecrire(fichier(a.sortie, "top10_par_piste.csv"), [l for l in lignes if l["dans_le_top"] == "oui"])
+    ecrire_csv(fichier(a.sortie, "scores_simples.csv"), lignes)
+    ecrire_csv(fichier(a.sortie, "top10_par_piste.csv"), [l for l in lignes if l["dans_le_top"] == "oui"])
     # images valides AVANT le filtre des reflets
     valides = {f"{v} p{p}": len(pistes[(v, p)]["image"]) for v, p in sorted(pistes)}
     par_piste = {k: 0 for k in valides}
@@ -252,10 +252,10 @@ def principal(argv=None):
                        f, indent=2, ensure_ascii=False)
     for cle, n in par_piste.items():
         reste = f", {ecartees_reflets[cle]} écartées par les reflets sur {valides[cle]}" if a.reflets_max is not None else ""
-        print(f"{cle} : {n} images notées, top = {taille_top(n, a.part, a.minimum)}{reste}"
+        print(f"{cle} : {n} images notées, top = {taille_du_top(n, a.part, a.minimum)}{reste}"
             + (" (AUCUNE image ne passe le filtre des reflets)" if n == 0 else ""))
     print("écrit :", a.sortie)
 
 
 if __name__ == "__main__":
-    principal()
+    calculer_le_score()

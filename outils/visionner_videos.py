@@ -13,7 +13,7 @@ import chemins  # noqa: E402
 MAX_VIDEOS = 8      # au-delà, les vidéos deviennent trop petites pour juger le tracking
 
 
-def adresse(chemin, racine, prefixe):
+def adresse_web(chemin, racine, prefixe):
     """Donne l'adresse web d'un fichier servi par JupyterLab.
 
     JupyterLab refuse un .mp4 ouvert directement par son adresse (403) ; la même adresse lue par une balise
@@ -33,7 +33,7 @@ def adresse(chemin, racine, prefixe):
     return prefixe.rstrip("/") + "/files/" + "/".join(rel.split(os.sep))
 
 
-def page(videos, racine, prefixe, colonnes=4):
+def page_html(videos, racine, prefixe, colonnes=4):
     """Fabrique la page HTML de la grille de vidéos.
 
     Args:
@@ -54,7 +54,7 @@ def page(videos, racine, prefixe, colonnes=4):
     cases = "".join(
         f'<div><div style="font:600 14px sans-serif;margin:0 0 4px">{html.escape(titre)}</div>'
         f'<video controls preload="metadata" style="width:100%;background:#000" '
-        f'src="{html.escape(adresse(chemin, racine, prefixe))}"></video></div>'
+        f'src="{html.escape(adresse_web(chemin, racine, prefixe))}"></video></div>'
         for titre, chemin in videos)
     return f'<div style="display:grid;grid-template-columns:repeat({colonnes},1fr);gap:10px">{cases}</div>'
 
@@ -84,4 +84,4 @@ def grille(noms, colonnes=4):
     from IPython.display import HTML
     prefixe = os.environ.get("JUPYTERHUB_SERVICE_PREFIX", "/")
     racine = os.environ.get("PHOTOID_RACINE_JUPYTER", chemins.RACINE)   # racine de l'explorateur de JupyterLab
-    return HTML(page([(n, video_de_tracking(n)) for n in noms], racine, prefixe, colonnes))
+    return HTML(page_html([(n, video_de_tracking(n)) for n in noms], racine, prefixe, colonnes))

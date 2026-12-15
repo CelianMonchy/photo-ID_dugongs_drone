@@ -57,8 +57,8 @@ with tempfile.TemporaryDirectory() as tmp:
     #    Pourquoi : cette étape ne compare que des images d'une même piste ; une paire entre deux pistes changerait
     #    ses chiffres.
     a = S.argparse.Namespace(scores_csv=sc, recadrages_dossier=rec)
-    images, sans = S.construire(a)
-    I, J = S.paires(images)
+    images, sans = S.rassembler_les_images(a)
+    I, J = S.lister_les_paires(images)
     controle("images : 24 frames avec recadrage, la frame sans recadrage est comptée à part (V1 p1 : 1)",
              len(images) == 2 * N and sans == {("V1", "1"): 1})
     controle("paires : toutes les paires d'une même piste (2 x 66 = 132), jamais entre deux pistes",
@@ -69,7 +69,7 @@ with tempfile.TemporaryDirectory() as tmp:
     #    Pourquoi : les étapes 3 et 4 utilisent la même fonction fonctions_sift.sens_detail ; on vérifie qu'elles trouvent
     #    les mêmes inliers.
     ST.REGLAGES["points"] = 100
-    ext = [ST.extraire(im["fichier"], im["masque"]) for im in images]
+    ext = [ST.extraire_les_points_cles(im["fichier"], im["masque"]) for im in images]
     ST.PTS, ST.DES, ST.LONG = [e[0] for e in ext], [e[1] for e in ext], [e[2] for e in ext]
     controle("100 points au plus par image (SIFT trouve plus de 100 points sur ces textures : la limite agit)",
              max(len(p) for p in ST.PTS) == 100)

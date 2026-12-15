@@ -166,7 +166,7 @@ noyau_halo = cv2.getStructuringElement(cv2.MORPH_ELLIPSE, (2 * RAYON_HALO + 1,) 
 # ------------------------------------------------------------------------------------------------------------
 # LECTURE : numéros d'image, masques, temps
 # ------------------------------------------------------------------------------------------------------------
-def numero(nom_fichier):
+def numero_d_image(nom_fichier):
     """Lit le numéro d'image dans un nom de fichier.
 
     Args:
@@ -332,7 +332,7 @@ def qualite_du_masque(gris, sombre, masque, union_autres, boite):
     }
 
 
-def arrondi(valeur, decimales):
+def arrondir(valeur, decimales):
     """Arrondit une valeur qui peut être vide.
 
     Args:
@@ -348,13 +348,13 @@ def arrondi(valeur, decimales):
 # ------------------------------------------------------------------------------------------------------------
 # PROGRAMME : une image après l'autre, un individu après l'autre
 # ------------------------------------------------------------------------------------------------------------
-fichiers = sorted((f for f in os.listdir(DOSSIER_MASQUES) if re.search(r"frame_\d+\.npy$", f)), key=numero)
+fichiers = sorted((f for f in os.listdir(DOSSIER_MASQUES) if re.search(r"frame_\d+\.npy$", f)), key=numero_d_image)
 lignes = []
 # {piste: (numéro d'image, masque)} : la dernière image où cet individu avait un masque.
 precedent = {}
 
 for fichier in fichiers:
-    image = numero(fichier)
+    image = numero_d_image(fichier)
 
     # L'image : en niveaux de gris (0 à 255, nombres décimaux sur 32 bits) et son canal le plus sombre min(R, V, B).
     photo = cv2.imread(os.path.join(DOSSIER_IMAGES, "%05d.jpg" % image))
@@ -406,7 +406,7 @@ for fichier in fichiers:
             # le bord retiré, la zone gardée, les reflets et la netteté
             "masque_bord_aire_px": aire - q["aire_zone"], "masque-bord_aire_px": q["aire_zone"],
             "masque-bord_blancs_ecrases_%": q["blancs_pct"], "masque-bord_reflets_%": q["reflets_pct"],
-            "masque-bord_nettete_laplacien": arrondi(q["nettete"], 1),
+            "masque-bord_nettete_laplacien": arrondir(q["nettete"], 1),
         })
 
     # Pour comparer avec l'image suivante.

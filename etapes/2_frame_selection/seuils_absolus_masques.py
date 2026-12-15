@@ -26,7 +26,7 @@ COLONNES_RAISONS = {"plusieurs_morceaux": "ecartes_plusieurs_morceaux", "recouve
                     "piste_jeune": "ecartes_piste_jeune", "passe": "passent"}
 
 
-def nom_complet(court):
+def identifiant_de_la_video(court):
     """Retrouve l'identifiant <date>_<nom> d'une vidéo rangée.
 
     Args:
@@ -48,7 +48,7 @@ def nom_complet(court):
     return trouves[0]
 
 
-def lire_infos(nom, racine_infos=None):
+def lire_infos_masques(nom, racine_infos=None):
     """Lit infos_masques.csv d'une vidéo ; le fabrique s'il manque.
 
     Args:
@@ -63,7 +63,7 @@ def lire_infos(nom, racine_infos=None):
     else:
         sys.path.insert(0, os.path.join(ICI, "..", "..", "config"))
         import chemins
-        complet = nom_complet(nom)
+        complet = identifiant_de_la_video(nom)
         chemin = chemins.fichier(chemins.fichier(chemins.flair(complet), "infos_masques"), "infos_masques.csv")
         if not os.path.exists(chemin):
             subprocess.run([sys.executable, os.path.join(ICI, "..", "1_flair", "stat", "infos_masques.py"), complet],
@@ -111,7 +111,7 @@ def lire_taille_image(nom, racine_infos=None):
         return 1920, 1080
     sys.path.insert(0, os.path.join(ICI, "..", "..", "config"))
     import chemins
-    video = chemins.video_d_origine(nom_complet(nom))
+    video = chemins.video_d_origine(identifiant_de_la_video(nom))
     cap = cv2.VideoCapture(video)
     largeur, hauteur = cap.get(cv2.CAP_PROP_FRAME_WIDTH), cap.get(cv2.CAP_PROP_FRAME_HEIGHT)
     cap.release()
@@ -134,7 +134,7 @@ def dossier_des_masques(nom, racine_infos=None):
         return os.path.join(racine_infos, f"{nom}_masques")
     sys.path.insert(0, os.path.join(ICI, "..", "..", "config"))
     import chemins
-    complet = nom_complet(nom)
+    complet = identifiant_de_la_video(nom)
     return chemins.fichier(chemins.flair(complet), "masques_gardes")
 
 
@@ -164,7 +164,7 @@ def lire_formes(nom, infos, racine_infos=None):
     return formes
 
 
-def trier(video, formes, infos, iou_min=IOU_MIN, petits=()):
+def trier_les_masques(video, formes, infos, iou_min=IOU_MIN, petits=()):
     """Applique les seuils absolus aux masques d'une vidéo.
 
     Args:
@@ -225,7 +225,7 @@ def trier(video, formes, infos, iou_min=IOU_MIN, petits=()):
     return out
 
 
-def compter(masques, cles):
+def compter_par_groupe(masques, cles):
     """Compte les masques par groupe : départ, écartés par chaque seuil, gardés.
 
     Args:
@@ -260,7 +260,7 @@ def compter(masques, cles):
     return sorted(rows, key=lambda r: (ordre[r["video"]], r.get("piste", 0)))   # puis pistes, sans mélanger les vidéos
 
 
-def ecrire(fichier, rows, colonnes=None):
+def ecrire_csv(fichier, rows, colonnes=None):
     """Écrit des lignes dans un CSV, décimaux à 4 chiffres.
 
     Args:
@@ -279,7 +279,7 @@ def ecrire(fichier, rows, colonnes=None):
             w.writerow({k: ("" if x is None else round(x, 4) if isinstance(x, float) else x) for k, x in r.items()})
 
 
-def principal(argv=None):
+def appliquer_les_seuils(argv=None):
     """Applique les seuils absolus et écrit masques_apres_seuils_absolus.csv et les comptes dans un dossier neuf.
 
     Args:
@@ -303,20 +303,20 @@ def principal(argv=None):
     import chemins
     masques = []
     for v in a.videos:
-        v = v if a.racine_infos else nom_complet(v)                 # la clé de la vidéo : <date>_<nom>
-        infos = lire_infos(v, a.racine_infos)
+        v = v if a.racine_infos else identifiant_de_la_video(v)                 # la clé de la vidéo : <date>_<nom>
+        infos = lire_infos_masques(v, a.racine_infos)
         petits = pistes_petites(lire_pistes(dossier_des_masques(v, a.racine_infos)))
-        masques += trier(v, lire_formes(v, infos, a.racine_infos), infos, a.iou_min, petits)
-    par_video, par_piste = compter(masques, ["video"]), compter(masques, ["video", "piste"])
+        masques += trier_les_masques(v, lire_formes(v, infos, a.racine_infos), infos, a.iou_min, petits)
+    par_video, par_piste = compter_par_groupe(masques, ["video"]), compter_par_groupe(masques, ["video", "piste"])
     os.makedirs(a.sortie)
     cols_passent = ["video", "piste", "image", "temps_s", "sens_fiable", "contact_bord_pct",
         "reflets_pct", "nettete_laplacien", "iou_avec_image_precedente", "longueur_px"]
-    ecrire(chemins.fichier(a.sortie, "masques_apres_seuils_absolus.csv"), [m for m in masques if m["raison"] == "passe"],
+    ecrire_csv(chemins.fichier(a.sortie, "masques_apres_seuils_absolus.csv"), [m for m in masques if m["raison"] == "passe"],
            cols_passent)
-    ecrire(chemins.fichier(a.sortie, "tous_les_masques_avec_raison.csv"), masques,
+    ecrire_csv(chemins.fichier(a.sortie, "tous_les_masques_avec_raison.csv"), masques,
            cols_passent[:4] + ["raison", "masque_d_avant"] + cols_passent[4:])
-    ecrire(chemins.fichier(a.sortie, "bilan_par_video.csv"), par_video)
-    ecrire(chemins.fichier(a.sortie, "bilan_par_piste.csv"), par_piste)
+    ecrire_csv(chemins.fichier(a.sortie, "bilan_par_video.csv"), par_video)
+    ecrire_csv(chemins.fichier(a.sortie, "bilan_par_piste.csv"), par_piste)
     json.dump({"version": 6,
                "regle": "seuils absolus un morceau, recouvrement <= 5 %, sens de la tete fiable, "
                    "animal non coupe par le bord (> 2 % du contour), tout sur le masque entier en 1920, IoU avec l'image d'avant >= iou_min, "
@@ -342,4 +342,4 @@ def principal(argv=None):
 
 
 if __name__ == "__main__":
-    principal()
+    appliquer_les_seuils()

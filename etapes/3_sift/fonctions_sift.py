@@ -30,7 +30,7 @@ REGLAGES = dict(
 SEUIL = 3
 
 
-def echelle_rotation(M):
+def echelle_et_rotation(M):
     """Lit le changement de taille et l'angle entre deux images appariées.
 
     Args:
@@ -95,7 +95,7 @@ def points_sift(im, m):
     return list(kp), des
 
 
-def extraire(fichier_image, fichier_masque):
+def extraire_les_points_cles(fichier_image, fichier_masque):
     """Prépare une image et cherche ses points-clés.
 
     Args:
@@ -120,7 +120,7 @@ def _extraire_tuple(t):
     Returns:
         tuple: le résultat d'extraire.
     """
-    return extraire(*t)
+    return extraire_les_points_cles(*t)
 
 
 def sens_detail(i, j, apparieur):
@@ -160,7 +160,7 @@ def sens_detail(i, j, apparieur):
                                         ransacReprojThreshold=R["ransac_px"])
     if M is None or ok is None:
         return {**vide, "rejet": "ransac_sans_solution"}
-    ech, rot = echelle_rotation(M)
+    ech, rot = echelle_et_rotation(M)
     res = {**vide, "ech": ech, "rot": rot}
     # 5. garde-fous : un changement de taille ou une rotation invraisemblable entre deux recadrages = aucun inlier
     attendue = LONG[j] / LONG[i]
@@ -173,7 +173,7 @@ def sens_detail(i, j, apparieur):
 
 
 # ----------------------------------------------------------------------------- catégories et lecture des fichiers
-def categorie(a, b):
+def categorie_de_la_paire(a, b):
     """Classe une paire d'images selon ce qu'on sait des deux animaux.
 
     Args:
@@ -228,7 +228,7 @@ def lire_identites(chemin):
     return lignes
 
 
-def cle(video, piste):
+def cle_de_la_piste(video, piste):
     """Fabrique la clé qui désigne une piste.
 
     Args:
