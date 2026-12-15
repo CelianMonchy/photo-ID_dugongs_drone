@@ -23,13 +23,13 @@ PLAFOND_Z = 3.0
 
 
 def lire_mesures(dossier):
-    """Lit le fichier <date>_<nom>_mesures_zone.csv d'un dossier (ou de ses sous-dossiers).
+    """Lit le fichier <date>_<nom>_mesures_zone.csv d'un dossier, ou de ses sous-dossiers.
 
     Args:
-        dossier (str): dossier de sortie de mesures_zone.py.
+        dossier (str): le dossier de sortie de mesures_zone.py.
 
     Returns:
-        dict: {(vidéo, piste): images valides (sortie de preparer)}.
+        dict: {(vidéo, piste): les images valides, au format de mettre_en_tableaux}.
     """
     # un seul tableau de mesures, ou un par sous-dossier
     chemins = sorted(glob.glob(os.path.join(glob.escape(dossier), "*mesures_zone.csv"))) or \
@@ -50,13 +50,13 @@ def lire_mesures(dossier):
 
 
 def mettre_en_tableaux(lignes):
-    """Met les lignes d'une piste en tableaux, sans les images dont un critère manque ni les doublons.
+    """Met les lignes d'une piste en tableaux. Retire les images dont un critère manque, et les doublons.
 
     Args:
-        lignes (list[dict]): lignes de mesures_zone.csv d'une piste.
+        lignes (list[dict]): les lignes de mesures_zone.csv pour une piste.
 
     Returns:
-        dict: image, temps, brut ({critère: valeurs}), reflets (% de pixels saturés, nan si absent).
+        dict: image, temps, brut ({critère: valeurs}) et reflets (% de pixels saturés, nan si absent).
     """
     vus, ls = set(), []
     # chaque image une seule fois
@@ -65,12 +65,12 @@ def mettre_en_tableaux(lignes):
             vus.add(l["image"])
             ls.append(l)
 
-    def nombre(l, c):
+    def lire_decimal(l, c):
         """Lit une valeur décimale dans une ligne.
 
         Args:
-            l (dict): ligne.
-            c (str): colonne.
+            l (dict): la ligne.
+            c (str): la colonne.
 
         Returns:
             float: la valeur, ou nan si elle est vide ou absente.
@@ -79,7 +79,7 @@ def mettre_en_tableaux(lignes):
             return float(l[c])
         except ValueError:
             return np.nan
-    brut = {c: np.array([nombre(l, c) for l in ls]) for _, c, _ in CRITERES}
+    brut = {c: np.array([lire_decimal(l, c) for l in ls]) for _, c, _ in CRITERES}
     # on ne note que les images dont les 4 mesures existent
     ok = np.all([np.isfinite(v) for v in brut.values()], axis=0) if ls else np.zeros(0, bool)
     # % de pixels saturés de la zone, pour le filtre --reflets-max (nan si la colonne est absente ou vide)
@@ -93,10 +93,10 @@ def z_oriente(piste):
     """Calcule les z des critères dans une piste.
 
     Args:
-        piste (dict): sortie de preparer (ou de garder_sous_reflets).
+        piste (dict): le résultat de mettre_en_tableaux (ou de garder_sous_reflets).
 
     Returns:
-        np.ndarray: matrice images x critères des z, plafonnés à ±3, signés pour que plus grand = meilleur.
+        np.ndarray: une matrice images x critères. Les z sont plafonnés à ±3 et signés : plus grand = meilleur.
     """
     n = len(piste["image"])
     Z = np.zeros((n, len(CRITERES)))
@@ -112,11 +112,11 @@ def classer_par_score(score, images):
     """Range les images par score.
 
     Args:
-        score (np.ndarray): score de chaque image.
-        images (np.ndarray): numéro de chaque image (départage les égalités : la plus petite d'abord).
+        score (np.ndarray): le score de chaque image.
+        images (np.ndarray): le numéro de chaque image. Il départage les égalités : la plus petite passe d'abord.
 
     Returns:
-        np.ndarray: rang de chaque image (1 = meilleur score).
+        np.ndarray: le rang de chaque image (1 = meilleur score).
     """
     # le meilleur score d'abord ; à égalité, la première image
     ordre = np.lexsort((images, -score))
@@ -129,9 +129,9 @@ def taille_du_top(n, part=PART, minimum=MINIMUM):
     """Donne la taille du top d'une piste.
 
     Args:
-        n (int): nombre d'images notées.
-        part (float): part gardée (défaut PART = 10 %).
-        minimum (int): taille minimale (défaut MINIMUM = 40).
+        n (int): le nombre d'images notées.
+        part (float): la part gardée (par défaut PART = 10 %).
+        minimum (int): la taille minimale (par défaut MINIMUM = 40).
 
     Returns:
         int: part x n arrondi au-dessus, au moins minimum, au plus n.
@@ -140,15 +140,15 @@ def taille_du_top(n, part=PART, minimum=MINIMUM):
 
 
 def garder_sous_reflets(p, reflets_max, cle=""):
-    """Applique le filtre des reflets de la zone du dos à une piste.
+    """Applique à une piste le filtre des reflets de la zone du dos.
 
     Args:
-        p (dict): sortie de preparer.
-        reflets_max (float): seuil en % (strict).
-        cle: nom de la piste, pour le message d'erreur.
+        p (dict): le résultat de mettre_en_tableaux.
+        reflets_max (float): le seuil en % (strict).
+        cle: le nom de la piste, pour le message d'erreur.
 
     Returns:
-        dict: même forme que p, images gardées seulement ; arrêt si une valeur de reflets manque.
+        dict: comme p, avec les images gardées seulement. Le programme s'arrête si une valeur de reflets manque.
     """
     if np.isnan(p["reflets"]).any():
         sys.exit("STOP : reflets_zone_pct absent ou vide dans mesures_zone.csv (piste %s) : le filtre des reflets est "
@@ -162,13 +162,13 @@ def noter_les_images(pistes, part=PART, minimum=MINIMUM, reflets_max=None):
     """Calcule le score de chaque image, son rang dans la piste, et le top.
 
     Args:
-        pistes (dict): {(vidéo, piste): sortie de preparer}.
-        part (float): part du top (défaut 10 %).
-        minimum (int): taille minimale du top (défaut 40).
-        reflets_max (float | None): seuil de reflets appliqué avant les z ; None = pas de filtre.
+        pistes (dict): {(vidéo, piste): le résultat de mettre_en_tableaux}.
+        part (float): la part du top (par défaut 10 %).
+        minimum (int): la taille minimale du top (par défaut 40).
+        reflets_max (float | None): le seuil de reflets, appliqué avant les z. None = pas de filtre.
 
     Returns:
-        list[dict]: une ligne par image notée (z de chaque critère, score, rang, dans_le_top oui / non).
+        list[dict]: une ligne par image notée, avec le z de chaque critère, le score, le rang et dans_le_top (oui ou non).
     """
     lignes = []
     for (video, piste), p in sorted(pistes.items()):
@@ -197,8 +197,8 @@ def ecrire_csv(chemin, lignes):
     """Écrit des lignes dans un CSV.
 
     Args:
-        chemin (str): CSV à écrire.
-        lignes (list[dict]): lignes.
+        chemin (str): le CSV à écrire.
+        lignes (list[dict]): les lignes.
 
     Returns:
         None.
@@ -210,10 +210,10 @@ def ecrire_csv(chemin, lignes):
 
 
 def calculer_le_score(argv=None):
-    """Calcule le score et le top, et écrit scores_simples.csv et top10_par_piste.csv dans un dossier neuf.
+    """Calcule le score et le top. Écrit scores_simples.csv et top10_par_piste.csv dans un dossier neuf.
 
     Args:
-        argv (list[str] | None): options (voir --help) ; None = ligne de commande.
+        argv (list[str] | None): les options (voir --help). None = la ligne de commande.
 
     Returns:
         None.

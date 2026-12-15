@@ -38,10 +38,10 @@ REGLAGES_ETAPE1 = ["00:00:00", "00:10:00", "60", "700"]   # début, fin, taille 
 
 # ======================================== OUTILS COMMUNS (lecture seule) ========================================
 def charger_chemins():
-    """Importe config/chemins.py, qui dit où sont les données.
+    """Importe config/chemins.py, qui dit où sont les dossiers.
 
     Returns:
-        module: chemins, pris dans le dépôt, ou dans le dossier PHOTOID_CODE s'il est donné (essais).
+        module: chemins. Il vient du dépôt, ou du dossier PHOTOID_CODE s'il est donné (essais).
     """
     depot = os.environ.get("PHOTOID_CODE") or os.path.dirname(os.path.abspath(__file__))
     if not os.path.isfile(os.path.join(depot, "config", "chemins.py")):
@@ -71,8 +71,8 @@ def lire_videos(fichier):
         fichier (str): chemin de videos_a_traiter.csv.
 
     Returns:
-        list[dict]: une ligne par vidéo (video, chemin, pistes, verdict ; case vide = ""), lignes vides sautées ;
-        arrêt si le fichier manque ou si son en-tête n'est pas exactement video,chemin,pistes,verdict.
+        list[dict]: une ligne par vidéo, avec les champs video, chemin, pistes et verdict. Une case vide vaut "".
+        Le programme s'arrête si le fichier manque ou si son en-tête n'est pas video,chemin,pistes,verdict.
     """
     if not os.path.isfile(fichier):
         sys.exit(f"STOP : fichier des vidéos introuvable : {fichier}\n  le créer avec la ligne d'en-tête "
@@ -89,11 +89,11 @@ def verifier_videos(videos):
     """Contrôle les vidéos remplies par l'opérateur avant de s'en servir.
 
     Args:
-        videos (list[dict]): lignes du fichier des vidéos (video, chemin, pistes, verdict).
+        videos (list[dict]): les lignes du fichier des vidéos.
 
     Returns:
-        list[dict]: copies nettoyées (textes sans espaces autour) ; arrêt à la première erreur (champ manquant, valeur
-            refusée, même nom à la même date en double).
+        list[dict]: les mêmes lignes, sans espaces autour des textes.
+        Le programme s'arrête à la première erreur : champ manquant, valeur refusée, ou même vidéo deux fois.
     """
     propres = []
     for i, v in enumerate(videos, 1):
@@ -115,36 +115,36 @@ def texte_du_fichier(fichier):
     """Lit un fichier texte.
 
     Args:
-        fichier (str): chemin.
+        fichier (str): le chemin du fichier.
 
     Returns:
-        str: son texte ; les caractères illisibles sont remplacés.
+        str: son texte. Les caractères illisibles sont remplacés.
     """
     with open(fichier, encoding="utf-8", errors="replace") as f:
         return f.read()
 
 
 def derniere_ligne_du_journal(journal):
-    """Lit la fin d'un journal de calcul, qui dit s'il est fini.
+    """Lit la dernière ligne d'un journal de calcul. Elle dit si le calcul est fini.
 
     Args:
-        journal (str): chemin du journal.
+        journal (str): le chemin du journal.
 
     Returns:
-        str: dernière ligne, ou "" si le journal est vide.
+        str: la dernière ligne, ou "" si le journal est vide.
     """
     return (texte_du_fichier(journal).rstrip().splitlines() or [""])[-1]
 
 
 def sbatch_gpu(divers, travail, memoire, duree, *arguments):
-    """Fabrique la commande SLURM d'un calcul sur GPU, lancée depuis photo_id.
+    """Écrit la commande SLURM d'un calcul sur GPU, à lancer depuis photo_id.
 
     Args:
-        divers (str): dossier des journaux SLURM, relatif à photo_id (chemins.DIVERS_REL).
-        travail (str): nom du travail SLURM.
-        memoire (str): mémoire demandée, ex. "48G".
-        duree (str): durée maximale, ex. "02:00:00".
-        *arguments (str): script puis ses arguments, passés à bash.
+        divers (str): le dossier des journaux SLURM, depuis photo_id.
+        travail (str): le nom du travail SLURM.
+        memoire (str): la mémoire demandée, ex. "48G".
+        duree (str): la durée maximale, ex. "02:00:00".
+        *arguments (str): le script, puis ses arguments. Bash les reçoit.
 
     Returns:
         str: la commande sbatch.
@@ -155,10 +155,10 @@ def sbatch_gpu(divers, travail, memoire, duree, *arguments):
 
 
 def travaux_en_file():
-    """Lit la file SLURM de l'utilisateur (squeue, lecture seule), pour ne pas relancer un calcul en cours.
+    """Lit la file SLURM de l'utilisateur (squeue), pour ne pas relancer un calcul en cours. Ne change rien.
 
     Returns:
-        set[str] | None: noms des travaux en file ; None si squeue est indisponible.
+        set[str] | None: les noms des travaux en file, ou None si squeue n'existe pas.
     """
     try:
         reponse = subprocess.run(["squeue", "-u", getpass.getuser(), "-h", "-o", "%j"], capture_output=True, text=True,
@@ -172,10 +172,10 @@ def ligne_du_fichier_des_videos(v):
     """Écrit une vidéo comme une ligne du fichier des vidéos.
 
     Args:
-        v (dict): la vidéo (video, chemin, pistes, verdict).
+        v (dict): la vidéo, avec les champs video, chemin, pistes et verdict.
 
     Returns:
-        str: la ligne CSV, guillemets compris si une valeur en demande.
+        str: la ligne CSV, avec des guillemets si une valeur en demande.
     """
     texte = io.StringIO()
     csv.writer(texte, lineterminator="").writerow([v[k] for k in CHAMPS])
@@ -186,13 +186,13 @@ def consigne_pour_changer_le_csv(fichier, v, champ, *valeurs):
     """Écrit la consigne pour l'opérateur : quelle ligne du fichier des vidéos changer, et par quoi.
 
     Args:
-        fichier (str): fichier des vidéos.
+        fichier (str): le fichier des vidéos.
         v (dict): la vidéo.
         champ (str): "pistes" ou "verdict".
-        *valeurs (tuple): couples (cas, nouvelle valeur), un par choix possible.
+        *valeurs (tuple): des couples (cas, nouvelle valeur), un par choix possible.
 
     Returns:
-        str: la consigne, sur plusieurs lignes ; sans numéro de ligne si la vidéo n'est pas dans le fichier (essais).
+        str: la consigne, sur plusieurs lignes. Sans numéro de ligne si la vidéo n'est pas dans le fichier (essais).
     """
     numero = None
     if os.path.isfile(fichier):
@@ -211,16 +211,17 @@ def consigne_pour_changer_le_csv(fichier, v, champ, *valeurs):
 # 1c. sbatch étape 2 -> vidéo de tracking (si pistes = "aucun" : l'OPÉRATEUR clique d'abord l'animal dans un carnet) ;
 # 1d. l'OPÉRATEUR regarde la vidéo de tracking (champ verdict) ; 1e. « valider » (à taper) -> segmentation VALIDÉE.
 def avancement_flair(chemins, v, file_slurm):
-    """Dit où en est la segmentation (FLAIR) d'une vidéo, d'après la file SLURM puis ses fichiers.
+    """Dit où en est FLAIR pour une vidéo. Regarde d'abord la file SLURM, puis les fichiers.
 
     Args:
         chemins (module): config/chemins.py.
         v (dict): la vidéo.
-        file_slurm (set): noms des travaux en file.
+        file_slurm (set): les noms des travaux en file.
 
     Returns:
-        tuple[str, str]: (genre : COMMANDE, OPÉRATEUR, ATTENTE, PROBLÈME ou VALIDÉE ; texte : commande, consigne ou
-        explication, ou pour VALIDÉE le journal du dernier calcul d'étape 2 de FLAIR).
+        tuple[str, str]: (genre, texte).
+        Le genre est COMMANDE, OPÉRATEUR, ATTENTE, PROBLÈME ou VALIDÉE.
+        Le texte est la commande, la consigne ou l'explication. Pour VALIDÉE, c'est le journal du dernier calcul de l'étape 2 de FLAIR.
     """
     nom, video = v["video"], v["chemin"]
     ident = chemins.identifiant(nom, video)      # <date>_<nom> (date lue dans le chemin de la vidéo) : devant tous les noms
@@ -306,18 +307,19 @@ def avancement_flair(chemins, v, file_slurm):
 # Pour une vidéo VALIDÉE : seuils absolus, recadrages 4K, mesures, score (filtre reflets < 8 %), top 10 % par piste.
 # Résultats dans <date>_<vidéo>/<date>_<vidéo>_2_frame_selection. Les vidéos à scorer sont regroupées dans UNE commande commune.
 def avancement_selection(chemins, nom, video, journal, file_slurm):
-    """Étape 2 du pipeline : état du score d'une vidéo validée, lu dans <date>_<vidéo>_2_frame_selection.
+    """Dit où en est la sélection des images (étape 2) d'une vidéo validée.
 
     Args:
         chemins (module): config/chemins.py.
-        nom (str): identifiant <date>_<nom> de la vidéo.
-        video (str): chemin de la vidéo.
-        journal (str): journal du dernier calcul d'étape 2 de FLAIR ; une sélection plus ancienne ne compte pas.
-        file_slurm (set | None): travaux en file.
+        nom (str): l'identifiant <date>_<nom> de la vidéo.
+        video (str): le chemin de la vidéo.
+        journal (str): le journal du dernier calcul de l'étape 2 de FLAIR. Une sélection plus ancienne ne compte pas.
+        file_slurm (set | None): les noms des travaux en file.
 
     Returns:
-        tuple: (genre, message, score : (parametres.json, contenu) ou None, a_lancer : True si la vidéo rejoint la
-            commande commune).
+        tuple: (genre, message, score, a_lancer).
+        Le score est (parametres.json, son contenu), ou None.
+        a_lancer vaut True si la vidéo rejoint la commande commune.
     """
     dossier = chemins.dossier("selection", nom)
     chaine = chemins.fichier(dossier, "chaine.log")
@@ -350,12 +352,12 @@ def lancements_sift_de_la_video(divers, nom, depuis):
     """Cherche les lancements de lancer_appariement.sh qui contiennent la vidéo.
 
     Args:
-        divers (str): dossier divers (absolu) où chercher.
-        nom (str): identifiant <date>_<nom> de la vidéo.
-        depuis (float): date du score ; un lancement plus ancien ne compte pas.
+        divers (str): le dossier divers (chemin complet), où chercher.
+        nom (str): l'identifiant <date>_<nom> de la vidéo.
+        depuis (float): la date du score. Un lancement plus ancien ne compte pas.
 
     Returns:
-        tuple[list, list]: (journaux finis, journaux non finis) de divers/*/sift.log et divers/*/*/sift.log.
+        tuple[list, list]: les journaux finis, puis les journaux non finis (divers/*/sift.log et divers/*/*/sift.log).
     """
     finis, ouverts = [], []
     for niveau in (["*"], ["*", "*"]):
@@ -371,17 +373,18 @@ def lancements_sift_de_la_video(divers, nom, depuis):
 
 
 def avancement_sift_et_matching(chemins, nom, score, file_slurm):
-    """Étapes 3 et 4 du pipeline : état de SIFT et du matching d'une vidéo dont le score est fait.
+    """Dit où en sont SIFT et le matching (étapes 3 et 4) d'une vidéo dont le score est fait.
 
     Args:
         chemins (module): config/chemins.py.
-        nom (str): identifiant <date>_<nom> de la vidéo.
-        score (tuple): (parametres.json, contenu) du score.
-        file_slurm (set | None): travaux en file.
+        nom (str): l'identifiant <date>_<nom> de la vidéo.
+        score (tuple): (parametres.json, son contenu) du score.
+        file_slurm (set | None): les noms des travaux en file.
 
     Returns:
-        tuple: (genre, message, comparable : True si la vidéo entre dans le prochain matching, a_lancer : True si elle
-            n'a pas encore été comparée).
+        tuple: (genre, message, comparable, a_lancer).
+        comparable vaut True si la vidéo entre dans le prochain matching.
+        a_lancer vaut True si la vidéo n'a pas encore été comparée.
     """
     parametres, p = score
     sift_finis, sift_ouverts = lancements_sift_de_la_video(os.path.join(chemins.RACINE, chemins.DIVERS_REL), nom,
@@ -401,29 +404,29 @@ def avancement_sift_et_matching(chemins, nom, score, file_slurm):
 
 # ============== LE PIPELINE, VIDÉO PAR VIDÉO : étape 1, puis 2 si validée, puis 3-4 si le score est fait ==============
 def lister_les_consignes(chemins, videos, file_slurm, identites=None):
-    """Parcourt le pipeline vidéo par vidéo et fait la liste de ce qu'il reste à faire.
+    """Parcourt les vidéos une par une et fait la liste de ce qu'il reste à faire.
 
     Args:
         chemins (module): config/chemins.py.
-        videos (list[dict]): vidéos vérifiées (fichier des vidéos).
-        file_slurm (set | None): travaux en file.
-        identites (str | None): fichier des identités des pistes, pour SIFT.
+        videos (list[dict]): les vidéos vérifiées.
+        file_slurm (set | None): les noms des travaux en file.
+        identites (str | None): le fichier des identités des pistes, pour SIFT.
 
     Returns:
-        list[dict]: consignes (videos, genre, message, commande, titre) : une par vidéo, puis les commandes communes SCORE
-            et SIFT.
+        list[dict]: les consignes, avec les champs videos, genre, message, commande et titre.
+        Il y a une consigne par vidéo, puis les commandes communes SCORE et SIFT.
     """
     file_slurm = file_slurm or set()
     consignes = []
 
     def ajouter_une_consigne(noms, genre, message, titre=None):
-        """Ajoute une action à la liste.
+        """Ajoute une consigne à la liste.
 
         Args:
-            noms (list[str]): vidéos concernées.
+            noms (list[str]): les vidéos concernées.
             genre (str): COMMANDE, OPÉRATEUR, ATTENTE, PROBLÈME ou VALIDÉE.
-            message (str): commande ou consigne.
-            titre (str | None): None pour une vidéo, « SCORE » ou « SIFT » pour une commande commune.
+            message (str): la commande ou la consigne.
+            titre (str | None): None pour une vidéo seule, « SCORE » ou « SIFT » pour une commande commune.
 
         Returns:
             None.
@@ -474,12 +477,12 @@ def afficher_les_consignes(chemins, consignes, file_inconnue=False, executer=Fal
 
     Args:
         chemins (module): config/chemins.py.
-        consignes (list[dict]): sortie de lister_les_consignes.
-        file_inconnue (bool): True si la file SLURM n'a pas pu être lue.
-        executer (bool): True avec --executer, pour ne pas annoncer « rien n'est lancé ».
+        consignes (list[dict]): le résultat de lister_les_consignes.
+        file_inconnue (bool): True si on n'a pas pu lire la file SLURM.
+        executer (bool): True avec --executer. Le texte n'annonce alors plus « rien n'est lancé ».
 
     Returns:
-        str: le texte affiché.
+        str: le texte à afficher.
     """
     entete = ("--executer : les commandes sbatch sont lancées après cette liste ; les autres restent à taper depuis :"
               if executer else "À BLANC : rien n'est lancé. Commandes à taper depuis :")
@@ -500,28 +503,28 @@ def executer_commande(commande, cwd):
     """Exécute une commande dans un shell.
 
     Args:
-        commande (str): commande.
-        cwd (str): dossier de départ.
+        commande (str): la commande.
+        cwd (str): le dossier de départ.
 
     Returns:
-        int: code de sortie (0 = réussi).
+        int: le code de sortie (0 = réussi).
     """
     return subprocess.run(commande, shell=True, cwd=cwd).returncode
 
 
 def lancer_les_commandes(consignes, racine, executer=False, runner=executer_commande, dire=lambda texte: None):
-    """Lance les commandes sbatch de la liste, dans l'ordre (seulement avec executer=True).
+    """Lance les commandes sbatch de la liste, dans l'ordre. Elle ne lance rien si executer vaut False.
 
     Args:
-        consignes (list[dict]): sortie de lister_les_consignes.
-        racine (str): dossier de départ des commandes.
+        consignes (list[dict]): le résultat de lister_les_consignes.
+        racine (str): le dossier de départ des commandes.
         executer (bool): False = à blanc, rien n'est lancé.
-        runner (callable): fonction qui exécute une commande (executer_commande ; remplacée dans les tests).
-        dire (callable): fonction qui affiche ce qui est lancé.
+        runner (callable): la fonction qui exécute une commande. Les tests la remplacent.
+        dire (callable): la fonction qui affiche ce qui est lancé.
 
     Returns:
-        list[tuple]: (action, statut : « lancée », « échec », « à blanc » ou « non lancée ») ; rien n'est lancé après un
-            échec.
+        list[tuple]: des couples (consigne, statut). Le statut est « lancée », « échec », « à blanc » ou « non lancée ».
+        Après un échec, plus rien n'est lancé.
     """
     resultats, arret = [], False
     for action in consignes:
@@ -544,12 +547,12 @@ def lancer_les_commandes(consignes, racine, executer=False, runner=executer_comm
 
 # ============================================== PROGRAMME PRINCIPAL ==============================================
 def main(arguments, videos=None, identites=None):
-    """Programme principal : affiche l'état de chaque vidéo et, avec --executer, lance les sbatch.
+    """Affiche l'état de chaque vidéo et, avec --executer, lance les commandes sbatch.
 
     Args:
-        arguments (list[str]): options de la ligne de commande.
-        videos (list[dict] | None): remplace le fichier des vidéos (essais) ; None = chemins.VIDEOS_REL.
-        identites (str | None): remplace le fichier des identités (essais) ; None = chemins.IDENTITES_REL.
+        arguments (list[str]): les options de la ligne de commande.
+        videos (list[dict] | None): des vidéos à la place du fichier (essais). None = lire le fichier.
+        identites (str | None): un fichier d'identités à la place du fichier habituel (essais). None = le fichier habituel.
 
     Returns:
         None.

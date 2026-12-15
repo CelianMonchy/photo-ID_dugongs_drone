@@ -16,16 +16,15 @@ MAX_VIDEOS = 8      # au-delà, les vidéos deviennent trop petites pour juger l
 def adresse_web(chemin, racine, prefixe):
     """Donne l'adresse web d'un fichier servi par JupyterLab.
 
-    JupyterLab refuse un .mp4 ouvert directement par son adresse (403) ; la même adresse lue par une balise
-    <video> d'une page JupyterLab passe.
+    JupyterLab refuse d'ouvrir un .mp4 directement par son adresse (erreur 403). La même adresse, lue par une balise <video> d'une page JupyterLab, passe.
 
     Args:
-        chemin (str): fichier sur le disque, sous racine.
-        racine (str): dossier racine de JupyterLab (celui que montre son explorateur de fichiers).
-        prefixe (str): début de l'adresse, ex. /user/truel/.
+        chemin (str): le fichier sur le disque, sous racine.
+        racine (str): le dossier racine de JupyterLab, celui que montre son explorateur de fichiers.
+        prefixe (str): le début de l'adresse, ex. /user/truel/.
 
     Returns:
-        str: ex. /user/truel/files/indonesia/.../20260327_DJI_0881_tracked.mp4 ; arrêt si chemin est hors de racine.
+        str: ex. /user/truel/files/indonesia/.../20260327_DJI_0881_tracked.mp4. Le programme s'arrête si chemin est hors de racine.
     """
     rel = os.path.relpath(os.path.abspath(chemin), os.path.abspath(racine))
     if rel.startswith(".."):
@@ -38,13 +37,13 @@ def page_html(videos, racine, prefixe, colonnes=4):
 
     Args:
         videos (list[tuple[str, str]]): (titre, chemin du fichier vidéo), 8 au plus.
-        racine (str): dossier racine de JupyterLab.
-        prefixe (str): début de l'adresse, ex. /user/truel/.
-        colonnes (int): nombre de vidéos par ligne.
+        racine (str): le dossier racine de JupyterLab.
+        prefixe (str): le début de l'adresse, ex. /user/truel/.
+        colonnes (int): le nombre de vidéos par ligne.
 
     Returns:
-        str: HTML (titre au-dessus de chaque vidéo, commandes de lecture, plein écran possible) ; arrêt au-delà de
-        MAX_VIDEOS ou si une vidéo manque.
+        str: le HTML, avec le titre au-dessus de chaque vidéo, les commandes de lecture et le plein écran.
+        Le programme s'arrête au-delà de MAX_VIDEOS, ou si une vidéo manque.
     """
     if not 1 <= len(videos) <= MAX_VIDEOS:
         sys.exit(f"STOP : {len(videos)} vidéos ; de 1 à {MAX_VIDEOS} par onglet (couper la liste en plusieurs appels)")

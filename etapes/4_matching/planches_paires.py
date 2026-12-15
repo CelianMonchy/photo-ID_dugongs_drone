@@ -25,11 +25,11 @@ def empiler_les_paires(images, lignes, echelle, fond=0):
     Args:
         images (list[dict]): toutes les images.
         lignes (list[tuple]): (titre, indice i, indice j, inliers écrits dans le tableau).
-        echelle (float): agrandissement.
-        fond (int): gris du vide sous l'image la moins haute.
+        echelle (float): l'agrandissement.
+        fond (int): le gris du vide sous l'image la moins haute.
 
     Returns:
-        tuple: (image de la planche, nombre de paires dont les inliers diffèrent de ceux du tableau).
+        tuple: (l'image de la planche, le nombre de paires dont les inliers diffèrent de ceux du tableau).
     """
     app, figures, ecarts = cv2.BFMatcher(cv2.NORM_L2), [], 0
     for titre, i, j, attendu in lignes:
@@ -49,11 +49,11 @@ def empiler_les_paires(images, lignes, echelle, fond=0):
 
 
 def ecrire_image(chemin, image):
-    """Écrit une image JPEG et arrête si l'écriture échoue.
+    """Écrit une image JPEG. Le programme s'arrête si l'écriture échoue.
 
     Args:
-        chemin (str): fichier à écrire.
-        image (np.ndarray): image BGR.
+        chemin (str): le fichier à écrire.
+        image (np.ndarray): l'image BGR.
 
     Returns:
         None.
@@ -68,11 +68,11 @@ def dessiner_la_paire_la_plus_forte(images, indice, groupes, chemin):
     Args:
         images (list[dict]): toutes les images.
         indice (dict): {(piste, numéro d'image): indice}.
-        groupes (list[tuple]): (titre, lignes du top 5 parmi lesquelles choisir) ; un groupe vide est sauté.
-        chemin (str): image JPEG à écrire.
+        groupes (list[tuple]): (titre, les lignes du top 5 où choisir). Un groupe vide est sauté.
+        chemin (str): l'image JPEG à écrire.
 
     Returns:
-        None ; arrêt si tous les groupes sont vides.
+        None. Le programme s'arrête si tous les groupes sont vides.
     """
     # la police livrée avec matplotlib sait écrire les accents
     police = ImageFont.truetype(font_manager.findfont("DejaVu Sans"), 26)
@@ -102,10 +102,10 @@ def dessiner_les_planches(argv=None):
     """Dessine les deux séries de planches d'un lancement du matching, sans rien écraser.
 
     Args:
-        argv (list[str] | None): options (voir --help) ; None = ligne de commande.
+        argv (list[str] | None): les options (voir --help). None = la ligne de commande.
 
     Returns:
-        None ; arrêt en erreur si une paire redessinée n'a pas les inliers du tableau.
+        None. Le programme s'arrête en erreur si une paire redessinée n'a pas les inliers du tableau.
     """
     ap = argparse.ArgumentParser(description=__doc__.split("\n")[0])
     ap.add_argument("lancement", help="dossier <sortie> donné à lancer_appariement.sh")

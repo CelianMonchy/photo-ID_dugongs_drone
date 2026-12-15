@@ -24,14 +24,14 @@ NAN = float("nan")
 
 
 def masque_commun(masque, largeur=FORME_LARGEUR_PX):
-    """Ramène un masque à une longueur de corps commune, pour mesurer la forme de la même façon quelle que soit sa taille.
+    """Ramène un masque à une longueur de corps commune. La forme se mesure alors pareil, quelle que soit la taille.
 
     Args:
-        masque (np.ndarray): masque du corps (booléen ou 0/1), tête à droite.
-        largeur (int): longueur voulue du corps en pixels, mesurée à l'horizontale (défaut FORME_LARGEUR_PX = 400).
+        masque (np.ndarray): le masque du corps (booléen ou 0/1), tête à droite.
+        largeur (int): la longueur voulue du corps, en px, à l'horizontale (par défaut FORME_LARGEUR_PX = 400).
 
     Returns:
-        np.ndarray: masque redimensionné (uint8, 0/1), au contour lisse ; une image 1 x 1 vide si le masque est vide.
+        np.ndarray: le masque redimensionné (uint8, 0/1), au contour lisse. Une image 1 x 1 vide si le masque est vide.
     """
     colonnes = np.nonzero(masque.any(axis=0))[0]
     if not len(colonnes):
@@ -46,11 +46,11 @@ def corps_sans_nageoires(masque, part=PART_OUVERTURE):
     """Retire les nageoires du masque.
 
     Args:
-        masque (np.ndarray): masque du corps (booléen ou 0/1), tête à droite.
-        part (float): rayon de l'ouverture, en part de la longueur du corps (défaut PART_OUVERTURE = 0,07).
+        masque (np.ndarray): le masque du corps (booléen ou 0/1), tête à droite.
+        part (float): le rayon de l'ouverture, en part de la longueur du corps (par défaut PART_OUVERTURE = 0,07).
 
     Returns:
-        np.ndarray | None: plus grande partie du masque après l'ouverture (booléen) ; None si le masque est vide.
+        np.ndarray | None: la plus grande partie du masque après l'ouverture (booléen). None si le masque est vide.
     """
     m = (masque > 0).astype(np.uint8)
     colonnes = np.nonzero(m.any(axis=0))[0]
@@ -66,15 +66,14 @@ def corps_sans_nageoires(masque, part=PART_OUVERTURE):
 
 
 def forme_sans_nageoires(masque, part=PART_OUVERTURE):
-    """Mesure la forme du corps sans les nageoires, pour que des nageoires visibles ne passent pas pour un défaut.
+    """Mesure la forme du corps sans les nageoires. Des nageoires visibles ne passent pas pour un défaut.
 
     Args:
-        masque (np.ndarray): masque du corps (booléen ou 0/1).
-        part (float): rayon de l'ouverture, en part de la longueur du corps (défaut PART_OUVERTURE = 0,07 ; 0 = sans
-        ouverture).
+        masque (np.ndarray): le masque du corps (booléen ou 0/1).
+        part (float): le rayon de l'ouverture, en part de la longueur du corps (par défaut PART_OUVERTURE = 0,07). 0 = sans ouverture.
 
     Returns:
-        float: solidité = surface / surface de l'enveloppe convexe ; nan si le masque est vide.
+        float: la solidité, c'est-à-dire la surface divisée par celle de l'enveloppe convexe. nan si le masque est vide.
     """
     corps = corps_sans_nageoires(masque, part)
     if corps is None:
@@ -89,12 +88,12 @@ def contact_bord_pct(masque, origine, taille_image):
     """Repère un animal coupé par le bord de l'image.
 
     Args:
-        masque (np.ndarray): masque de l'animal, dans une fenêtre de l'image (booléen ou 0/1).
-        origine (sequence): position (x, y) du coin haut-gauche de la fenêtre dans l'image.
+        masque (np.ndarray): le masque de l'animal, dans une fenêtre de l'image (booléen ou 0/1).
+        origine (sequence): la position (x, y) du coin haut-gauche de la fenêtre dans l'image.
         taille_image (tuple): (largeur, hauteur) de l'image.
 
     Returns:
-        float: % du contour à DISTANCE_BORD (3 px) ou moins d'un pixel hors image ; nan si le masque est vide.
+        float: la part du contour qui est à DISTANCE_BORD (3 px) ou moins du bord, en %. nan si le masque est vide.
     """
     m = (masque > 0).astype(np.uint8)
     ys, xs = np.nonzero(m - cv2.erode(m, np.ones((3, 3), np.uint8)))
@@ -106,15 +105,15 @@ def contact_bord_pct(masque, origine, taille_image):
 
 
 def zone_de_mesure(masque, fenetre, largeur):
-    """Délimite la zone du dos où sont mesurés les critères.
+    """Délimite la zone du dos où l'on mesure les critères.
 
     Args:
-        masque (np.ndarray): masque du corps, tête à droite.
-        fenetre (tuple): (a, b) : de a à b de la longueur du corps, depuis la tête (ex. (0.10, 0.90)).
-        largeur (float): distance minimale au bord, en part de la largeur locale du corps (ex. 0.10).
+        masque (np.ndarray): le masque du corps, tête à droite.
+        fenetre (tuple): (a, b), de a à b de la longueur du corps depuis la tête, ex. (0.10, 0.90).
+        largeur (float): la distance minimale au bord, en part de la largeur locale du corps, ex. 0.10.
 
     Returns:
-        np.ndarray: zone booléenne (vide si le masque est vide).
+        np.ndarray: la zone, en booléen. Vide si le masque est vide.
     """
     zone = np.zeros(masque.shape, bool)
     corps = corps_sans_nageoires(masque)
@@ -135,7 +134,7 @@ def lire_pistes(dossier):
     """Lit les masques de FLAIR d'un dossier.
 
     Args:
-        dossier (str): dossier des fichiers <date>_<nom>_frame_<n>.npy ({piste: polygones} par image).
+        dossier (str): le dossier des fichiers <date>_<nom>_frame_<n>.npy. Chacun contient {piste: polygones} pour une image.
 
     Returns:
         dict: {piste: {numéro d'image: polygones}}.
@@ -153,24 +152,24 @@ def longueur_de_l_animal(polys):
     """Mesure la longueur d'un animal sur une image.
 
     Args:
-        polys (list): polygones de l'animal (pixels des images 1920).
+        polys (list): les polygones de l'animal, en pixels des images 1920.
 
     Returns:
-        float: grand côté du plus petit rectangle tourné qui contient tous les points (px).
+        float: le grand côté du plus petit rectangle tourné qui contient tous les points, en px.
     """
     points = np.concatenate([np.asarray(p, dtype=np.float32).reshape(-1, 2) for p in polys if len(p) >= 3])
     return max(cv2.minAreaRect(points)[1])
 
 
 def pistes_petites(pistes, seuil=SEUIL_PETIT):
-    """Repère les pistes d'un petit (jeune à côté de sa mère).
+    """Repère les pistes d'un petit (un jeune à côté de sa mère).
 
     Args:
-        pistes (dict): sortie de lire_pistes.
-        seuil (float): part de la plus grande longueur médiane sous laquelle une piste est « petit ».
+        pistes (dict): le résultat de lire_pistes.
+        seuil (float): la part de la plus grande longueur médiane. Une piste plus courte est un « petit ».
 
     Returns:
-        list[int]: pistes « petit » triées ; vide s'il n'y a qu'une piste.
+        list[int]: les pistes « petit », triées. Vide s'il n'y a qu'une piste.
     """
     if len(pistes) < 2:
         return []

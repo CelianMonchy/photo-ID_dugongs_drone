@@ -20,13 +20,14 @@ TEMPS = json.load(open(FICHIER_TEMPS)) if os.path.exists(FICHIER_TEMPS) else Non
 
 
 def vers_image(texte):
-    """Traduit ce que tape l'opérateur (numéro ou temps) en image de l'extrait.
+    """Traduit ce que tape l'opérateur (un numéro ou un temps) en numéro d'image de l'extrait.
 
     Args:
-        texte (str): « 1198 » (numéro d'image) ou un temps « 2:06 », « 1:02:03 ».
+        texte (str): « 1198 » (numéro d'image) ou un temps, « 2:06 » ou « 1:02:03 ».
 
     Returns:
-        int: numéro d'image dans l'extrait (cadence et début lus dans <date>_<nom>_temps.json) ; arrêt si ce fichier manque pour un temps.
+        int: le numéro d'image dans l'extrait. La cadence et le début viennent de <date>_<nom>_temps.json.
+        Le programme s'arrête si ce fichier manque et que l'opérateur a donné un temps.
     """
     if ":" not in texte:
         return int(texte)
@@ -40,10 +41,10 @@ def vers_temps(image):
     """Donne le moment d'une image dans la vidéo d'origine.
 
     Args:
-        image (int): numéro d'image dans l'extrait.
+        image (int): le numéro d'image dans l'extrait.
 
     Returns:
-        str: temps « m:ss.s », ou "" si le début de l'extrait est inconnu.
+        str: le temps « m:ss.s », ou "" si le début de l'extrait est inconnu.
     """
     if TEMPS is None:
         return ""
@@ -52,7 +53,7 @@ def vers_temps(image):
 
 
 def images_automatiques():
-    """Choisit 3 images à annoter : 10 s après le début de l'extrait, le milieu, 10 s avant la fin.
+    """Choisit 3 images à annoter : 10 s après le début de l'extrait, le milieu, et 10 s avant la fin.
 
     Returns:
         list[int]: les 3 numéros d'image.
@@ -69,7 +70,7 @@ def images_au_hasard(texte):
     """Tire 3 images au hasard dans l'extrait.
 
     Args:
-        texte (str): « hasard » ou « hasard=graine » (graine du tirage, défaut 20261120, pour le refaire à l'identique).
+        texte (str): « hasard » ou « hasard=graine ». La graine par défaut est 20261120 : le tirage se refait à l'identique.
 
     Returns:
         list[int]: les 3 numéros d'image, triés.

@@ -37,10 +37,10 @@ def echelle_et_rotation(M):
     """Lit le changement de taille et l'angle entre deux images appariées.
 
     Args:
-        M (np.ndarray): transformation 2 x 3 (déplacement, rotation, taille).
+        M (np.ndarray): la transformation 2 x 3 (déplacement, rotation, taille).
 
     Returns:
-        tuple[float, float]: (échelle, rotation en degrés).
+        tuple[float, float]: (l'échelle, la rotation en degrés).
     """
     return float(np.hypot(M[0, 0], M[1, 0])), float(np.degrees(np.arctan2(M[1, 0], M[0, 0])))
 
@@ -54,11 +54,11 @@ def pretraiter(fichier_image, fichier_masque):
     """Prépare un recadrage comme le notebook SIFT de référence (version 2).
 
     Args:
-        fichier_image (str): recadrage PNG.
-        fichier_masque (str): masque .npy du recadrage.
+        fichier_image (str): le recadrage PNG.
+        fichier_masque (str): le masque .npy du recadrage.
 
     Returns:
-        tuple: (image en niveaux de gris uint8 : 700 px, éclairage aplati ; masque uint8 réduit de 1 %).
+        tuple: (l'image en niveaux de gris uint8, à 700 px et à l'éclairage aplati ; le masque uint8, réduit de 1 %).
     """
     R = REGLAGES
     gris = cv2.imread(fichier_image, cv2.IMREAD_GRAYSCALE)
@@ -79,14 +79,14 @@ def pretraiter(fichier_image, fichier_masque):
 
 
 def points_sift(im, m):
-    """Cherche les points-clés SIFT dans le masque, selon REGLAGES (taille maximale, distance au bord, nombre).
+    """Cherche les points-clés SIFT dans le masque, avec les réglages de REGLAGES (taille maximale, distance au bord, nombre).
 
     Args:
-        im (np.ndarray): image prétraitée.
-        m (np.ndarray): masque prétraité.
+        im (np.ndarray): l'image prétraitée.
+        m (np.ndarray): le masque prétraité.
 
     Returns:
-        tuple: (points-clés OpenCV gardés, les plus contrastés ; descripteurs, ou None s'il n'y en a pas).
+        tuple: (les points-clés OpenCV gardés, les plus contrastés ; les descripteurs, ou None s'il n'y en a pas).
     """
     R = REGLAGES
     sift = cv2.SIFT_create(nfeatures=0, contrastThreshold=R["contraste"], edgeThreshold=R["arete"])
@@ -102,11 +102,11 @@ def extraire_les_points_cles(fichier_image, fichier_masque):
     """Prépare une image et cherche ses points-clés.
 
     Args:
-        fichier_image (str): recadrage PNG.
-        fichier_masque (str): masque .npy.
+        fichier_image (str): le recadrage PNG.
+        fichier_masque (str): le masque .npy.
 
     Returns:
-        tuple: (coordonnées des points N x 2, descripteurs ou None, plus grand côté du masque en px).
+        tuple: (les coordonnées des points, N x 2 ; les descripteurs, ou None ; le plus grand côté du masque en px).
     """
     im, m = pretraiter(fichier_image, fichier_masque)
     kp, des = points_sift(im, m)
@@ -115,26 +115,26 @@ def extraire_les_points_cles(fichier_image, fichier_masque):
 
 
 def _extraire_tuple(t):
-    """Appelle extraire avec un seul argument, comme l'exige pool.map.
+    """Appelle extraire_les_points_cles avec un seul argument, comme l'exige pool.map.
 
     Args:
         t (tuple): (fichier_image, fichier_masque).
 
     Returns:
-        tuple: le résultat d'extraire.
+        tuple: le résultat de extraire_les_points_cles.
     """
     return extraire_les_points_cles(*t)
 
 
 def sens_detail(i, j, apparieur):
-    """Cherche les points de l'image i dans l'image j et compte ceux qui sont cohérents entre eux (inliers).
+    """Cherche les points de l'image i dans l'image j et compte ceux qui sont cohérents entre eux (les inliers).
 
     Args:
-        i, j (int): indices des images dans PTS et DES.
-        apparieur: cv2.BFMatcher.
+        i, j (int): les indices des images dans PTS et DES.
+        apparieur: un cv2.BFMatcher.
 
     Returns:
-        dict: inliers, rejet (motif, "" si accepté), src et dst (points appariés), ok (masque des inliers), ech, rot.
+        dict: inliers, rejet (le motif, "" si accepté), src et dst (les points appariés), ok (le masque des inliers), ech et rot.
     """
     R = REGLAGES
     vide = dict(inliers=0, rejet="", src=np.zeros((0, 2), np.float32), dst=np.zeros((0, 2), np.float32),
@@ -180,13 +180,14 @@ def categorie_de_la_paire(a, b):
     """Classe une paire d'images selon ce qu'on sait des deux animaux.
 
     Args:
-        a, b (dict): video, piste, animal, vol, temps_s de chaque image.
+        a, b (dict): video, piste, animal, vol et temps_s de chaque image.
 
     Returns:
-        str | None: A_moins_1s / A_1s_et_plus (même piste, à moins ou plus d'1 s), B1 / B2 (même animal, autre vidéo,
-        même vol ou non),
-        C (animaux différents, même vidéo), D (animaux différents, autres vidéos) ; None si un animal est inconnu,
-        ou pour le même animal dans deux pistes d'une même vidéo.
+        str | None: la catégorie.
+        A_moins_1s ou A_1s_et_plus : même piste, à moins ou plus d'une seconde.
+        B1 ou B2 : même animal dans une autre vidéo, dans le même vol ou non.
+        C : animaux différents, même vidéo. D : animaux différents, autres vidéos.
+        None si un animal est inconnu, ou pour le même animal dans deux pistes d'une même vidéo.
     """
     if a["video"] == b["video"] and a["piste"] == b["piste"]:
         return "A_moins_1s" if abs(a["temps_s"] - b["temps_s"]) < 1.0 else "A_1s_et_plus"
@@ -203,11 +204,11 @@ def lire_identites(chemin):
     """Lit le fichier des identités des pistes.
 
     Args:
-        chemin (str): CSV des identités (video, piste, animal, vol, source).
+        chemin (str): le CSV des identités (video, piste, animal, vol, source).
 
     Returns:
-        list[dict]: ses lignes ; animal sans espaces autour, et « inconnu » si la case est vide ou écrite « Inconnu » ;
-        arrêt si la colonne animal manque.
+        list[dict]: ses lignes. L'animal est sans espaces autour. Une case vide ou « Inconnu » devient « inconnu ».
+        Le programme s'arrête si la colonne animal manque.
     """
     lignes = lire_csv(chemin)
     if lignes and "animal" not in lignes[0]:
@@ -222,8 +223,8 @@ def cle_de_la_piste(video, piste):
     """Fabrique la clé qui désigne une piste.
 
     Args:
-        video (str): nom de la vidéo.
-        piste (str | int | float): numéro de la piste.
+        video (str): le nom de la vidéo.
+        piste (str | int | float): le numéro de la piste.
 
     Returns:
         tuple[str, str]: (video, numéro en texte), ex. ("DJI_0042_M171", "2").

@@ -30,13 +30,12 @@ def charger_masque(source, forme=None, echelle=1.0):
     """Lit un masque, quel que soit son type, en tableau booléen.
 
     Args:
-        source (str | np.ndarray | list): chemin d'une image, tableau, ou polygones de FLAIR.
-        forme (tuple | None): (hauteur, largeur), obligatoire pour des polygones.
-        echelle (float): agrandissement appliqué (défaut 1).
+        source (str | np.ndarray | list): le chemin d'une image, un tableau, ou des polygones de FLAIR.
+        forme (tuple | None): (hauteur, largeur). Obligatoire pour des polygones.
+        echelle (float): l'agrandissement appliqué (par défaut 1).
 
     Returns:
-        np.ndarray: masque booléen (hauteur, largeur) ; erreur si l'image est illisible ou si forme manque pour des
-            polygones.
+        np.ndarray: le masque booléen (hauteur, largeur). Erreur si l'image est illisible, ou si forme manque pour des polygones.
     """
     if isinstance(source, (str, os.PathLike)):
         source = cv2.imread(os.fspath(source), cv2.IMREAD_GRAYSCALE)
@@ -56,14 +55,14 @@ def charger_masque(source, forme=None, echelle=1.0):
 
 
 def dessiner_seul(polygones, echelle=1.0):
-    """Dessine un masque de FLAIR dans une image juste assez grande (l'orientation ne dépend pas de la position).
+    """Dessine un masque de FLAIR dans une image juste assez grande. L'orientation ne dépend pas de la position.
 
     Args:
-        polygones (list): polygones de FLAIR, en pixels des images 1920.
-        echelle (float): agrandissement (défaut 1 = taille des images de FLAIR).
+        polygones (list): les polygones de FLAIR, en pixels des images 1920.
+        echelle (float): l'agrandissement (par défaut 1 = la taille des images de FLAIR).
 
     Returns:
-        np.ndarray: masque booléen.
+        np.ndarray: le masque booléen.
     """
     polys = [np.asarray(p, np.float64) for p in polygones]
     sommets = np.vstack(polys)
@@ -80,11 +79,11 @@ def contraste_pedoncule(profil):
     """Mesure le creux du pédoncule vu depuis un bout du corps.
 
     Args:
-        profil (np.ndarray): largeur du corps par tranche, depuis ce bout.
+        profil (np.ndarray): la largeur du corps par tranche, depuis ce bout.
 
     Returns:
-        float: creux (minimum entre 10 et 40 % de la longueur) / largeur maximale près du bout (20 %) ; petit = queue,
-            proche de 1 = tête.
+        float: le creux (minimum entre 10 et 40 % de la longueur) divisé par la largeur maximale près du bout (20 %).
+        Une valeur petite indique la queue. Une valeur proche de 1 indique la tête.
     """
     n = len(profil)
     bout = profil[:int(ZONE_BOUT * n)].max()
@@ -93,15 +92,15 @@ def contraste_pedoncule(profil):
 
 
 def analyser_forme(masque, surface_min=SURFACE_MIN):
-    """Analyse la forme d'un masque pour savoir où sont la tête et la queue.
+    """Analyse la forme d'un masque pour trouver la tête et la queue.
 
     Args:
-        masque (np.ndarray): masque booléen.
-        surface_min (int): nombre minimal de pixels (défaut SURFACE_MIN, pour un masque agrandi en 4K).
+        masque (np.ndarray): le masque booléen.
+        surface_min (int): le nombre minimal de pixels (par défaut SURFACE_MIN, pour un masque agrandi en 4K).
 
     Returns:
-        dict | None: xs, ys, t (position le long de l'axe), axe, centre, longueur, queue_en_bas_de_t, fiable (sens
-        tête-queue fiable), coupe_cou (fraction de la longueur) ; None si le masque a moins de surface_min pixels.
+        dict | None: xs, ys, t (position le long de l'axe), axe, centre, longueur, queue_en_bas_de_t, fiable (le sens tête-queue est sûr)
+        et coupe_cou (en part de la longueur). None si le masque a moins de surface_min pixels.
     """
     ys, xs = np.nonzero(masque)
     if len(xs) < surface_min:
@@ -140,10 +139,10 @@ def fraction_depuis_tete(f):
     """Place chaque pixel de la forme le long du corps.
 
     Args:
-        f (dict): sortie de analyser_forme.
+        f (dict): le résultat de analyser_forme.
 
     Returns:
-        np.ndarray: position de chaque pixel, de 0 (tête) à 1 (bout de la queue).
+        np.ndarray: la position de chaque pixel, de 0 (tête) à 1 (bout de la queue).
     """
     t = f["t"]
     return (t - t.min()) / f["longueur"] if not f["queue_en_bas_de_t"] else (t.max() - t) / f["longueur"]
@@ -153,16 +152,15 @@ def fraction_depuis_tete(f):
 # 3. ORIENTER : on garde le corps, on le tourne tête à droite
 # ----------------------------------------------------------------------------------------------------------------------
 def orienter(masque, erosion=0, analyse=None):
-    """Tourne le corps d'un animal tête à droite, queue coupée.
+    """Tourne le corps d'un animal, tête à droite, et coupe la queue.
 
     Args:
-        masque (np.ndarray): masque booléen.
-        erosion (int): pixels retirés au bord du corps (défaut 0).
-        analyse (dict | None): sortie de analyser_forme déjà calculée, ou None.
+        masque (np.ndarray): le masque booléen.
+        erosion (int): le nombre de pixels retirés au bord du corps (par défaut 0).
+        analyse (dict | None): un résultat de analyser_forme déjà calculé, ou None.
 
     Returns:
-        dict | None: infos (rotation, matrice 2 x 3, taille du recadrage) et masque_orienté (0 ou 255) ; None si le
-        masque est trop petit.
+        dict | None: infos (rotation, matrice 2 x 3, taille du recadrage) et masque_orienté (0 ou 255). None si le masque est trop petit.
     """
     f = analyse or analyser_forme(masque)
     if f is None:

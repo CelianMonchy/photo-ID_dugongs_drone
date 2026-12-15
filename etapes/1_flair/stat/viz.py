@@ -20,11 +20,11 @@ def nombre_en_francais(x, forme):
     """Écrit un nombre avec une virgule décimale.
 
     Args:
-        x (float): nombre.
-        forme (str): format, ex. "%.2f".
+        x (float): le nombre.
+        forme (str): le format, ex. "%.2f".
 
     Returns:
-        str: ex. fr(2.11, "%.2f") -> "2,11".
+        str: ex. 2,11 pour (2.11, "%.2f").
     """
     return (forme % x).replace(".", ",")
 
@@ -33,16 +33,17 @@ def figure_d_une_piste(video, piste, score, masques, recadrages, dossier_images)
     """Dessine la figure de contrôle d'une piste, pour voir où se trouve le top dans le temps.
 
     Args:
-        video (str): nom de la vidéo.
-        piste (int): numéro de la piste.
-        score (list[dict]): lignes de scores_simples.csv (score, rang, dans_le_top).
-        masques (list[dict]): lignes des masques après seuils, pour montrer en gris ceux qui n'ont pas été notés.
-        recadrages (list[dict]): lignes de recadrages_orientes.csv (fichiers des images).
-        dossier_images (str): dossier des recadrages.
+        video (str): le nom de la vidéo.
+        piste (int): le numéro de la piste.
+        score (list[dict]): les lignes de scores_simples.csv (score, rang, dans_le_top).
+        masques (list[dict]): les lignes des masques après les seuils. Les masques non notés sont dessinés en gris.
+        recadrages (list[dict]): les lignes de recadrages_orientes.csv (fichiers des images).
+        dossier_images (str): le dossier des recadrages.
 
     Returns:
-        tuple: (figure matplotlib : score de chaque masque dans le temps, histogramme, masques de rang 1 et du dernier
-            du top ; (rang du premier, rang du dernier du top)) ; STOP si la piste n'a aucun masque noté.
+        tuple: (la figure matplotlib, (rang du premier, rang du dernier du top)).
+        La figure montre le score de chaque masque dans le temps, un histogramme, et les masques de rang 1 et du dernier du top.
+        Le programme s'arrête si la piste n'a aucun masque noté.
     """
     notes = [l for l in score if l["video"] == video and l["piste"] == str(piste)]
     if not notes:

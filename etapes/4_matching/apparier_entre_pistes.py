@@ -21,7 +21,7 @@ def nom_lisible_de_la_piste(im):
     """Donne le nom lisible d'une piste.
 
     Args:
-        im (dict): image (video, piste).
+        im (dict): une image (video, piste).
 
     Returns:
         str: « <vidéo> p<piste> ».
@@ -30,18 +30,18 @@ def nom_lisible_de_la_piste(im):
 
 
 def choisir_les_images_de_chaque_piste(images, p, k, ecart):
-    """Choisit les images de chaque piste qui serviront à la comparer aux autres pistes : celles de ses meilleures paires internes.
+    """Choisit les images de chaque piste qui serviront à la comparer aux autres : celles de ses meilleures paires internes.
 
     Args:
-        images (list[dict]): images du SIFT fait dans les pistes.
-        p (dict): contenu de <date>_<nom>_paires.npz (i, j, dt, inliers et appariements de Lowe dans chaque sens).
-        k (int): nombre de paires gardées par piste.
-        ecart (float): écart de temps minimal entre les deux images d'une paire (s).
+        images (list[dict]): les images, après le SIFT dans les pistes.
+        p (dict): le contenu de <date>_<nom>_paires.npz (i, j, dt, inliers et appariements de Lowe dans chaque sens).
+        k (int): le nombre de paires gardées par piste.
+        ecart (float): l'écart de temps minimal entre les deux images d'une paire, en s.
 
     Returns:
-        dict: {piste: dict(paires [(i, j, inliers)], frames, coupure (inliers de la dernière paire gardée),
-            egalites_a_la_coupure)} ;
-        une piste sans paire assez espacée est sautée, avec un message.
+        dict: {piste: dict(paires [(i, j, inliers)], frames, coupure, egalites_a_la_coupure)}.
+        La coupure est le nombre d'inliers de la dernière paire gardée.
+        Une piste sans paire assez espacée est sautée, avec un message.
     """
     I, J, dt = p["i"], p["j"], p["dt"]
     a, b = p["inliers_i_vers_j"].astype(np.int64), p["inliers_j_vers_i"].astype(np.int64)
@@ -70,9 +70,9 @@ def ecrire_csv(chemin, entete, lignes):
     """Écrit un CSV.
 
     Args:
-        chemin (str): fichier à écrire.
-        entete (list[str]): noms des colonnes.
-        lignes (list[list]): lignes.
+        chemin (str): le fichier à écrire.
+        entete (list[str]): les noms des colonnes.
+        lignes (list[list]): les lignes.
 
     Returns:
         None.
@@ -87,7 +87,7 @@ def lire_les_options(argv):
     """Lit les options de la ligne de commande.
 
     Args:
-        argv (list[str] | None): options (voir --help) ; None = ligne de commande.
+        argv (list[str] | None): les options (voir --help). None = la ligne de commande.
 
     Returns:
         argparse.Namespace: les réglages du lancement.
@@ -119,11 +119,11 @@ def refuser_reglages_differents(dossier, points):
     """Refuse de mélanger des calculs faits avec des réglages différents.
 
     Args:
-        dossier (str): résultat de l'étape 3 d'une vidéo.
-        points (int): nombre de points-clés de ce lancement.
+        dossier (str): le résultat de l'étape 3 d'une vidéo.
+        points (int): le nombre de points-clés de ce lancement.
 
     Returns:
-        dict: contenu de son <date>_<nom>_parametres.json ; arrêt si un réglage diffère.
+        dict: le contenu de son <date>_<nom>_parametres.json. Le programme s'arrête si un réglage diffère.
     """
     parametres = json.load(open(chemins.fichier(dossier, "parametres.json"), encoding="utf-8"))
     anciens = parametres.get("reglages_sift", {})
@@ -144,11 +144,10 @@ def charger_les_videos(a):
     """Relit l'étape 3 de chaque vidéo et choisit les images de ses pistes.
 
     Args:
-        a (argparse.Namespace): réglages du lancement.
+        a (argparse.Namespace): les réglages du lancement.
 
     Returns:
-        tuple: (images de toutes les vidéos, sélection par piste, empreintes des programmes de l'étape 3,
-            {dossier: décalage de ses indices}).
+        tuple: (les images de toutes les vidéos, la sélection par piste, les empreintes des programmes de l'étape 3, {dossier: décalage de ses indices}).
     """
     images, sel, empreintes, decalages = [], {}, [], {}
     for dossier, scores, recadrages in zip(a.dossiers_sift, a.scores_csv, a.recadrages_dossier):
@@ -180,17 +179,17 @@ def charger_les_videos(a):
 
 
 def comparer_les_paires(images, garde, X, Y, a):
-    """Extrait les points-clés puis compare chaque paire d'images dans les deux sens.
+    """Extrait les points-clés, puis compare chaque paire d'images dans les deux sens.
 
     Args:
         images (list[dict]): toutes les images.
-        garde (list[int]): indices des images comparées.
-        X (np.ndarray): première image de chaque paire (position dans garde).
-        Y (np.ndarray): seconde image de chaque paire.
-        a (argparse.Namespace): réglages du lancement.
+        garde (list[int]): les indices des images comparées.
+        X (np.ndarray): la première image de chaque paire (sa position dans garde).
+        Y (np.ndarray): la seconde image de chaque paire.
+        a (argparse.Namespace): les réglages du lancement.
 
     Returns:
-        np.ndarray: par paire, inliers et appariements de Lowe de X vers Y, puis de Y vers X.
+        np.ndarray: pour chaque paire, les inliers et les appariements de Lowe de X vers Y, puis de Y vers X.
     """
     with multiprocessing.get_context("fork").Pool(a.processus) as pool:
         ext = pool.map(ST._extraire_tuple, [(images[g]["fichier"], images[g]["masque"]) for g in garde], chunksize=4)
@@ -203,12 +202,12 @@ def comparer_les_paires(images, garde, X, Y, a):
 
 
 def ecrire_selection(sortie, images, sel):
-    """Écrit les images qui représentent chaque piste et les paires internes d'où elles viennent.
+    """Écrit les images qui représentent chaque piste, et les paires internes d'où elles viennent.
 
     Args:
-        sortie (str): dossier du résultat.
+        sortie (str): le dossier du résultat.
         images (list[dict]): toutes les images.
-        sel (dict): sélection par piste.
+        sel (dict): la sélection par piste.
 
     Returns:
         None.
@@ -229,17 +228,17 @@ def ecrire_selection(sortie, images, sel):
 
 
 def ecrire_matrices(sortie, noms, piste_x, piste_y, inl):
-    """Écrit les tableaux piste contre piste.
+    """Écrit les tableaux « piste contre piste ».
 
     Args:
-        sortie (str): dossier du résultat.
-        noms (list[str]): pistes, dans l'ordre des tableaux.
-        piste_x (np.ndarray): piste de la première image de chaque paire.
-        piste_y (np.ndarray): piste de la seconde.
-        inl (np.ndarray): inliers de chaque paire.
+        sortie (str): le dossier du résultat.
+        noms (list[str]): les pistes, dans l'ordre des tableaux.
+        piste_x (np.ndarray): la piste de la première image de chaque paire.
+        piste_y (np.ndarray): la piste de la seconde.
+        inl (np.ndarray): les inliers de chaque paire.
 
     Returns:
-        np.ndarray: total des inliers pour chaque couple de pistes.
+        np.ndarray: le total des inliers pour chaque couple de pistes.
     """
     tot, nb, sup = (np.zeros((len(noms), len(noms))) for _ in range(3))
     for u, v, s in zip(piste_x, piste_y, inl):
@@ -260,11 +259,11 @@ def infos_de_l_image(image, identites):
     """Rassemble ce qu'on sait d'une image pour juger une paire.
 
     Args:
-        image (dict): image (video, piste, temps_s).
-        identites (dict): {(video, piste): ligne du fichier des identités}.
+        image (dict): une image (video, piste, temps_s).
+        identites (dict): {(video, piste): la ligne du fichier des identités}.
 
     Returns:
-        dict: video, piste, animal, vol, temps_s.
+        dict: video, piste, animal, vol et temps_s.
     """
     connu = identites[ST.cle_de_la_piste(image["video"], image["piste"])]
     return dict(video=image["video"], piste=image["piste"], animal=connu["animal"], vol=connu["vol"],
@@ -276,18 +275,18 @@ def meilleures_paires(images, identites, noms, garde, X, Y, res, piste_x, piste_
 
     Args:
         images (list[dict]): toutes les images.
-        identites (dict): {(video, piste): ligne du fichier des identités}.
-        noms (list[str]): pistes.
-        garde (list[int]): indices des images comparées.
-        X (np.ndarray): première image de chaque paire (position dans garde).
-        Y (np.ndarray): seconde image.
-        res (np.ndarray): sortie de comparer().
-        piste_x (np.ndarray): piste de la première image de chaque paire.
-        piste_y (np.ndarray): piste de la seconde.
-        nombre (int): paires gardées par piste.
+        identites (dict): {(video, piste): la ligne du fichier des identités}.
+        noms (list[str]): les pistes.
+        garde (list[int]): les indices des images comparées.
+        X (np.ndarray): la première image de chaque paire (sa position dans garde).
+        Y (np.ndarray): la seconde image.
+        res (np.ndarray): le résultat de comparer_les_paires.
+        piste_x (np.ndarray): la piste de la première image de chaque paire.
+        piste_y (np.ndarray): la piste de la seconde.
+        nombre (int): le nombre de paires gardées par piste.
 
     Returns:
-        list[list]: lignes de top20_interpistes_par_piste.csv.
+        list[list]: les lignes de top20_interpistes_par_piste.csv.
     """
     inl, both = np.maximum(res[:, 0], res[:, 2]).astype(np.int64), (res[:, 0] + res[:, 2]).astype(np.int64)
     low = np.where(res[:, 0] >= res[:, 2], res[:, 1], res[:, 3]).astype(np.int64)
@@ -311,14 +310,14 @@ def resumer_par_piste(noms, sel, top, tot, points):
     """Compose le tableau de lecture rapide, une ligne par piste.
 
     Args:
-        noms (list[str]): pistes.
-        sel (dict): sélection par piste.
-        top (list[list]): sortie de meilleures_paires().
-        tot (np.ndarray): total des inliers pour chaque couple de pistes.
-        points (int): nombre de points-clés.
+        noms (list[str]): les pistes.
+        sel (dict): la sélection par piste.
+        top (list[list]): le résultat de meilleures_paires.
+        tot (np.ndarray): le total des inliers pour chaque couple de pistes.
+        points (int): le nombre de points-clés.
 
     Returns:
-        list[str]: lignes de resume.md.
+        list[str]: les lignes de resume.md.
     """
     md = ["| piste | paires | images distinctes | inliers 1re paire | inliers 20e paire | égalités à la coupure | "
           "meilleure piste partenaire (total d'inliers) | meilleure paire inter-pistes (inliers, catégorie) |",
@@ -340,7 +339,7 @@ def empreinte_du_programme(chemin):
     """Identifie la version d'un programme.
 
     Args:
-        chemin (str): fichier du programme.
+        chemin (str): le fichier du programme.
 
     Returns:
         str: les 16 premiers caractères de son sha256.
@@ -349,10 +348,10 @@ def empreinte_du_programme(chemin):
 
 
 def main(argv=None):
-    """Lance SIFT entre pistes sur les images choisies et écrit les paires et le top de chaque piste.
+    """Lance SIFT entre les pistes, sur les images choisies. Écrit les paires et le top de chaque piste.
 
     Args:
-        argv (list[str] | None): options (voir --help) ; None = ligne de commande.
+        argv (list[str] | None): les options (voir --help). None = la ligne de commande.
 
     Returns:
         None.

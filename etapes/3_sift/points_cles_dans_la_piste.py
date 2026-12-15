@@ -21,11 +21,11 @@ def rassembler_les_images(a):
     """Rassemble les images notées qui ont un recadrage.
 
     Args:
-        a (argparse.Namespace): options (scores_csv, recadrages_dossier).
+        a (argparse.Namespace): les options (scores_csv, recadrages_dossier).
 
     Returns:
-        tuple: (images (dicts video, piste, image, temps_s, fichier, masque), rangées piste par piste ; {piste: images
-            sans recadrage}).
+        tuple: (les images, rangées piste par piste ; {piste: les images sans recadrage}).
+        Une image est un dictionnaire : video, piste, image, temps_s, fichier, masque.
     """
     # le recadrage et le masque de chaque image, retrouvés par vidéo, piste et numéro
     rec = {(l["video"], str(int(float(l["piste"]))), int(float(l["image"]))): l
@@ -52,10 +52,10 @@ def lister_les_paires(images):
     """Liste toutes les paires d'images d'une même piste.
 
     Args:
-        images (list[dict]): images rangées piste par piste.
+        images (list[dict]): les images, rangées piste par piste.
 
     Returns:
-        tuple[np.ndarray, np.ndarray]: (I, J), indices des paires i < j.
+        tuple[np.ndarray, np.ndarray]: (I, J), les indices des paires, avec i < j.
     """
     I, J = [np.zeros(0, int)], [np.zeros(0, int)]
     # les images sont déjà triées : on avance une piste à la fois
@@ -71,10 +71,10 @@ def _paquet(p):
     """Compare un paquet de paires dans un processus (calcul en parallèle).
 
     Args:
-        p (list): couples (i, j).
+        p (list): des couples (i, j).
 
     Returns:
-        np.ndarray: (n, 4) : inliers et appariements de Lowe de i vers j, puis de j vers i.
+        np.ndarray: un tableau (n, 4) : inliers et appariements de Lowe de i vers j, puis de j vers i.
     """
     app = cv2.BFMatcher(cv2.NORM_L2)
     sortie = np.zeros((len(p), 4), np.int32)
@@ -89,14 +89,13 @@ def qualite_par_image_de_la_piste(images, I, J, res, dt):
     """Résume chaque image : avec combien d'autres images de sa piste elle s'apparie bien.
 
     Args:
-        images (list[dict]): images.
-        I, J (np.ndarray): indices des paires.
-        res (np.ndarray): sortie de _paquet pour toutes les paires.
-        dt (np.ndarray): écart de temps de chaque paire (s).
+        images (list[dict]): les images.
+        I, J (np.ndarray): les indices des paires.
+        res (np.ndarray): le résultat de _paquet pour toutes les paires.
+        dt (np.ndarray): l'écart de temps de chaque paire, en s.
 
     Returns:
-        tuple: (inliers du meilleur sens de chaque paire, {écart minimal: (partenaires, inliers, appariements de Lowe,
-            paires > 3)}).
+        tuple: (les inliers du meilleur sens de chaque paire, {écart minimal: (partenaires, inliers, appariements de Lowe, paires > 3)}).
     """
     # pour chaque paire, on retient le meilleur des deux sens
     inl = np.maximum(res[:, 0], res[:, 2])
@@ -113,17 +112,17 @@ def qualite_par_image_de_la_piste(images, I, J, res, dt):
 
 
 def dessiner_une_paire(images, i, j, echelle, app, fond=0):
-    """Dessine une paire dans son meilleur sens : images côte à côte, points-clés, un trait par inlier.
+    """Dessine une paire dans son meilleur sens : les images côte à côte, les points-clés, un trait par inlier.
 
     Args:
-        images (list[dict]): images.
-        i, j (int): indices de la paire.
-        echelle (float): agrandissement.
-        app: cv2.BFMatcher.
-        fond (int): gris du vide sous l'image la moins haute (0 noir, 255 blanc).
+        images (list[dict]): les images.
+        i, j (int): les indices de la paire.
+        echelle (float): l'agrandissement.
+        app: un cv2.BFMatcher.
+        fond (int): le gris du vide sous l'image la moins haute (0 noir, 255 blanc).
 
     Returns:
-        tuple: (image dessinée, inliers, appariements de Lowe).
+        tuple: (l'image dessinée, les inliers, les appariements de Lowe).
     """
     ij, ji = ST.sens_detail(i, j, app), ST.sens_detail(j, i, app)
     # on dessine le sens qui a le plus d'inliers
@@ -163,15 +162,15 @@ def planches(images, I, J, inl, dt, a, sortie):
     """Fait une planche par piste avec ses meilleures paires, pour vérifier à l'œil.
 
     Args:
-        images (list[dict]): images.
-        I, J (np.ndarray): indices des paires.
-        inl (np.ndarray): inliers de chaque paire.
-        dt (np.ndarray): écart de temps de chaque paire (s).
-        a (argparse.Namespace): options (nb_paires, ecart_planche, echelle).
-        sortie (str): dossier de sortie.
+        images (list[dict]): les images.
+        I, J (np.ndarray): les indices des paires.
+        inl (np.ndarray): les inliers de chaque paire.
+        dt (np.ndarray): l'écart de temps de chaque paire, en s.
+        a (argparse.Namespace): les options (nb_paires, ecart_planche, echelle).
+        sortie (str): le dossier de sortie.
 
     Returns:
-        dict: {piste: [(i, j, inliers)]} des paires dessinées ; écrit <planches>/<piste>.png.
+        dict: {piste: [(i, j, inliers)]} pour les paires dessinées. Écrit <planches>/<piste>.png.
     """
     os.makedirs(chemins.fichier(sortie, "planches"))
     app = cv2.BFMatcher(cv2.NORM_L2)
@@ -193,10 +192,10 @@ def planches(images, I, J, inl, dt, a, sortie):
 
 
 def main(argv=None):
-    """Lance SIFT dans chaque piste et écrit les sorties dans un dossier neuf.
+    """Lance SIFT dans chaque piste. Écrit les sorties dans un dossier neuf.
 
     Args:
-        argv (list[str] | None): options (voir --help) ; None = ligne de commande.
+        argv (list[str] | None): les options (voir --help). None = la ligne de commande.
 
     Returns:
         None.

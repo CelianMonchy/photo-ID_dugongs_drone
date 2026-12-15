@@ -44,14 +44,14 @@ REDUCTION = 4
 
 
 def masque_reduit(polys, forme):
-    """Redessine des polygones en masque, REDUCTION fois plus petit (calcul plus rapide).
+    """Redessine des polygones en masque, plus petit pour calculer plus vite (REDUCTION fois).
 
     Args:
-        polys (list): polygones d'un animal sur une image (listes de points [x, y], pixels des images 1920).
+        polys (list): les polygones d'un animal sur une image (listes de [x, y], en pixels des images 1920).
         forme (tuple): (hauteur, largeur) du masque réduit.
 
     Returns:
-        np.ndarray: masque booléen.
+        np.ndarray: le masque booléen.
     """
     m = np.zeros(forme, dtype=np.uint8)
     for p in polys:
@@ -64,10 +64,10 @@ def iou(a, b):
     """Mesure le recouvrement de deux masques.
 
     Args:
-        a, b (np.ndarray): masques booléens de même taille.
+        a, b (np.ndarray): deux masques booléens de même taille.
 
     Returns:
-        float: pixels communs / pixels réunis (IoU) ; 0.0 si les deux sont vides.
+        float: les pixels communs divisés par les pixels réunis (IoU). 0.0 si les deux masques sont vides.
     """
     union = np.logical_or(a, b).sum()
     return np.logical_and(a, b).sum() / union if union else 0.0
@@ -77,11 +77,11 @@ def lignes_feuille(classeur, feuille):
     """Lit une feuille du classeur des vols.
 
     Args:
-        classeur (openpyxl.Workbook): classeur ouvert.
-        feuille (str): nom de la feuille.
+        classeur (openpyxl.Workbook): le classeur ouvert.
+        feuille (str): le nom de la feuille.
 
     Returns:
-        list[dict]: une ligne par vol ou par vidéo, toutes les valeurs en texte.
+        list[dict]: une ligne par vol ou par vidéo, avec toutes les valeurs en texte.
     """
     lignes = [["" if v is None else str(v).strip() for v in r] for r in classeur[feuille].iter_rows(values_only=True)]
     i = next(k for k, l in enumerate(lignes) if "Flight_id" in l)        # l'en-tête n'est pas toujours la 1re ligne
@@ -89,15 +89,15 @@ def lignes_feuille(classeur, feuille):
 
 
 def annotation_manuelle(site, mission, video):
-    """Lit dans le classeur des vols ce qui concerne le vol et la vidéo.
+    """Lit dans le classeur des vols ce qui concerne un vol et une vidéo.
 
     Args:
         site (str): « sangihe » ou « um ».
-        mission (str): nom du vol.
-        video (str): nom du fichier vidéo sans extension.
+        mission (str): le nom du vol.
+        video (str): le nom du fichier vidéo, sans extension.
 
     Returns:
-        dict: colonne du récapitulatif -> valeur ; seulement la zone si le classeur manque.
+        dict: une valeur par colonne du récapitulatif. Si le classeur manque, il ne reste que la zone.
     """
     zone = RE_VOL.match(mission)
     L = {"zone": zone.group(1).capitalize() if zone else ""}
@@ -130,11 +130,11 @@ def ligne_video(nom):
     """Mesure une vidéo passée dans FLAIR et écrit sa ligne.
 
     Args:
-        nom (str): nom de la vidéo, ou son identifiant <date>_<nom>.
+        nom (str): le nom de la vidéo, ou son identifiant <date>_<nom>.
 
     Returns:
-        None ; écrit <date>_<nom>_recap.csv dans le dossier de la vidéo et met à jour recap_videos.csv
-        (colonne nom_traitement = l'identifiant <date>_<nom>).
+        None. Elle écrit <date>_<nom>_recap.csv dans le dossier de la vidéo et met à jour recap_videos.csv.
+        La colonne nom_traitement contient l'identifiant <date>_<nom>.
     """
     site, nom = chemins.trouver(nom)      # nom = <date>_<nom> à partir d'ici : c'est la clé de la vidéo
     D = chemins.flair(nom)

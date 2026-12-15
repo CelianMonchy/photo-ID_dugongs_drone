@@ -28,7 +28,7 @@ def ffmpeg():
     """Trouve le programme ffmpeg.
 
     Returns:
-        str: celui du système (celui de FLAIR) ; à défaut celui du paquet imageio-ffmpeg.
+        str: celui du système (le même que FLAIR). À défaut, celui du paquet imageio-ffmpeg.
     """
     chemin = shutil.which("ffmpeg")
     if chemin:
@@ -59,18 +59,18 @@ class ImagesFlair:
         self.octets = b""
 
     def get(self, propriete):
-        """Rend la largeur de la vidéo, seule propriété demandée par traiter_video.
+        """Rend la largeur de la vidéo. C'est la seule propriété que recadrer_une_video demande.
 
         Args:
-            propriete (int): code de propriété d'OpenCV.
+            propriete (int): le code de propriété d'OpenCV.
 
         Returns:
-            float: la largeur en pixels pour CAP_PROP_FRAME_WIDTH, 0 sinon.
+            float: la largeur en px pour CAP_PROP_FRAME_WIDTH, 0 pour le reste.
         """
         return float(self.largeur) if propriete == cv2.CAP_PROP_FRAME_WIDTH else 0.0
 
     def grab(self):
-        """Passe à l'image suivante ; arrêt si ffmpeg a échoué.
+        """Passe à l'image suivante. Le programme s'arrête si ffmpeg a échoué.
 
         Returns:
             bool: False en fin de vidéo.
@@ -98,11 +98,11 @@ def chemin_de_la_video(nom):
     """Retrouve les masques et la vidéo d'origine d'une vidéo.
 
     Args:
-        nom (str): nom complet de la vidéo (dossier FLAIR).
+        nom (str): le nom complet de la vidéo (dossier FLAIR).
 
     Returns:
-        tuple: (dossier des masques élagués de FLAIR, chemin de la vidéo, contenu de <date>_<nom>_temps.json) ; arrêt si la vidéo est
-        introuvable.
+        tuple: (le dossier des masques élagués de FLAIR, le chemin de la vidéo, le contenu de <date>_<nom>_temps.json).
+        Le programme s'arrête si la vidéo est introuvable.
     """
     # les masques viennent de FLAIR, la vidéo est lue à sa place d'origine
     flair = chemins.flair(nom)
@@ -115,14 +115,14 @@ def chemin_de_la_video(nom):
 
 
 def corps_oriente(polygones, echelle):
-    """Oriente un masque d'après sa seule forme (tête à droite, queue coupée, bord rétréci).
+    """Oriente un masque d'après sa seule forme : tête à droite, queue coupée, bord rétréci.
 
     Args:
-        polygones (list): polygones de FLAIR, en pixels des images 1920.
-        echelle (float): passage des pixels 1920 à l'image de travail.
+        polygones (list): les polygones de FLAIR, en pixels des images 1920.
+        echelle (float): le passage des pixels 1920 à l'image de travail.
 
     Returns:
-        tuple: (infos d'orientation, masque du corps uint8) ; (None, None) si le masque est trop petit.
+        tuple: (les infos d'orientation, le masque du corps en uint8). (None, None) si le masque est trop petit.
     """
     # on dessine le masque, on trouve son axe, puis on le met à l'horizontale, tête à droite
     masque = dessiner_seul(polygones, echelle)
@@ -135,7 +135,7 @@ def origine_du_masque(polygones):
     """Donne le coin haut-gauche du masque redessiné par dessiner_seul.
 
     Args:
-        polygones (list): polygones de FLAIR (pixels 1920).
+        polygones (list): les polygones de FLAIR, en pixels 1920.
 
     Returns:
         np.ndarray: (x, y) de l'origine, en pixels 1920.
@@ -147,12 +147,12 @@ def matrice_image_vers_recadrage(infos, origine, echelle):
     """Construit la transformation qui passe de l'image de la vidéo au recadrage orienté.
 
     Args:
-        infos (dict): sortie de orienter (matrice_a ... matrice_ty, taille du recadrage).
-        origine (np.ndarray): origine du masque (pixels 1920).
-        echelle (float): passage des pixels 1920 à l'image de la vidéo.
+        infos (dict): le résultat de orienter (matrice_a à matrice_ty, taille du recadrage).
+        origine (np.ndarray): l'origine du masque, en pixels 1920.
+        echelle (float): le passage des pixels 1920 à l'image de la vidéo.
 
     Returns:
-        tuple: (matrice 2 x 3 pour cv2.warpAffine, (largeur, hauteur) du recadrage).
+        tuple: (la matrice 2 x 3 pour cv2.warpAffine, (largeur, hauteur) du recadrage).
     """
     # la rotation trouvée sur le masque est reportée sur l'image entière
     R = np.array([[infos["matrice_a"], infos["matrice_b"]], [infos["matrice_c"], infos["matrice_d"]]], float)
@@ -165,16 +165,15 @@ def recadrer_une_video(court, lignes, chemin_video, dossier_masques, sortie, *, 
     """Fait les recadrages d'une vidéo, tête à droite, à la résolution de la vidéo.
 
     Args:
-        court (str): identifiant <date>_<nom> de la vidéo (nom du sous-dossier de sortie).
-        lignes (list[dict]): masques retenus (video, piste, image, temps_s, ...).
-        chemin_video (str): vidéo d'origine.
-        dossier_masques (str): dossier des masques élagués de FLAIR.
-        sortie (str): dossier de sortie (recadrages PNG et masques .npy).
-        ouvrir (callable): chemin de la vidéo -> lecteur des images de FLAIR (ImagesFlair ; faux lecteur dans les tests).
+        court (str): l'identifiant <date>_<nom> de la vidéo (nom du sous-dossier de sortie).
+        lignes (list[dict]): les masques retenus (video, piste, image, temps_s…).
+        chemin_video (str): la vidéo d'origine.
+        dossier_masques (str): le dossier des masques élagués de FLAIR.
+        sortie (str): le dossier de sortie (recadrages PNG et masques .npy).
+        ouvrir (callable): la fonction qui ouvre la vidéo et rend un lecteur d'images (ImagesFlair). Les tests donnent un faux lecteur.
 
     Returns:
-        tuple: (lignes du tableau recadrages_orientes.csv, comptes des masques non recadrés : sans_image, sans_masque,
-        sans_orientation).
+        tuple: (les lignes de recadrages_orientes.csv, les comptes des masques non recadrés : sans_image, sans_masque, sans_orientation).
     """
     cap = ouvrir(chemin_video)
     echelle = (cap.get(cv2.CAP_PROP_FRAME_WIDTH) or 3840) / 1920.0
@@ -229,10 +228,10 @@ def recadrer_une_video(court, lignes, chemin_video, dossier_masques, sortie, *, 
 
 
 def recadrer_les_masques(argv=None):
-    """Recadre chaque masque retenu et écrit les recadrages et recadrages_orientes.csv dans un dossier neuf.
+    """Recadre chaque masque retenu. Écrit les recadrages et recadrages_orientes.csv dans un dossier neuf.
 
     Args:
-        argv (list[str] | None): options (voir --help) ; None = ligne de commande.
+        argv (list[str] | None): les options (voir --help). None = la ligne de commande.
 
     Returns:
         None.

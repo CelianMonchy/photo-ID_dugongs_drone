@@ -28,11 +28,11 @@ def ramener_a_longueur_commune(bgr, masque):
     """Ramène un recadrage et son masque à une longueur de corps commune (L_REF = 400 px).
 
     Args:
-        bgr (np.ndarray): recadrage BGR.
-        masque (np.ndarray): masque du corps.
+        bgr (np.ndarray): le recadrage BGR.
+        masque (np.ndarray): le masque du corps.
 
     Returns:
-        tuple: (recadrage redimensionné, masque booléen).
+        tuple: (le recadrage redimensionné, le masque booléen).
     """
     # l'animal est à l'horizontale : sa longueur est la largeur du masque
     cols = np.nonzero(masque.any(axis=0))[0]
@@ -48,11 +48,11 @@ def retirer_eclairage_lent(f, m):
     """Retire l'éclairage lent de l'image, dans le masque.
 
     Args:
-        f (np.ndarray): image en niveaux de gris (float32).
-        m (np.ndarray): masque booléen.
+        f (np.ndarray): l'image en niveaux de gris (float32).
+        m (np.ndarray): le masque booléen.
 
     Returns:
-        np.ndarray: f moins son fond (flou gaussien masqué, sigma = PART_FOND x L_REF), nul hors du masque.
+        np.ndarray: f moins son fond (un flou gaussien masqué, de sigma PART_FOND x L_REF). Nul hors du masque.
     """
     # le fond = la lumière moyenne autour de chaque pixel, calculée sur l'animal seul
     mm, sig = m.astype(np.float32), PART_FOND * L_REF
@@ -65,11 +65,11 @@ def mesurer_zone(bgr, masque):
     """Mesure un recadrage : les 4 critères du score et les reflets.
 
     Args:
-        bgr (np.ndarray): recadrage BGR.
-        masque (np.ndarray): masque du corps.
+        bgr (np.ndarray): le recadrage BGR.
+        masque (np.ndarray): le masque du corps.
 
     Returns:
-        dict: une valeur par colonne de MESURES ; nan si la zone du dos est trop petite.
+        dict: une valeur par colonne de MESURES. nan si la zone du dos est trop petite.
     """
     b, m = ramener_a_longueur_commune(bgr, masque)
     f = cv2.cvtColor(b, cv2.COLOR_BGR2GRAY).astype(np.float32)
@@ -107,7 +107,7 @@ def mesurer_les_recadrages(argv=None):
     """Mesure tous les recadrages d'un dossier et écrit mesures_zone.csv dans un dossier neuf.
 
     Args:
-        argv (list[str] | None): options (voir --help) ; None = ligne de commande.
+        argv (list[str] | None): les options (voir --help). None = la ligne de commande.
 
     Returns:
         None.

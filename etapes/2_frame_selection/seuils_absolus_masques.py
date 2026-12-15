@@ -30,10 +30,10 @@ def identifiant_de_la_video(court):
     """Retrouve l'identifiant <date>_<nom> d'une vidéo rangée.
 
     Args:
-        court (str): identifiant, nom sans la date, ou fin du nom.
+        court (str): l'identifiant, le nom sans la date, ou la fin du nom.
 
     Returns:
-        str: l'identifiant ; arrêt s'il y a 0 ou plusieurs dossiers qui conviennent (donner alors l'identifiant complet).
+        str: l'identifiant. Le programme s'arrête s'il y a 0 ou plusieurs dossiers qui conviennent : il faut alors donner l'identifiant complet.
     """
     sys.path.insert(0, os.path.join(ICI, "..", "..", "config"))
     import chemins
@@ -49,11 +49,11 @@ def identifiant_de_la_video(court):
 
 
 def lire_infos_masques(nom, racine_infos=None):
-    """Lit infos_masques.csv d'une vidéo ; le fabrique s'il manque.
+    """Lit infos_masques.csv d'une vidéo. Le fabrique s'il manque.
 
     Args:
-        nom (str): nom de la vidéo, entier ou coupé (retrouvé par nom_complet).
-        racine_infos (str | None): dossier de <vidéo>_infos_masques.csv (tests) ; None = dossier FLAIR de la vidéo.
+        nom (str): le nom de la vidéo, entier ou coupé (retrouvé par identifiant_de_la_video).
+        racine_infos (str | None): le dossier de <vidéo>_infos_masques.csv (tests). None = le dossier FLAIR de la vidéo.
 
     Returns:
         dict: {(piste, image): dict(temps_s, morceaux, recouvrement_pct, iou, reflets_pct, nettete, longueur)}.
@@ -82,12 +82,12 @@ def mesurer_masque(polygones, taille_image):
     """Mesure, sur le masque entier en 1920, ce que lisent les deux seuils de forme.
 
     Args:
-        polygones (list): polygones de FLAIR (pixels 1920).
+        polygones (list): les polygones de FLAIR, en pixels 1920.
         taille_image (tuple): (largeur, hauteur) des images de FLAIR.
 
     Returns:
-        dict | None: sens ("oui" ou "non" : tête fiable), contact (% du contour au bord de l'image) ; None si le masque
-        a moins de SURFACE_MIN_1920 pixels.
+        dict | None: sens (« oui » ou « non » : la tête est sûre) et contact (part du contour au bord de l'image, en %).
+        None si le masque a moins de SURFACE_MIN_1920 pixels.
     """
     masque = dessiner_seul(polygones)
     forme = analyser_forme(masque, SURFACE_MIN_1920)
@@ -101,11 +101,11 @@ def lire_taille_image(nom, racine_infos=None):
     """Donne la taille des images de FLAIR d'une vidéo (commande ffmpeg « scale=1920:-2 »).
 
     Args:
-        nom (str): nom de la vidéo.
-        racine_infos (str | None): dossier des tests (images de 1920 x 1080) ; None = lire la vidéo d'origine.
+        nom (str): le nom de la vidéo.
+        racine_infos (str | None): le dossier des tests (images de 1920 x 1080). None = lire la vidéo d'origine.
 
     Returns:
-        tuple: (1920, hauteur) ; arrêt si la vidéo est introuvable ou illisible.
+        tuple: (1920, hauteur). Le programme s'arrête si la vidéo est introuvable ou illisible.
     """
     if racine_infos:
         return 1920, 1080
@@ -124,11 +124,11 @@ def dossier_des_masques(nom, racine_infos=None):
     """Donne le dossier des masques élagués d'une vidéo.
 
     Args:
-        nom (str): nom de la vidéo.
-        racine_infos (str | None): dossier de <vidéo>_masques/ (tests) ; None = dossiers FLAIR.
+        nom (str): le nom de la vidéo.
+        racine_infos (str | None): le dossier de <vidéo>_masques/ (tests). None = les dossiers FLAIR.
 
     Returns:
-        str: dossier des fichiers frame_<n>.npy.
+        str: le dossier des fichiers frame_<n>.npy.
     """
     if racine_infos:
         return os.path.join(racine_infos, f"{nom}_masques")
@@ -139,15 +139,15 @@ def dossier_des_masques(nom, racine_infos=None):
 
 
 def lire_formes(nom, infos, racine_infos=None):
-    """Mesure la forme de chaque masque d'un seul morceau et peu recouvert.
+    """Mesure la forme de chaque masque qui a un seul morceau et peu de recouvrement.
 
     Args:
-        nom (str): nom de la vidéo.
-        infos (dict): sortie de lire_infos.
-        racine_infos (str | None): dossier de <vidéo>_masques/frame_<n>.npy (tests) ; None = masques élagués de FLAIR.
+        nom (str): le nom de la vidéo.
+        infos (dict): le résultat de lire_infos_masques.
+        racine_infos (str | None): le dossier de <vidéo>_masques/frame_<n>.npy (tests). None = les masques élagués de FLAIR.
 
     Returns:
-        dict: {(piste, image): sortie de mesurer_masque ; None aussi si le masque est absent du fichier}.
+        dict: {(piste, image): le résultat de mesurer_masque}. La valeur est None si le masque est absent du fichier.
     """
     sys.path.insert(0, os.path.join(ICI, "..", "..", "config"))
     import chemins
@@ -168,14 +168,14 @@ def trier_les_masques(video, formes, infos, iou_min=IOU_MIN, petits=()):
     """Applique les seuils absolus aux masques d'une vidéo.
 
     Args:
-        video (str): nom de la vidéo.
-        formes (dict): sortie de lire_formes.
-        infos (dict): sortie de lire_infos.
-        iou_min (float): IoU minimal avec l'image d'avant (défaut IOU_MIN = 0,7).
-        petits (iterable): pistes « petit » de la vidéo (forme_masques.pistes_petites).
+        video (str): le nom de la vidéo.
+        formes (dict): le résultat de lire_formes.
+        infos (dict): le résultat de lire_infos_masques.
+        iou_min (float): l'IoU minimal avec l'image d'avant (par défaut IOU_MIN = 0,7).
+        petits (iterable): les pistes « petit » de la vidéo (forme_masques.pistes_petites).
 
     Returns:
-        list[dict]: un dict par masque, avec sa raison d'écart ou « passe ».
+        list[dict]: un dictionnaire par masque, avec sa raison d'écart ou « passe ».
     """
     out = []
     for (p, n) in sorted(infos):
@@ -226,10 +226,10 @@ def trier_les_masques(video, formes, infos, iou_min=IOU_MIN, petits=()):
 
 
 def compter_par_groupe(masques, cles):
-    """Compte les masques par groupe : départ, écartés par chaque seuil, gardés.
+    """Compte les masques par groupe : au départ, écartés par chaque seuil, gardés.
 
     Args:
-        masques (list[dict]): sortie de trier.
+        masques (list[dict]): le résultat de trier_les_masques.
         cles (list[str]): ["video"] ou ["video", "piste"].
 
     Returns:
@@ -261,12 +261,12 @@ def compter_par_groupe(masques, cles):
 
 
 def ecrire_csv(fichier, rows, colonnes=None):
-    """Écrit des lignes dans un CSV, décimaux à 4 chiffres.
+    """Écrit des lignes dans un CSV. Les décimaux ont 4 chiffres.
 
     Args:
-        fichier (str): CSV à écrire.
-        rows (list[dict]): lignes.
-        colonnes (list[str] | None): colonnes ; None = clés de la première ligne.
+        fichier (str): le CSV à écrire.
+        rows (list[dict]): les lignes.
+        colonnes (list[str] | None): les colonnes. None = les clés de la première ligne.
 
     Returns:
         None.
@@ -280,10 +280,10 @@ def ecrire_csv(fichier, rows, colonnes=None):
 
 
 def appliquer_les_seuils(argv=None):
-    """Applique les seuils absolus et écrit masques_apres_seuils_absolus.csv et les comptes dans un dossier neuf.
+    """Applique les seuils absolus. Écrit masques_apres_seuils_absolus.csv et les comptes dans un dossier neuf.
 
     Args:
-        argv (list[str] | None): options (voir --help) ; None = ligne de commande.
+        argv (list[str] | None): les options (voir --help). None = la ligne de commande.
 
     Returns:
         list[dict]: les masques, avec leur raison.

@@ -16,10 +16,10 @@ def cle_de_l_image(l):
     """Fabrique la clé qui désigne une image.
 
     Args:
-        l (dict): ligne avec video, piste, image.
+        l (dict): une ligne avec video, piste et image.
 
     Returns:
-        tuple: (vidéo, piste en texte, image en entier).
+        tuple: (la vidéo, la piste en texte, l'image en entier).
     """
     return l["video"], str(int(float(l["piste"]))), int(float(l["image"]))
 
@@ -28,13 +28,14 @@ def numero_de_vol(video, racine):
     """Trouve le numéro de vol d'une vidéo.
 
     Args:
-        video (str): identifiant <date>_<nom> de la vidéo (ou son nom, s'il n'y a qu'un dossier de ce nom).
-        racine (str | None): dossier des résultats (<site>/<date>_<vidéo>), où chercher le vol.
+        video (str): l'identifiant <date>_<nom> de la vidéo, ou son nom s'il n'y a qu'un dossier de ce nom.
+        racine (str | None): le dossier des résultats (<site>/<date>_<vidéo>), où chercher le vol.
 
     Returns:
-        str: vol, ex. « M171 » ; "" s'il est inconnu sans racine ; arrêt si la vidéo a 0 ou plusieurs dossiers.
-        Le vol est lu dans le nom du vol de Laura (dernier _M<n>_), noté dans le chemin d'origine de <date>_<vidéo>_temps.json
-        (le nom de la vidéo n'a plus de _M<n>). Un nom qui finit encore par _M<n> donne ce vol sans chercher.
+        str: le vol, ex. « M171 ». "" s'il est inconnu et qu'il n'y a pas de racine.
+        Le programme s'arrête si la vidéo a 0 ou plusieurs dossiers.
+        Le vol vient du nom du vol de Laura (le dernier _M<n>_), noté dans le chemin d'origine de <date>_<vidéo>_temps.json.
+        Un nom qui finit déjà par _M<n> donne ce vol sans chercher.
     """
     m = re.search(r"_(M\d+)$", video)
     if m or not racine:
@@ -52,17 +53,16 @@ def numero_de_vol(video, racine):
 
 
 def noms_en_double(identites, top):
-    """Repère un nom périmé du fichier d'identités : un nom sans date ou sans vol, absent du top, qui peut désigner une vidéo du top
-    (0001_V contre DJI_AAAAMMJJ_0001_V, DJI_0001 contre DJI_0001_M5). Sans arrêt, sa piste deviendrait
-    « inconnu ».
+    """Repère un nom périmé dans le fichier d'identités : un nom sans date ou sans vol, absent du top, qui peut désigner une vidéo du top.
+    Exemples : 0001_V contre DJI_AAAAMMJJ_0001_V, ou DJI_0001 contre DJI_0001_M5. Sans arrêt, sa piste deviendrait « inconnu ».
 
     Args:
         identites (dict[str, str]): {nom de vidéo du fichier d'identités: vol noté (ex. M57), "" s'il est inconnu}.
-        top (set[str]): noms de vidéo du top (noms des dossiers FLAIR, jamais périmés).
+        top (set[str]): les noms de vidéo du top (les noms des dossiers FLAIR, jamais périmés).
 
     Returns:
-        list[tuple[str, str]]: paires (nom des identités, nom du top), triées ; vide s'il n'y en a pas.
-        Une vidéo du top dont le vol (_M<n> final) diffère du vol noté n'est pas comptée : même numéro DJI, autre vol.
+        list[tuple[str, str]]: les paires (nom des identités, nom du top), triées. Vide s'il n'y en a pas.
+        On ne compte pas une vidéo du top dont le vol diffère du vol noté : même numéro DJI, autre vol.
     """
     sans_vol = lambda n: re.sub(r"_M\d+$", "", n)
     vol = lambda n: n[len(sans_vol(n)) + 1:]
@@ -77,7 +77,7 @@ def main(argv=None):
     """Prépare les entrées de SIFT : recadrages_orientes.csv et identites_pistes.csv.
 
     Args:
-        argv (list[str] | None): options (voir --help) ; None = ligne de commande.
+        argv (list[str] | None): les options (voir --help). None = la ligne de commande.
 
     Returns:
         None.

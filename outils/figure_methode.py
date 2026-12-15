@@ -44,10 +44,10 @@ def cle_de_l_image(ligne):
     """Désigne une image.
 
     Args:
-        ligne (dict): ligne d'un tableau (video, piste, image).
+        ligne (dict): une ligne d'un tableau (video, piste, image).
 
     Returns:
-        tuple: (vidéo, piste, numéro).
+        tuple: (la vidéo, la piste, le numéro).
     """
     return ligne["video"], ligne["piste"], ligne["image"]
 
@@ -56,10 +56,10 @@ def choisir_les_deux_exemples(dossier):
     """Choisit les deux exemples avec une règle fixe.
 
     Args:
-        dossier (str): sortie de lancer_selection.sh.
+        dossier (str): la sortie de lancer_selection.sh.
 
     Returns:
-        tuple: (image de rang 1, image écartée aux reflets médians) dans la piste qui perd le plus d'images aux reflets.
+        tuple: (l'image de rang 1, l'image écartée aux reflets médians), dans la piste qui perd le plus d'images aux reflets.
     """
     # les images refusées à cause des reflets, piste par piste
     ecartees = collections.defaultdict(list)
@@ -80,12 +80,12 @@ def lire_le_recadrage(dossier, ligne, montrer_reflets=False):
     """Lit le recadrage d'une image et dessine dessus la zone du dos.
 
     Args:
-        dossier (str): sortie de lancer_selection.sh.
-        ligne (dict): image voulue.
-        montrer_reflets (bool): colorer en rose les pixels saturés de la zone.
+        dossier (str): la sortie de lancer_selection.sh.
+        ligne (dict): l'image voulue.
+        montrer_reflets (bool): True = colorer en rose les pixels saturés de la zone.
 
     Returns:
-        tuple: (recadrage RGB seul, recadrage RGB avec la zone).
+        tuple: (le recadrage RGB seul, le recadrage RGB avec la zone).
     """
     r = next(l for l in lire_tableau(dossier, "recadrages", "recadrages_orientes.csv") if cle_de_l_image(l) == cle_de_l_image(ligne))
     base = chemins.fichier(dossier, "recadrages")
@@ -104,10 +104,10 @@ def image_et_masque(ligne):
     """Relit dans la vidéo l'image sur laquelle FLAIR a fait le masque.
 
     Args:
-        ligne (dict): image voulue.
+        ligne (dict): l'image voulue.
 
     Returns:
-        tuple: (image entière RGB en 1920 avec un cadre sur l'animal, zoom RGB avec le contour du masque).
+        tuple: (l'image entière RGB en 1920, avec un cadre sur l'animal ; un zoom RGB avec le contour du masque).
     """
     dossier_masques, video, temps = RO.chemin_de_la_video(ligne["video"])
     n = int(ligne["image"])
@@ -137,8 +137,8 @@ def fabriquer_la_figure(dossier, sortie):
     """Compose les cinq vignettes et écrit l'image, sans jamais écraser.
 
     Args:
-        dossier (str): sortie de lancer_selection.sh.
-        sortie (str): image .jpg à écrire.
+        dossier (str): la sortie de lancer_selection.sh.
+        sortie (str): l'image .jpg à écrire.
 
     Returns:
         None.

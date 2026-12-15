@@ -17,14 +17,14 @@ EN_CLAIR = {"B1": "même animal, même vol", "B2": "même animal, autre vol", "C
 
 
 def garder_meilleures(lignes, n=3):
-    """Garde les meilleures paires de chaque piste (une même piste partenaire peut revenir).
+    """Garde les meilleures paires de chaque piste. Une même piste partenaire peut revenir.
 
     Args:
-        lignes (list[dict]): lignes du top par piste (piste, rang...).
-        n (int): rang maximal gardé (défaut 3).
+        lignes (list[dict]): les lignes du top par piste (piste, rang…).
+        n (int): le rang maximal gardé (par défaut 3).
 
     Returns:
-        dict: {piste: lignes de rang <= n, triées par rang}.
+        dict: {piste: ses lignes de rang <= n, triées par rang}.
     """
     par = {}
     for l in lignes:
@@ -39,7 +39,7 @@ def animal_de_chaque_piste(ids):
     """Associe chaque piste à son animal.
 
     Args:
-        ids (list[dict]): lignes du fichier d'identités (video, piste, animal).
+        ids (list[dict]): les lignes du fichier d'identités (video, piste, animal).
 
     Returns:
         dict: {« <vidéo> p<piste> »: animal}.
@@ -51,12 +51,12 @@ def compter_les_bons_partenaires(piste, lignes, an):
     """Compte combien de partenaires proposés sont bien le même animal.
 
     Args:
-        piste (str): nom de la piste.
+        piste (str): le nom de la piste.
         lignes (list[dict]): ses partenaires.
-        an (dict): sortie de animaux.
+        an (dict): le résultat de animal_de_chaque_piste.
 
     Returns:
-        str: « k/n (i inconnu) » ; "" si l'animal de la piste est inconnu.
+        str: « k/n (i inconnu) ». "" si l'animal de la piste est inconnu.
     """
     a = an.get(piste, "inconnu")
     if a == "inconnu":
@@ -72,11 +72,11 @@ def mettre_le_top_en_forme(par, an):
     """Met le top de chaque piste en forme pour l'opérateur.
 
     Args:
-        par (dict): sortie de garder_meilleures.
-        an (dict): sortie de animaux.
+        par (dict): le résultat de garder_meilleures.
+        an (dict): le résultat de animal_de_chaque_piste.
 
     Returns:
-        tuple: (lignes du CSV, lignes du fichier texte, une par piste).
+        tuple: (les lignes du CSV, les lignes du fichier texte, une par piste).
     """
     csv_lignes, texte = [], []
     for piste in sorted(par):
@@ -96,7 +96,7 @@ def verifier_sur_de_fausses_donnees():
     """Vérifie le tableau sur de fausses données.
 
     Returns:
-        None ; arrêt si un contrôle échoue.
+        None. Le programme s'arrête si un contrôle échoue.
     """
     lignes = [dict(piste="A p1", rang=str(r), image="1", autre_piste=p, autre_image="2", inliers=str(i), categorie="B1") for r,
               (p, i) in enumerate([("B p1", 9), ("B p1", 8), ("C p1", 7), ("D p1", 6)], 1)]
@@ -111,10 +111,10 @@ def verifier_sur_de_fausses_donnees():
 
 
 def faire_le_tableau_du_top(argv=None):
-    """Fait le tableau du top par piste dans un dossier neuf (ou l'autotest avec --test).
+    """Fait le tableau du top par piste, dans un dossier neuf. Avec --test, lance le test à la place.
 
     Args:
-        argv (list[str] | None): options (voir --help) ; None = ligne de commande.
+        argv (list[str] | None): les options (voir --help). None = la ligne de commande.
 
     Returns:
         None.

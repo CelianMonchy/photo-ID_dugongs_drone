@@ -47,14 +47,15 @@ IDENTIFIANT = re.compile(r"^\d{8}_")               # une vidéo = <date>_<nom sa
 
 
 def depuis_video(video):
-    """Lit le site et la date du vol dans le chemin d'une vidéo de Laura (ces dossiers ne sont jamais modifiés).
+    """Lit le site et la date du vol dans le chemin d'une vidéo de Laura. Ces dossiers ne sont jamais modifiés.
 
     Args:
-        video (str): chemin de la vidéo, ex. .../Sangihe-island-monitoring/Scientific/20251105/Bukide/Dika/<vol>/<vidéo>.MP4 ;
-        un raccourci est suivi jusqu'au vrai chemin.
+        video (str): le chemin de la vidéo, ex. .../Sangihe-island-monitoring/Scientific/20251105/Bukide/Dika/<vol>/<vidéo>.MP4.
+        Un raccourci est suivi jusqu'au vrai chemin.
 
     Returns:
-        tuple[str, str]: (site « sangihe » ou « um », date AAAAMMJJ) ; arrêt si le chemin n'a pas de dossier Scientific/AAAAMMJJ.
+        tuple[str, str]: (site, date). Le site est « sangihe » ou « um ». La date est AAAAMMJJ.
+        Le programme s'arrête si le chemin n'a pas de dossier Scientific/AAAAMMJJ.
     """
     for chemin in (os.path.realpath(video), video):
         chemin = chemin.replace("\\", "/")
@@ -65,13 +66,13 @@ def depuis_video(video):
 
 
 def mission(video):
-    """Lit le nom du vol (dossier MAN_...) dans le chemin d'une vidéo ; il sert au classeur de Laura, plus aux dossiers.
+    """Lit le nom du vol (dossier MAN_...) dans le chemin d'une vidéo. Ce nom sert au classeur de Laura.
 
     Args:
-        video (str): chemin de la vidéo.
+        video (str): le chemin de la vidéo.
 
     Returns:
-        str: nom du vol ; à Um la vidéo est dans un sous-dossier du vol, on prend le dernier dossier MAN_.
+        str: le nom du vol. À Um, la vidéo est dans un sous-dossier du vol : on prend le dernier dossier MAN_.
     """
     morceaux = video.replace("\\", "/").split("/")
     vols = [m for m in morceaux[:-1] if m.startswith("MAN_")]
@@ -79,27 +80,27 @@ def mission(video):
 
 
 def dossiers_flair(nom="*"):
-    """Liste les dossiers 1_flair_output rangés, sans s'arrêter sur leur nombre.
+    """Liste les dossiers 1_flair_output déjà rangés.
 
     Args:
-        nom (str): motif glob de la vidéo : un nom exact (DJI_0356), un identifiant exact (20260327_DJI_0356,
-        obligatoire si deux vidéos de dates différentes ont le même nom), ou "*" (défaut) pour toutes les vidéos.
+        nom (str): la vidéo cherchée. C'est un nom exact (DJI_0356), un identifiant exact (20260327_DJI_0356) ou "*" pour toutes.
+        L'identifiant est obligatoire si deux vidéos de dates différentes ont le même nom.
 
     Returns:
-        list[str]: chemins <racine>/resultats/<site>/<date>_<nom>/<date>_<nom>_1_flair_output, triés.
+        list[str]: les chemins <racine>/resultats/<site>/<date>_<nom>/<date>_<nom>_1_flair_output, triés.
     """
     ident = nom if IDENTIFIANT.match(nom) else "????????_" + nom
     return sorted(glob.glob(os.path.join(glob.escape(RACINE), RESULTATS_REL, "*", ident, ident + "_" + ETAPES["flair"])))
 
 
 def trouver(nom):
-    """Retrouve une vidéo déjà rangée, par son dossier 1_flair_output.
+    """Retrouve une vidéo déjà rangée, grâce à son dossier 1_flair_output.
 
     Args:
-        nom (str): nom de la vidéo, ou son identifiant <date>_<nom>.
+        nom (str): le nom de la vidéo, ou son identifiant <date>_<nom>.
 
     Returns:
-        tuple[str, str]: (site, identifiant <date>_<nom>) ; arrêt s'il n'y a pas exactement un dossier.
+        tuple[str, str]: (site, identifiant <date>_<nom>). Le programme s'arrête s'il n'y a pas exactement un dossier.
     """
     trouves = dossiers_flair(nom)
     if len(trouves) != 1:
@@ -114,11 +115,11 @@ def dossier_video(nom, video=None):
     """Donne le dossier d'une vidéo : resultats/<site>/<date>_<nom>/.
 
     Args:
-        nom (str): nom de la vidéo.
-        video (str | None): chemin de la vidéo, à donner pour une nouvelle vidéo.
+        nom (str): le nom de la vidéo.
+        video (str | None): le chemin de la vidéo. Il faut le donner pour une nouvelle vidéo.
 
     Returns:
-        str: chemin du dossier.
+        str: le chemin du dossier.
     """
     if video:
         site, date = depuis_video(video)
@@ -128,27 +129,27 @@ def dossier_video(nom, video=None):
 
 
 def identifiant(nom, video=None):
-    """Donne l'identifiant d'une vidéo, <date>_<nom> : il est devant tous les noms de dossiers et de fichiers.
+    """Donne l'identifiant d'une vidéo, <date>_<nom>. Il commence tous les noms de dossiers et de fichiers de la vidéo.
 
     Args:
-        nom (str): nom de la vidéo (ou déjà son identifiant).
-        video (str | None): chemin de la vidéo, à donner pour une nouvelle vidéo.
+        nom (str): le nom de la vidéo, ou déjà son identifiant.
+        video (str | None): le chemin de la vidéo. Il faut le donner pour une nouvelle vidéo.
 
     Returns:
-        str: ex. 20260327_DJI_0356.
+        str: l'identifiant, ex. 20260327_DJI_0356.
     """
     return os.path.basename(dossier_video(nom, video))
 
 
 def fichier(dossier, suffixe):
-    """Donne le chemin d'un fichier ou sous-dossier de vidéo : <dossier>/<date>_<nom>_<suffixe>.
+    """Donne le chemin d'un fichier ou d'un sous-dossier de vidéo : <dossier>/<date>_<nom>_<suffixe>.
 
     Args:
-        dossier (str): dossier qui le contient, sous resultats/<site>/<date>_<nom>/.
+        dossier (str): le dossier qui le contient, sous resultats/<site>/<date>_<nom>/.
         suffixe (str): le nom sans l'identifiant, ex. recap.csv ou masques_gardes.
 
     Returns:
-        str: le chemin ; hors d'un dossier de vidéo, le suffixe est gardé tel quel (pas d'identifiant à mettre).
+        str: le chemin. Hors d'un dossier de vidéo, le suffixe reste tel quel.
     """
     morceaux = os.path.abspath(dossier).split(os.sep)
     ident = ""
@@ -163,12 +164,12 @@ def dossier(etape, nom, video=None):
     """Donne le dossier d'une étape pour une vidéo.
 
     Args:
-        etape (str): flair, selection, sift ou matching (sinon arrêt).
-        nom (str): nom de la vidéo.
+        etape (str): flair, selection, sift ou matching. Une autre valeur arrête le programme.
+        nom (str): le nom de la vidéo.
         video (str | None): comme pour dossier_video.
 
     Returns:
-        str: chemin du dossier.
+        str: le chemin du dossier.
     """
     if etape not in ETAPES:
         sys.exit(f"STOP : étape « {etape} » inconnue (attendu : {', '.join(ETAPES)}).")
@@ -177,27 +178,27 @@ def dossier(etape, nom, video=None):
 
 
 def flair(nom, video=None):
-    """Donne le dossier 1_flair_output (images extraites, masques, vidéo de tracking, récapitulatif).
+    """Donne le dossier 1_flair_output : images extraites, masques, vidéo de tracking, récapitulatif.
 
     Args:
-        nom (str): nom de la vidéo.
+        nom (str): le nom de la vidéo.
         video (str | None): comme pour dossier_video.
 
     Returns:
-        str: chemin du dossier.
+        str: le chemin du dossier.
     """
     return dossier("flair", nom, video)
 
 
 def images_1920(nom, video=None):
-    """Donne le dossier des images extraites par ffmpeg (1920 px de large).
+    """Donne le dossier des images extraites par ffmpeg, larges de 1920 px.
 
     Args:
-        nom (str): nom de la vidéo.
+        nom (str): le nom de la vidéo.
         video (str | None): comme pour dossier_video.
 
     Returns:
-        str: chemin du dossier.
+        str: le chemin du dossier.
     """
     return fichier(flair(nom, video), "images_1920")
 
@@ -206,11 +207,11 @@ def video_d_origine(nom):
     """Retrouve la vidéo d'origine (chez Laura) d'une vidéo passée dans FLAIR.
 
     Args:
-        nom (str): nom de la vidéo.
+        nom (str): le nom de la vidéo.
 
     Returns:
-        str: chemin écrit par FLAIR dans <date>_<nom>_temps.json ; "" si ce fichier manque ou ne donne pas la vidéo.
-        Le chemin rendu peut ne pas exister : à l'appelant de le vérifier.
+        str: le chemin écrit par FLAIR dans <date>_<nom>_temps.json. "" si ce fichier manque ou ne donne pas la vidéo.
+        Ce chemin peut ne pas exister : à l'appelant de le vérifier.
     """
     temps = fichier(flair(nom), "temps.json")
     if not os.path.exists(temps):
@@ -220,10 +221,12 @@ def video_d_origine(nom):
 
 
 def _test():
-    """Vérifie les fonctions sur un faux arbre : date lue chez Laura, vidéo retrouvée par son nom, nom absent et étape inconnue refusés.
+    """Vérifie les fonctions sur un faux dossier de résultats.
+    Le test contrôle : la date lue chez Laura, la vidéo retrouvée par son nom, les deux dispositions du dépôt,
+    et l'arrêt du programme si le nom est absent ou l'étape inconnue.
 
     Returns:
-        None ; arrêt si un contrôle échoue.
+        None. Le programme s'arrête si un contrôle échoue.
     """
     global RACINE
     ancienne = RACINE

@@ -173,20 +173,20 @@ def numero_d_image(nom_fichier):
         nom_fichier (str): ex. 20260327_DJI_0356_frame_478.npy.
 
     Returns:
-        int: ex. 478.
+        int: le numéro, ex. 478.
     """
     return int(re.search(r"frame_(\d+)\.npy$", nom_fichier).group(1))
 
 
 def fabriquer_masque(polygones, forme):
-    """Redessine les polygones d'un individu en image 0/1.
+    """Redessine les polygones d'un animal en image 0/1.
 
     Args:
-        polygones (list): polygones de FLAIR (listes de [x, y]).
+        polygones (list): les polygones de FLAIR (listes de [x, y]).
         forme (tuple): (hauteur, largeur) de l'image.
 
     Returns:
-        np.ndarray: masque uint8 (0/1).
+        np.ndarray: le masque (uint8, 0/1).
     """
     masque = np.zeros(forme, np.uint8)
     cv2.fillPoly(masque, [np.array(p, np.int32) for p in polygones], 1)
@@ -204,10 +204,10 @@ def temps_de(image):
     """Donne le moment d'une image dans la vidéo d'origine.
 
     Args:
-        image (int): numéro d'image de l'extrait.
+        image (int): le numéro d'image de l'extrait.
 
     Returns:
-        float | str: temps en secondes, arrondi au dixième ; "" sans <date>_<nom>_temps.json.
+        float | str: le temps en secondes, arrondi au dixième. "" s'il n'y a pas de <date>_<nom>_temps.json.
     """
     if reglages_temps is None:
         return ""
@@ -221,10 +221,10 @@ def forme_du_masque(masque):
     """Mesure le plus petit rectangle tourné qui contient le masque.
 
     Args:
-        masque (np.ndarray): masque 0/1.
+        masque (np.ndarray): le masque 0/1.
 
     Returns:
-        tuple[float, float, float]: (longueur, largeur en px, angle du grand côté en degrés, 0 à 180).
+        tuple[float, float, float]: (longueur, largeur, angle du grand côté). La longueur et la largeur sont en px. L'angle est en degrés, de 0 à 180.
     """
     # Un (x, y) par pixel du masque. Le reshape donne la même forme de tableau avec toutes les versions d'OpenCV.
     points = cv2.findNonZero(masque).reshape(-1, 2)
@@ -238,11 +238,11 @@ def continuite(masque, masque_avant):
     """Vérifie que le masque d'un animal reste cohérent d'une image à l'autre.
 
     Args:
-        masque (np.ndarray): masque 0/1 de l'image.
-        masque_avant (np.ndarray | None): masque du même individu à l'image précédente, ou None.
+        masque (np.ndarray): le masque 0/1 de l'image.
+        masque_avant (np.ndarray | None): le masque du même animal à l'image précédente, ou None.
 
     Returns:
-        tuple: (nombre de morceaux, IoU avec masque_avant arrondi à 3 décimales, ou "" sans image précédente).
+        tuple: (nombre de morceaux, IoU avec masque_avant arrondi à 3 décimales). L'IoU vaut "" sans image précédente.
     """
     nb_morceaux = int(cv2.connectedComponents(masque, connectivity=8)[1].max())
     if masque_avant is None:
@@ -252,14 +252,14 @@ def continuite(masque, masque_avant):
 
 
 def distance_au_bord(boite, forme):
-    """Mesure la distance d'une boîte au bord de l'image.
+    """Mesure la distance entre une boîte et le bord de l'image.
 
     Args:
         boite (tuple): (x, y, largeur, hauteur).
         forme (tuple): (hauteur, largeur) de l'image.
 
     Returns:
-        int: distance en px au bord le plus proche (0 = la boîte touche le bord).
+        int: la distance en px au bord le plus proche. 0 veut dire que la boîte touche le bord.
     """
     x, y, largeur, hauteur = boite
     hauteur_image, largeur_image = forme
@@ -267,16 +267,16 @@ def distance_au_bord(boite, forme):
 
 
 def separation(masque, autres, union_autres):
-    """Compare le masque aux masques des autres individus de la même image.
+    """Compare le masque à ceux des autres animaux de la même image.
 
     Args:
-        masque (np.ndarray): masque 0/1 de l'individu.
-        autres (list): masques des autres individus (peut être vide).
-        union_autres (np.ndarray): réunion de ces masques.
+        masque (np.ndarray): le masque 0/1 de l'animal.
+        autres (list): les masques des autres animaux (peut être vide).
+        union_autres (np.ndarray): la réunion de ces masques.
 
     Returns:
-        tuple: (% du masque recouvert par un autre masque, distance en px au masque le plus proche, ou "" s'il n'y en a
-            pas).
+        tuple: (part du masque recouverte par un autre masque, en %, distance en px au masque le plus proche).
+        La distance vaut "" s'il n'y a pas d'autre masque.
     """
     nb_pixels = int(masque.sum())
     # Même définition que skimage.measure.intersection_coeff : part de MON masque qui est dans l'autre.
@@ -295,15 +295,15 @@ def qualite_du_masque(gris, sombre, masque, union_autres, boite):
     """Mesure la qualité de l'image sous le masque, sans ses bords ni les autres animaux.
 
     Args:
-        gris (np.ndarray): image en niveaux de gris (float32).
-        sombre (np.ndarray): canal le plus sombre min(R, V, B), pour repérer les blancs écrasés.
-        masque (np.ndarray): masque 0/1 de l'individu.
-        union_autres (np.ndarray): réunion des masques des autres individus.
+        gris (np.ndarray): l'image en niveaux de gris (float32).
+        sombre (np.ndarray): le canal le plus sombre, min(R, V, B). Il sert à repérer les blancs écrasés.
+        masque (np.ndarray): le masque 0/1 de l'individu.
+        union_autres (np.ndarray): la réunion des masques des autres individus.
         boite (tuple): (x, y, largeur, hauteur) du masque.
 
     Returns:
-        dict: aire_zone (px), blancs_pct, reflets_pct (blancs écrasés avec leur halo), nettete (variance du Laplacien) ;
-            "" si la zone est trop petite.
+        dict: aire_zone (px), blancs_pct, reflets_pct (blancs écrasés avec leur halo) et nettete (variance du Laplacien).
+        Les valeurs valent "" si la zone est trop petite.
     """
     x, y, largeur, hauteur = boite
     fenetre = (slice(y, y + hauteur), slice(x, x + largeur))
@@ -336,8 +336,8 @@ def arrondir(valeur, decimales):
     """Arrondit une valeur qui peut être vide.
 
     Args:
-        valeur (float | str): nombre, ou "".
-        decimales (int): nombre de décimales.
+        valeur (float | str): un nombre, ou "".
+        decimales (int): le nombre de décimales.
 
     Returns:
         float | str: la valeur arrondie, ou "".
