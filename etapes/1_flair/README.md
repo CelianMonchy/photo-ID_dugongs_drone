@@ -1,6 +1,6 @@
 # Étape 1 : FLAIR, de la vidéo aux masques
 
-FLAIR trouve les dugongs et les suit (tracking) : on obtient un **masque** (la silhouette) de chaque animal sur chaque image. C'est vous qui choisissez les pistes à garder et qui vérifiez la vidéo de tracking. Si besoin, vous cliquez l'animal.
+FLAIR trouve les dugongs et les suit (tracking). On obtient un masque, la silhouette de chaque animal, sur chaque image. Vous choisissez les pistes à garder. Vous vérifiez la vidéo de tracking. Si besoin, vous cliquez l'animal.
 
 | Entre | Sort |
 |---|---|
@@ -10,23 +10,23 @@ FLAIR trouve les dugongs et les suit (tracking) : on obtient un **masque** (la s
 
 FLAIR se lance en deux fois. Dans cette page, « étape 1 » et « étape 2 » désignent ces deux lancements, pas les étapes du pipeline.
 
-`main.py` affiche chaque commande au bon moment. Elles passent par `lancer_segmentation_etape1.sh`, puis `lancer_segmentation_etape2.sh`, sur GPU.
+`main.py` affiche chaque commande au bon moment. Les commandes lancent `lancer_segmentation_etape1.sh`, puis `lancer_segmentation_etape2.sh`, sur GPU.
 
 ## Comment ça marche
 
-C'est le notebook de Lalgudi et al. (2025, MIT) transformé en script pour Marbec-GPU, avec la même logique : SAM 2 détecte sur une image par seconde, CLIP reconnaît le dugong, puis SAM 2 fait le tracking.
+Ce code vient du notebook de Lalgudi et al. (2025, MIT), transformé en script pour Marbec-GPU. La logique est la même. SAM 2 détecte les animaux sur une image par seconde. CLIP reconnaît le dugong. Puis SAM 2 fait le tracking.
 
 1. `lancer_segmentation_etape1.sh` : extrait les images, détecte, suit, et produit un PDF des pistes.
-2. Vous lisez le PDF et écrivez les pistes à garder dans `videos_a_traiter.csv`. Si aucune n'est bonne, vous cliquez l'animal sur 3 images dans un carnet.
+2. Vous lisez le PDF et vous écrivez les pistes à garder dans `videos_a_traiter.csv`. Si aucune n'est bonne, vous cliquez l'animal sur 3 images dans un carnet.
 3. `lancer_segmentation_etape2.sh` : produit la vidéo de tracking, mesure les masques et ajoute la vidéo au récapitulatif.
 
 ### Cliquer l'animal
 
-On clique dans deux cas : `pistes` vaut `aucun`, ou le verdict est `annoter`. Le carnet propose 3 images (10 s après le début de l'extrait, au milieu, 10 s avant la fin). Avec `annoter`, ce sont les images que vous indiquez, plus celles déjà cliquées.
+On clique dans deux cas : `pistes` vaut `aucun`, ou le verdict est `annoter`. Le carnet propose 3 images : 10 s après le début de l'extrait, le milieu, et 10 s avant la fin. Avec `annoter`, le carnet propose les images que vous indiquez, plus celles déjà cliquées.
 
-Chaque clic dit à SAM 2 « l'animal est ici » ; les clics posés sur un autre animal de la même image lui disent « pas ici ». On enregistre avec la 2e cellule. Ensuite, seuls les animaux cliqués deviennent des pistes, numérotées à partir de 1 : il faut cliquer tous ceux que l'on veut garder. Les clics servent au masque et au tracking, pas à reconnaître l'individu ([ce que fait une personne](../../README.md#ce-que-fait-une-personne)).
+Chaque clic dit à SAM 2 « l'animal est ici ». Un clic posé sur un autre animal de la même image lui dit « pas ici ». On enregistre avec la 2e cellule. Ensuite, seuls les animaux cliqués deviennent des pistes, numérotées à partir de 1. Il faut donc cliquer tous les animaux que l'on veut garder. Les clics servent au masque et au tracking. Ils ne servent pas à reconnaître l'individu ([ce que fait une personne](../../README.md#ce-que-fait-une-personne)).
 
-Pour regarder jusqu'à 8 vidéos de tracking côte à côte, dans un carnet ouvert sous `photo_id` :
+Pour regarder jusqu'à 8 vidéos de tracking côte à côte, ouvrir un carnet sous `photo_id` et lancer :
 
 ```python
 import sys; sys.path.insert(0, "code/outils")
@@ -51,11 +51,11 @@ Les trois premières lignes sont dans `main.py` (`REGLAGES_ETAPE1`), les autres 
 | `pred_iou_thresh`, `stability_score_thresh` | 0,7 et 0,92 | qualité minimale d'un masque proposé | moins de masques |
 | `box_nms_thresh` | 0,3 | recouvrement au-delà duquel une des deux boîtes proposées est supprimée | on garde plus de doublons |
 
-Le score CLIP est réparti entre les phrases qu'on lui donne : 0,95 ne veut pas dire 95 % de chances que ce soit un dugong.
+CLIP répartit son score entre les phrases qu'on lui donne. Un score de 0,95 ne veut pas dire 95 % de chances d'avoir un dugong.
 
 ### Les options à ajouter à la main
 
-`main.py` lance FLAIR avec les réglages ci-dessus. Pour en changer un, on reprend la ligne `sbatch` qu'il affiche et on ajoute l'option à la fin de la commande qu'elle contient (avant la dernière apostrophe) :
+`main.py` lance FLAIR avec les réglages ci-dessus. Pour en changer un, on copie la ligne `sbatch` qu'il affiche. On ajoute l'option à la fin de la commande, avant la dernière apostrophe :
 
 ```
 bash lancer_segmentation_etape1.sh <nom> <vidéo> 00:00:00 00:10:00 60 700 --garder_non_confirmees
@@ -70,7 +70,7 @@ bash lancer_segmentation_etape1.sh <nom> <vidéo> 00:00:00 00:10:00 60 700 --gar
 | `--somme_cibles` | additionne les scores des phrases cibles avant le seuil |
 | `--pred_iou_thresh 0.5`, `--box_nms_thresh 0.7` | règlent les masques proposés par SAM 2 (tableau ci-dessus) |
 
-L'étape 2 a trois options, que `lancer_segmentation_etape2.sh` ne transmet pas : il faut alors appeler `segmenter_la_video.py` directement. Pour choisir les images à cliquer, ces options sont inutiles : `annoter <images>` dans `videos_a_traiter.csv` suffit.
+L'étape 2 a trois options. `lancer_segmentation_etape2.sh` ne les transmet pas : il faut appeler `segmenter_la_video.py` directement. Pour choisir les images à cliquer, on n'en a pas besoin : `annoter <images>` dans `videos_a_traiter.csv` suffit.
 
 | Option de l'étape 2 | Ce qu'elle fait |
 |---|---|
@@ -84,7 +84,7 @@ L'étape 2 a trois options, que `lancer_segmentation_etape2.sh` ne transmet pas 
 - autres tailles de masque : DJI_20251105123244_0001_V (25 à 1 100 px) et DJI_0507 (30 à 450 px) ;
 - commande non notée, car traitées avant : DJI_0201, DJI_0495, DJI_0500, DJI_20251110154731_0003_V et DJI_20251110155142_0004_V.
 
-Par rapport au notebook d'origine, nous avons changé la cadence (10 images par seconde, détection toutes les 10 images au lieu de 30), les tailles (60 à 700 px au lieu de 75 à 300) et les phrases données à CLIP. Un dugong mesure environ 400 px (estimé à l'œil).
+Nous avons changé trois choses par rapport au notebook d'origine : la cadence (10 images par seconde, détection toutes les 10 images au lieu de 30), les tailles (60 à 700 px au lieu de 75 à 300) et les phrases données à CLIP. Un dugong mesure environ 400 px (estimé à l'œil).
 
 ## Détails
 
@@ -113,7 +113,7 @@ Les arguments de chaque fonction sont décrits dans le code.
 | `sam_annotator.py`, `label.py` | suivent un animal à partir des clics (repris de [SAMannot](https://github.com/gergelydinya/SAMannot), MIT) |
 | `stat/` | les mesures et les tableaux (ci-dessous) |
 
-Tout va dans le dossier `1_flair_output/` de la vidéo : images extraites, carnets, masques, PDF, vidéo de tracking et journaux. La vidéo d'origine est lue sur place, jamais copiée. Relancer l'étape 1 de FLAIR sur une vidéo déjà traitée est refusé : on renomme d'abord son dossier. Un calcul interrompu est mis de côté automatiquement. En revanche, relancer l'étape 2 remplace les masques gardés et la vidéo de tracking précédents.
+Tout va dans le dossier `1_flair_output/` de la vidéo : images extraites, carnets, masques, PDF, vidéo de tracking et journaux. FLAIR lit la vidéo d'origine sur place, sans la copier. Relancer l'étape 1 sur une vidéo déjà traitée est refusé : on renomme d'abord son dossier. Un calcul interrompu est mis de côté automatiquement. Relancer l'étape 2 remplace les masques gardés et la vidéo de tracking précédents.
 
 </details>
 
@@ -139,7 +139,7 @@ Tout va dans le dossier `1_flair_output/` de la vidéo : images extraites, carne
 | `recap_videos.py <vidéo>` | la ligne de la vidéo dans `resultats/recap_videos.csv` | automatique, à la fin de FLAIR |
 | `viz.py` | une figure par piste : score dans le temps, meilleure image et dernière du top | à la main |
 
-Le récapitulatif a une ligne par vidéo : la qualité de la vidéo, les temps de calcul, le nombre de pistes proposées et gardées, les images où deux pistes se chevauchent (IoU > 0,5, seuil provisoire), la présence d'une mère avec son petit, le vol (zone, date, drone), l'annotation manuelle et la cohérence entre les deux. Trois colonnes se remplissent à la main et sont conservées quand la ligne est refaite : `laura_nb_individus_identifies`, `laura_id_dugong` et `remarque`. Tous les tableaux produits sont en CSV ; seul le classeur des vols est lu en `.xlsx`.
+Le récapitulatif a une ligne par vidéo. Il donne la qualité de la vidéo, les temps de calcul, le nombre de pistes proposées et gardées, et les images où deux pistes se chevauchent (IoU > 0,5, seuil provisoire). Il note aussi la présence d'une mère avec son petit, le vol (zone, date, drone), l'annotation manuelle et la cohérence entre les deux. Trois colonnes se remplissent à la main : `laura_nb_individus_identifies`, `laura_id_dugong` et `remarque`. On les garde quand la ligne est refaite. Tous les tableaux sont en CSV. Seul le classeur des vols est lu en `.xlsx`.
 
 ```
 cd /marbec-data/megafauna-deep/indonesia/photo_id

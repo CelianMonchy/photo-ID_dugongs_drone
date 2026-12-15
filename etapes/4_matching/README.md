@@ -1,6 +1,6 @@
 # Étape 4 : comparer les pistes (matching)
 
-Pour chaque piste, on cherche les images d'autres pistes qui lui ressemblent le plus. Le programme classe les paires. C'est vous qui jugez si c'est le même animal. Les mots « paire candidate », « correspondance proposée » et « identité confirmée » sont définis dans le [README principal](../../README.md).
+Pour chaque piste, on cherche les images d'autres pistes qui lui ressemblent le plus. Le programme classe les paires. Vous jugez si c'est le même animal. Les mots « paire candidate », « correspondance proposée » et « identité confirmée » sont définis dans le [README principal](../../README.md).
 
 | Entre | Sort |
 |---|---|
@@ -14,25 +14,25 @@ Pour chaque piste, on cherche les images d'autres pistes qui lui ressemblent le 
 bash code/etapes/4_matching/lancer_appariement.sh <sortie> <identites.csv> <vidéo> [<vidéo> ...]
 ```
 
-On donne toutes les vidéos à comparer entre elles ; `main.py` y met celles de `videos_a_traiter.csv` qui ont des images retenues, et seulement elles. Le SIFT d'une vidéo déjà fait est réutilisé ; le matching s'arrête s'il avait été fait avec d'autres réglages. `<sortie>` est un dossier neuf (`divers/sift_<date>`), avec le journal `sift.log`.
+On donne toutes les vidéos à comparer entre elles. `main.py` y met celles de `videos_a_traiter.csv` qui ont des images retenues, et seulement elles. Le SIFT d'une vidéo déjà faite est réutilisé. Le matching s'arrête s'il avait été fait avec d'autres réglages. `<sortie>` est un dossier neuf (`divers/sift_<date>`), avec le journal `sift.log`.
 
 ## Comment ça marche
 
-Si deux pistes montrent le même animal, certaines de leurs images doivent partager des points-clés. Comparer toutes les images entre elles serait long, donc chaque piste est d'abord représentée par quelques images.
+Si deux pistes montrent le même animal, certaines de leurs images partagent des points-clés. Comparer toutes les images entre elles prendrait trop de temps. On représente donc chaque piste par quelques images.
 
 1. On part des images retenues par la sélection (le top 10 % de chaque piste).
 2. Dans chaque piste, [SIFT](../3_sift) compare toutes ces images entre elles.
-3. On garde les 20 paires qui ont le plus de points communs, parmi celles dont les deux images sont séparées d'au moins 5 secondes. Les images de ces 20 paires représentent la piste : 40 au maximum, souvent moins car une image revient dans plusieurs paires.
+3. On garde les 20 paires qui ont le plus de points communs, parmi celles dont les deux images sont séparées d'au moins 5 secondes. Les images de ces 20 paires représentent la piste. Il y en a 40 au maximum, souvent moins, car une image revient dans plusieurs paires.
 4. On compare ces images avec celles de toutes les autres pistes, sans condition de temps.
-5. Pour chaque piste, on affiche les 5 meilleures paires obtenues, classées par nombre d'inliers (le meilleur des deux sens de comparaison). Les identités connues n'entrent pas dans ce classement.
+5. Pour chaque piste, on affiche les 5 meilleures paires, classées par nombre d'inliers (le meilleur des deux sens de comparaison). Les identités connues n'entrent pas dans ce classement.
 
-Les 5 lignes d'une piste sont 5 paires d'images, pas forcément 5 pistes différentes : une même piste peut revenir plusieurs fois.
+Les 5 lignes d'une piste sont 5 paires d'images. Ce ne sont pas forcément 5 pistes différentes : une même piste peut revenir plusieurs fois.
 
 Une piste qui n'a aucune paire à 5 secondes d'écart est sautée, avec un message dans le journal.
 
 ### Lire le résultat
 
-Dans `<date>_<vidéo>_4_matching_output/`, un tableau par lancement, avec les pistes de la vidéo ; les anciens restent. Le tableau de toutes les pistes est dans `<sortie>/top5_interpistes/`. La colonne `categorie` dit ce que l'on sait déjà :
+Dans `<date>_<vidéo>_4_matching_output/`, on trouve un tableau par lancement, avec les pistes de la vidéo. Les anciens tableaux restent. Le tableau de toutes les pistes est dans `<sortie>/top5_interpistes/`. La colonne `categorie` dit ce que l'on sait déjà :
 
 | Valeur | Sens |
 |---|---|
@@ -60,11 +60,11 @@ cd /marbec-data/megafauna-deep/indonesia/photo_id
 ../venv_sift/bin/python code/etapes/4_matching/planches_paires.py <sortie> [--echelle 1.0]
 ```
 
-`<sortie>` est le dossier d'un lancement ; les images qu'il a comparées doivent être encore en place. Le programme refuse d'écraser des planches, et s'arrête en erreur si une paire redessinée n'a plus les inliers du tableau. Avec `--exemple image.jpg`, il écrit seulement l'image des points communs du [README principal](../../README.md#résultats) ; avec `--candidates image.jpg`, celle des paires les plus fortes entre pistes sans identité, dans un même vol et entre deux vols.
+`<sortie>` est le dossier d'un lancement. Les images qu'il a comparées doivent être encore en place. Le programme refuse d'écraser des planches. Il s'arrête en erreur si une paire redessinée n'a plus les inliers du tableau. Avec `--exemple image.jpg`, il écrit seulement l'image des points communs du [README principal](../../README.md#résultats). Avec `--candidates image.jpg`, il écrit l'image des paires les plus fortes entre pistes sans identité, dans un même vol et entre deux vols.
 
 ## Comparer toutes les images retenues
 
-Par défaut, une piste est représentée par les images de ses 20 meilleures paires. On peut comparer à la place toutes ses images retenues :
+Par défaut, les images de ses 20 meilleures paires représentent une piste. On peut comparer à la place toutes ses images retenues :
 
 ```
 TOUTES_LES_IMAGES=1 bash code/etapes/4_matching/lancer_appariement.sh <sortie> <identites.csv> <vidéo> [<vidéo> ...]
@@ -81,7 +81,7 @@ Essai sur 37 vidéos (49 pistes comparées, 16 cœurs), jugé sur les 7 pistes d
 | bon animal dans le top 5 | 35 / 35 | 35 / 35 |
 | écart médian entre le bon animal et le meilleur autre animal connu (inliers) | 9 | 8 |
 
-Les meilleures paires du bon animal sont les mêmes dans les deux cas ; avec plus d'images, ce sont les paires d'autres animaux qui montent. On garde donc le réglage par défaut. L'essai ne porte que sur deux animaux.
+Les meilleures paires du bon animal sont les mêmes dans les deux cas. Avec plus d'images, ce sont les paires d'autres animaux qui montent. On garde donc le réglage par défaut. L'essai ne porte que sur deux animaux.
 
 ## Les paramètres
 
@@ -93,7 +93,7 @@ Les meilleures paires du bon animal sont les mêmes dans les deux cas ; avec plu
 | `--k` | 5 | nombre de paires affichées par piste | liste plus longue à relire |
 | `--processus` | 16 dans le lanceur | calculs en parallèle | plus rapide, si la machine suit |
 
-Les réglages SIFT sont ceux de l'[étape 3](../3_sift) (100 points, 7 px). Il n'y a pas de seuil « même animal », faute d'en avoir validé un. On lit seulement le classement, qui peut se tromper ([résultats](../../README.md#résultats)).
+Les réglages SIFT sont ceux de l'[étape 3](../3_sift) (100 points, 7 px). Il n'y a pas de seuil « même animal », car on n'en a validé aucun. On lit seulement le classement, qui peut se tromper ([résultats](../../README.md#résultats)).
 
 ## Détails
 

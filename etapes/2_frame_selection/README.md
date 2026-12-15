@@ -1,6 +1,6 @@
 # Étape 2 : choisir les meilleures images
 
-Une piste contient souvent plus de mille images, et beaucoup sont inutilisables : animal coupé, masque raté, reflets. Cette étape garde les 10 % où l'on a le plus de chances de voir les marques de l'animal.
+Une piste contient souvent plus de mille images. Beaucoup sont inutilisables : animal coupé, masque raté, reflets. Cette étape garde les 10 % d'images où l'on a le plus de chances de voir les marques de l'animal.
 
 | Ce qui entre | Ce qui sort |
 |---|---|
@@ -13,15 +13,15 @@ cd /marbec-data/megafauna-deep/indonesia/photo_id
 bash code/etapes/2_frame_selection/lancer_selection.sh <vidéo> [<vidéo> ...]
 ```
 
-En général on ne tape pas cette commande : `main.py` la prépare. Les vidéos sont traitées l'une après l'autre. Chacune reçoit son dossier `…_2_frame_selection/`, avec `…_seuils/`, `…_recadrages/`, `…_mesures/`, `…_score/` et le journal `…_chaine.log`. Une sélection finie n'est jamais écrasée : on renomme son dossier pour la refaire. Il faut environ 1 h 40 pour 38 vidéos.
+En général, on ne tape pas cette commande : `main.py` la prépare. Le programme traite les vidéos l'une après l'autre. Chaque vidéo reçoit son dossier `…_2_frame_selection/`. Il contient `…_seuils/`, `…_recadrages/`, `…_mesures/`, `…_score/` et le journal `…_chaine.log`. Le programme n'écrase jamais une sélection finie : pour la refaire, on renomme son dossier. Il faut environ 1 h 40 pour 38 vidéos.
 
 ## Comment ça marche
 
-Il y a quatre opérations, chacune avec ses paramètres. La plupart des valeurs ont été choisies à la main et restent à calibrer.
+Cette étape fait quatre opérations, chacune avec ses paramètres. On a choisi la plupart des valeurs à la main. Elles restent à calibrer.
 
 ### 1. On écarte les mauvais masques
 
-On regarde uniquement la silhouette trouvée par FLAIR, en 1 920 px. Une image qui échoue à plusieurs tests n'est comptée qu'au premier. Les nombres viennent de 39 vidéos, soit 85 142 images au départ.
+On regarde seulement la silhouette trouvée par FLAIR, en 1 920 px. Une image qui échoue à plusieurs tests est comptée au premier seulement. Les nombres viennent de 39 vidéos, soit 85 142 images au départ.
 
 | On écarte l'image si | Parce que | Écartées | Il en reste |
 |---|---|---|---|
@@ -33,11 +33,11 @@ On regarde uniquement la silhouette trouvée par FLAIR, en 1 920 px. Une image q
 | il n'y avait pas de masque à l'image d'avant | on ne peut pas vérifier | 59 | 58 477 |
 | la piste est celle d'un petit | on n'identifie pas les jeunes | 9 284 | 49 193 |
 
-La tête est repérée par deux indices : l'étranglement avant la queue et la largeur des deux bouts. S'ils ne désignent pas le même bout, ou si le premier est trop faible (`ECART_MIN`), on considère qu'on ne sait pas.
+On repère la tête avec deux indices : l'étranglement avant la queue, et la largeur des deux bouts. Si les deux indices ne désignent pas le même bout, on ne sait pas où est la tête. C'est le cas aussi si le premier indice est trop faible (`ECART_MIN`).
 
 La raison de chaque image est notée dans `…_seuils/…_tous_les_masques_avec_raison.csv`.
 
-Un petit est repéré d'après la taille de ses masques : sa piste est, en longueur médiane, nettement plus courte que la plus grande de la vidéo.
+On repère un petit à la taille de ses masques. Sa piste est nettement plus courte que la plus grande de la vidéo, en longueur médiane.
 
 **Les paramètres**
 
@@ -55,7 +55,7 @@ Le 2 % du bord a été fixé avant de voir les résultats. Pour les petits, 0,75
 
 ### 2. On recadre l'animal
 
-On le découpe dans l'image 4K, on le tourne pour que la tête soit à droite et on coupe la queue. L'image 4K est relue avec la même commande ffmpeg que FLAIR : c'est bien celle du masque. Rien n'est écarté ici.
+On découpe l'animal dans l'image 4K. On le tourne pour que la tête soit à droite, puis on coupe la queue. On relit l'image 4K avec la même commande ffmpeg que FLAIR : c'est bien l'image du masque. On n'écarte rien ici.
 
 | Nom dans le code | Valeur | Ce qu'il règle | Si on l'augmente | Fichier |
 |---|---|---|---|---|
@@ -65,7 +65,7 @@ On le découpe dans l'image 4K, on le tourne pour que la tête soit à droite et
 
 ### 3. On écarte les reflets
 
-Le recadrage 4K est d'abord ramené à 400 px de long, pour que toutes les images soient comparables. C'est sur cette version qu'on mesure les reflets, la profondeur, la netteté et le contraste, dans la zone du dos : de 10 à 90 % de la longueur, sans les bords ni les nageoires. La solidité, elle, porte sur la silhouette entière du corps, nageoires retirées. Si 8 % de la zone du dos ou plus est blanche à cause du soleil, on écarte l'image.
+On ramène d'abord le recadrage 4K à 400 px de long, pour comparer toutes les images à la même taille. On mesure sur cette version les reflets, la profondeur, la netteté et le contraste. Ces mesures portent sur la zone du dos : de 10 à 90 % de la longueur, sans les bords ni les nageoires. La solidité porte sur la silhouette entière du corps, nageoires retirées. On écarte l'image si 8 % ou plus de la zone du dos est blanche à cause du soleil.
 
 Sur les 39 vidéos (49 193 images après les seuils), 3 669 images partent ainsi. 121 autres ne sont pas notées, car le recadrage ou une mesure est impossible. Il en reste 45 403.
 
@@ -91,7 +91,7 @@ Chaque image reçoit quatre notes.
 | solidité | les creux dans le masque | peu de creux |
 | contraste | l'écart entre parties claires et sombres du dos | un écart faible |
 
-Chaque note est comparée aux autres images de la même piste (même animal, même lumière). Le score est la somme des quatre, sans pondération. On garde les 10 % meilleures de chaque piste, et au moins 40 images. Sur les 39 vidéos, on obtient 4 933 images, pour 52 pistes. Une vidéo n'en a aucune : toutes ses images ont trop de reflets.
+On compare chaque note aux autres images de la même piste (même animal, même lumière). Le score est la somme des quatre notes, sans pondération. On garde les 10 % d'images les mieux notées de chaque piste, et au moins 40 images. Sur les 39 vidéos, on obtient 4 933 images, pour 52 pistes. Une vidéo n'en a aucune : toutes ses images ont trop de reflets.
 
 | Nom dans le code | Valeur | Ce qu'il règle | Si on l'augmente | Fichier |
 |---|---|---|---|---|
@@ -103,9 +103,9 @@ Sur un essai de 7 vidéos, retirer `PLAFOND_Z` ne change aucune image du top.
 
 ### Ce que veut dire « dans le top »
 
-Le classement est propre à chaque piste. Une image retenue n'est pas forcément bonne : elle est seulement meilleure que les autres de sa piste. Une piste de 40 images notées ou moins est gardée en entier.
+Le classement est propre à chaque piste. Une image retenue n'est pas forcément bonne : elle est seulement meilleure que les autres images de sa piste. On garde en entier une piste de 40 images notées ou moins.
 
-Les quatre notes, leur poids égal et la part de 10 % sont des choix de travail : on n'a pas encore montré qu'une image mieux notée permet de mieux reconnaître l'animal.
+Les quatre notes, leur poids égal et la part de 10 % sont des choix de travail. On n'a pas encore montré qu'une image mieux notée permet de mieux reconnaître l'animal.
 
 ## Détails
 

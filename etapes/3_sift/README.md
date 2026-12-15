@@ -1,6 +1,6 @@
 # Étape 3 : SIFT, les marques d'un animal d'une image à l'autre
 
-On vérifie que les marques d'un animal se retrouvent d'une image à l'autre **de la même piste**. Cela sert à choisir les images qui représenteront la piste quand on compare les pistes entre elles ([matching](../4_matching)).
+On vérifie que les marques d'un animal se retrouvent d'une image à l'autre dans la même piste. Cela sert à choisir les images qui représentent la piste, quand on compare les pistes entre elles ([matching](../4_matching)).
 
 | Entre | Sort |
 |---|---|
@@ -8,11 +8,11 @@ On vérifie que les marques d'un animal se retrouvent d'une image à l'autre **d
 
 ## Lancer
 
-Cette étape n'a pas de commande à elle : `../4_matching/lancer_appariement.sh` (étape 4) lance les deux.
+Cette étape n'a pas de commande à elle. `../4_matching/lancer_appariement.sh` (étape 4) lance les deux étapes.
 
 ## Comment ça marche
 
-SIFT repère des **points-clés** (petits détails contrastés) et cherche les mêmes sur une autre image. Un **inlier** est un point commun confirmé : les deux images le placent de façon cohérente.
+SIFT repère des points-clés : de petits détails contrastés. Il cherche les mêmes détails sur une autre image. Un inlier est un point commun confirmé : les deux images le placent de façon cohérente.
 
 En sortie, dans `<date>_<vidéo>_3_sift_output/<date>_<vidéo>_points/` (chaque nom ci-dessous est précédé de `<date>_<vidéo>_`) :
 
@@ -42,9 +42,9 @@ Ils sont tous dans `REGLAGES`, en tête de `fonctions_sift.py`, et l'étape 4 ut
 | `echelle_facteur` | 2 | changement de taille accepté entre deux images | |
 | `rotation_max_deg` | 30° | rotation acceptée entre deux images | |
 
-Un point n'est gardé que s'il est plus loin du bord du masque que sa propre taille.
+On garde un point seulement s'il est plus loin du bord du masque que sa propre taille.
 
-Les 100 points et la limite de 7 px sont les réglages retenus : avec 10 px, il y avait plus de points sur les reflets. Les autres viennent des notebooks SIFT de référence.
+Nous avons retenu 100 points et la limite de 7 px : avec 10 px, il y avait plus de points sur les reflets. Les autres réglages viennent des notebooks SIFT de référence.
 
 ## Détails
 
