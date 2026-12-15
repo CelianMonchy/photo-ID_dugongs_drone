@@ -10,8 +10,8 @@ if [ "$#" -lt 6 ]; then
 fi
 nom=$1; video=$2; debut=$3; fin=$4; tmin=$5; tmax=$6; shift 6   # "$@" = options en plus, passées telles quelles à segmenter_la_video.py
 CODE=$(cd "$(dirname "$0")" && pwd)          # <dépôt>/etapes/1_flair
-RACINE=$(python3 "$CODE/../../config/chemins.py" racine)   # le dossier de travail photo_id
-PY=${PY_FLAIR:-$RACINE/venv_flair/bin/python}              # environnement FLAIR : dans photo_id, sinon dans le HOME
+RACINE=$(python3 "$CODE/../../config/chemins.py" racine)   # le dossier de travail photoID
+PY=${PY_FLAIR:-$RACINE/venv_flair/bin/python}              # environnement FLAIR : dans photoID, sinon dans le HOME
 [ -x "$PY" ] || PY=$HOME/venv_flair/bin/python
 [ -x "$PY" ] || { echo "STOP : python de FLAIR introuvable ($RACINE/venv_flair ou $HOME/venv_flair). Voir README, Installer, ou PY_FLAIR=/chemin/python." >&2; exit 6; }
 [ -r "$video" ] || { echo "STOP : vidéo illisible : $video" >&2; exit 5; }

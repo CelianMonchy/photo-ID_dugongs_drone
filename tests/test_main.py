@@ -18,7 +18,7 @@ import main as M
 chemins = M.charger_chemins()
 ancienne = chemins.RACINE
 
-# 0. chemin_du_code : le dépôt copié dans photo_id, ou cloné sous code/
+# 0. chemin_du_code : le dépôt copié dans photoID, ou cloné sous code/
 ancien_rel = chemins.CODE_REL
 chemins.CODE_REL = "."
 assert M.chemin_du_code(chemins, "main.py") == "main.py" and M.chemin_du_code(chemins, "etapes", "x.sh") == "etapes/x.sh"
@@ -63,7 +63,7 @@ with tempfile.TemporaryDirectory() as r:
     genre, commande = voir()
     assert genre == "COMMANDE" and "etapes/1_flair/lancer_segmentation_etape1.sh" in commande
     assert shlex.split(shlex.split(commande)[-1])[3] == video       # un chemin avec espace est transmis intact
-    assert voir(chemin=os.path.relpath(video, r))[0] == "COMMANDE"  # chemin relatif à photo_id accepté
+    assert voir(chemin=os.path.relpath(video, r))[0] == "COMMANDE"  # chemin relatif à photoID accepté
     sortie = chemins.flair("V1", video)
     log1 = chemins.fichier(sortie, "etape1_20260101_000000.log")
     ecrire(log1, "=== FLAIR")

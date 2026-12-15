@@ -7,8 +7,8 @@ set -e
 nom=$1; mode=$2; valeur=${3:-}   # pour le mode annoter, valeur = première image, les suivantes sont les arguments restants
 [ -n "$nom" ] && { [ "$mode" = "aucun" ] || [ "$mode" = "valider" ] || [ -n "$valeur" ]; } || { echo "Usage : bash lancer_segmentation_etape2.sh <nom> garder <n,n> | aucun | annoter <images> | points <fichier> | valider" >&2; exit 2; }
 CODE=$(cd "$(dirname "$0")" && pwd)          # <dépôt>/etapes/1_flair
-RACINE=$(python3 "$CODE/../../config/chemins.py" racine)   # le dossier de travail photo_id
-PY=${PY_FLAIR:-$RACINE/venv_flair/bin/python}              # environnement FLAIR : dans photo_id, sinon dans le HOME
+RACINE=$(python3 "$CODE/../../config/chemins.py" racine)   # le dossier de travail photoID
+PY=${PY_FLAIR:-$RACINE/venv_flair/bin/python}              # environnement FLAIR : dans photoID, sinon dans le HOME
 [ -x "$PY" ] || PY=$HOME/venv_flair/bin/python
 [ -x "$PY" ] || { echo "STOP : python de FLAIR introuvable ($RACINE/venv_flair ou $HOME/venv_flair). Voir README, Installer, ou PY_FLAIR=/chemin/python." >&2; exit 6; }
 PY_SIFT=${PY_SIFT:-$RACINE/venv_sift/bin/python}           # environnement des autres étapes

@@ -26,7 +26,7 @@ On clique dans deux cas : `pistes` vaut `aucun`, ou le verdict est `annoter`. Le
 
 Chaque clic dit à SAM 2 « l'animal est ici ». Un clic posé sur un autre animal de la même image lui dit « pas ici ». On enregistre avec la 2e cellule. Ensuite, seuls les animaux cliqués deviennent des pistes, numérotées à partir de 1. Il faut donc cliquer tous les animaux que l'on veut garder. Les clics servent au masque et au tracking. Ils ne servent pas à reconnaître l'individu ([ce que fait une personne](../../README.md#ce-que-fait-une-personne)).
 
-Pour regarder jusqu'à 8 vidéos de tracking côte à côte, ouvrir un carnet sous `photo_id` et lancer :
+Pour regarder jusqu'à 8 vidéos de tracking côte à côte, ouvrir un carnet sous `photoID` et lancer :
 
 ```python
 import sys; sys.path.insert(0, "outils")
@@ -142,7 +142,7 @@ Tout va dans le dossier `1_flair_output/` de la vidéo : images extraites, carne
 Le récapitulatif a une ligne par vidéo. Il donne la qualité de la vidéo, les temps de calcul, le nombre de pistes proposées et gardées, et les images où deux pistes se chevauchent (IoU > 0,5, seuil provisoire). Il note aussi la présence d'une mère avec son petit, le vol (zone, date, drone), l'annotation manuelle et la cohérence entre les deux. Trois colonnes se remplissent à la main : `laura_nb_individus_identifies`, `laura_id_dugong` et `remarque`. On les garde quand la ligne est refaite. Tous les tableaux sont en CSV. Seul le classeur des vols est lu en `.xlsx`.
 
 ```
-cd /marbec-data/megafauna-deep/indonesia/photo_id
+cd /marbec-data/megafauna-deep/indonesia/photoID
 ID=<date>_<vidéo>
 S=resultats/<site>/$ID/${ID}_2_frame_selection
 venv_sift/bin/python etapes/1_flair/stat/viz.py --score $S/${ID}_score/${ID}_scores_simples.csv \

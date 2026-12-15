@@ -9,7 +9,7 @@ Une piste contient souvent plus de mille images. Beaucoup sont inutilisables : a
 ## Lancer
 
 ```
-cd /marbec-data/megafauna-deep/indonesia/photo_id
+cd /marbec-data/megafauna-deep/indonesia/photoID
 bash etapes/2_frame_selection/lancer_selection.sh <vidéo> [<vidéo> ...]
 ```
 

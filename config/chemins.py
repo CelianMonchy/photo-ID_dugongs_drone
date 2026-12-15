@@ -12,8 +12,8 @@ import subprocess
 import sys
 import tempfile
 
-# DEPOT = le dossier de ce dépôt. RACINE = le dossier de travail « photo_id » : résultats, journaux, environnements Python.
-# Le dépôt est copié dans photo_id, ou cloné dans photo_id sous le nom code/ : dans les deux cas RACINE se trouve seul.
+# DEPOT = le dossier de ce dépôt. RACINE = le dossier de travail « photoID » : résultats, journaux, environnements Python.
+# Le dépôt est copié dans photoID, ou cloné dans photoID sous le nom code/ : dans les deux cas RACINE se trouve seul.
 # Pour travailler ailleurs : variable d'environnement PHOTOID_RACINE.
 DEPOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 RACINE = os.environ.get("PHOTOID_RACINE") or (os.path.dirname(DEPOT) if os.path.basename(DEPOT) == "code" else DEPOT)
@@ -21,7 +21,7 @@ CODE_REL = os.path.relpath(DEPOT, RACINE)      # « . » ou « code » : où est
 if CODE_REL.startswith(".."):                  # dépôt hors de RACINE : on écrit son chemin complet
     CODE_REL = DEPOT
 CHECKPOINTS = os.path.join(RACINE, "checkpoints")       # poids de SAM 2
-# Vidéos et classeurs de Laura : à côté de photo_id, dans ../Data/MAN. On les lit, on n'y écrit jamais.
+# Vidéos et classeurs de Laura : à côté de photoID, dans ../Data/MAN. On les lit, on n'y écrit jamais.
 # Variable d'environnement PHOTOID_DONNEES pour un autre emplacement.
 DONNEES = os.environ.get("PHOTOID_DONNEES") or os.path.normpath(os.path.join(RACINE, "..", "Data", "MAN"))
 # Noms des dossiers : les fonctions les joignent à RACINE au moment de l'appel
@@ -231,12 +231,12 @@ def _test():
     global RACINE
     ancienne = RACINE
     ailleurs = subprocess.run([sys.executable, "-B", "-c", "import chemins; print(chemins.RESULTATS, chemins.DONNEES)"], text=True, capture_output=True,
-                              cwd=os.path.dirname(os.path.abspath(__file__)), env=dict(os.environ, PHOTOID_RACINE="/x/indonesia/photo_id")).stdout.split()
-    assert ailleurs == ["/x/indonesia/photo_id/resultats", "/x/indonesia/Data/MAN"], ailleurs     # PHOTOID_RACINE déplace tout
-    # le dépôt copié dans photo_id, ou cloné dans photo_id sous le nom code/ : RACINE se trouve seul
+                              cwd=os.path.dirname(os.path.abspath(__file__)), env=dict(os.environ, PHOTOID_RACINE="/x/indonesia/photoID")).stdout.split()
+    assert ailleurs == ["/x/indonesia/photoID/resultats", "/x/indonesia/Data/MAN"], ailleurs     # PHOTOID_RACINE déplace tout
+    # le dépôt copié dans photoID, ou cloné dans photoID sous le nom code/ : RACINE se trouve seul
     sans_variable = {k: v for k, v in os.environ.items() if k not in ("PHOTOID_RACINE", "PHOTOID_DONNEES")}
     with tempfile.TemporaryDirectory() as t:
-        for depot, racine, code in (("photo_id", "photo_id", "."), (os.path.join("photo_id", "code"), "photo_id", "code")):
+        for depot, racine, code in (("photoID", "photoID", "."), (os.path.join("photoID", "code"), "photoID", "code")):
             os.makedirs(os.path.join(t, depot, "config"))
             shutil.copy(os.path.abspath(__file__), os.path.join(t, depot, "config", "chemins.py"))
             lu = subprocess.run([sys.executable, "-B", "-c", "import chemins; print(chemins.RACINE, chemins.CODE_REL, chemins.DONNEES)"],

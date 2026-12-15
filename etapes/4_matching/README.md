@@ -56,7 +56,7 @@ Le lanceur dessine aussi les paires, avec un trait vert par point commun. Elles 
 Chaque paire a son nombre d'inliers écrit au début de son titre. Pour refaire les dessins d'un ancien lancement :
 
 ```
-cd /marbec-data/megafauna-deep/indonesia/photo_id
+cd /marbec-data/megafauna-deep/indonesia/photoID
 venv_sift/bin/python etapes/4_matching/planches_paires.py <sortie> [--echelle 1.0]
 ```
 

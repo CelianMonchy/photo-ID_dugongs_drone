@@ -147,14 +147,14 @@ Personne n'a encore vérifié ces paires : ce ne sont **pas des identités**.
 On lance un seul programme, `main.py`. Pour chaque vidéo, il regarde ce qui est déjà fait et affiche la suite. Le guide [Lancer une vidéo, pas à pas](docs/lancer_une_video.md) donne chaque commande.
 
 ```
-cd /marbec-data/megafauna-deep/indonesia/photo_id
+cd /marbec-data/megafauna-deep/indonesia/photoID
 python3 main.py             # affiche la suite, ne lance rien
 python3 main.py --executer  # lance aussi les calculs (commandes sbatch), un par un
 ```
 
-`photo_id` est le dossier de travail. On y copie le dépôt. Les programmes retrouvent seuls tous les autres dossiers, à partir de l'endroit où se trouve le dépôt : aucun chemin n'est écrit dans le code. Les résultats vont dans `photo_id/resultats/`. Les vidéos de Laura sont lues dans `Data/MAN`, à côté de `photo_id`.
+`photoID` est le dossier de travail. On y copie le dépôt. Les programmes retrouvent seuls tous les autres dossiers, à partir de l'endroit où se trouve le dépôt : aucun chemin n'est écrit dans le code. Les résultats vont dans `photoID/resultats/`. Les vidéos de Laura sont lues dans `Data/MAN`, à côté de `photoID`.
 
-On peut aussi cloner le dépôt dans `photo_id` sous le nom `code`. On lance alors `python3 code/main.py`, et rien d'autre ne change. Pour mettre le dépôt à jour, on lance `git pull` dedans.
+On peut aussi cloner le dépôt dans `photoID` sous le nom `code`. On lance alors `python3 code/main.py`, et rien d'autre ne change. Pour mettre le dépôt à jour, on lance `git pull` dedans.
 
 ```
 git clone https://github.com/tanguyruel/photo-identification-dugongs-drone.git code
@@ -164,7 +164,7 @@ Pour travailler ailleurs (ordinateur, essai), on donne le dossier de travail ave
 
 ### À savoir avant de lancer
 
-- On lance tout depuis `indonesia/photo_id`, sur Marbec-GPU.
+- On lance tout depuis `indonesia/photoID`, sur Marbec-GPU.
 - FLAIR utilise l'environnement Python `venv_flair`. Les autres étapes utilisent `venv_sift` (voir [Installer](#installer)).
 - La sélection, SIFT et le matching n'écrasent rien. Si le dossier existe déjà, ils s'arrêtent ou mettent l'ancien de côté (`_ancien_<date>`).
 - Relancer l'étape 2 de FLAIR remplace les masques gardés et la vidéo de tracking.
@@ -184,7 +184,7 @@ DJI_0042,/marbec-data/megafauna-deep/indonesia/Data/MAN/Sangihe-island-monitorin
 | Colonne | À écrire | Ce que `main.py` fait |
 |---|---|---|
 | `video` | le nom du fichier vidéo, ex. `DJI_0042` (lettres, chiffres, `_`, `-`) | il lui ajoute la date lue dans `chemin` pour nommer les dossiers |
-| `chemin` | le chemin du fichier vidéo, complet ou depuis `photo_id` | il lit la vidéo sur place |
+| `chemin` | le chemin du fichier vidéo, complet ou depuis `photoID` | il lit la vidéo sur place |
 | `pistes` | rien au départ | il propose l'étape 1 de FLAIR, puis demande le choix |
 | | `2 5` | il propose l'étape 2 avec ces pistes |
 | | `aucun` | il propose l'étape 2, qui prépare le carnet de clics |
@@ -245,7 +245,7 @@ Les chemins des étapes 2 à 4 partent du dossier de la vidéo. Dans ce dossier,
 Le code suit les 4 étapes, avec un dossier et un README par étape. Le numéro est le même que celui du dossier de données où l'étape écrit.
 
 ```
-photo_id/                    le dossier de travail : le dépôt est copié dedans
+photoID/                   le dossier de travail : le dépôt est copié dedans
 ├── main.py                  le programme à lancer
 ├── etapes/
 │   ├── 1_flair/             détection et tracking des animaux
@@ -271,7 +271,7 @@ Côté données, chaque vidéo a son dossier, avec un sous-dossier par étape.
 ```
 indonesia/
 ├── Data/MAN/                      les vidéos et les classeurs de Laura, jamais touchés
-└── photo_id/                      le dossier de travail : on lance tout depuis lui
+└── photoID/                     le dossier de travail : on lance tout depuis lui
     ├── main.py, etapes/, config/…   ce dépôt (ou le dépôt entier sous code/)
     ├── resultats/
     │   ├── videos_a_traiter.csv
@@ -304,11 +304,11 @@ Les tests passent avec les versions de `requirements.txt` sur l'ordinateur, sur 
 
 - Sur un ordinateur (étapes 2 à 4 et tests) : `pip install -r requirements.txt`, avec Python 3.14.
 - Sur Marbec-GPU, deux environnements Python :
-  - `photo_id/venv_flair` pour FLAIR (versions dans `requirements-serveur-venv_flair.txt`). À défaut, les programmes prennent `~/venv_flair` ;
-  - `photo_id/venv_sift` pour tout le reste, mêmes versions que sur l'ordinateur. À créer une fois :
-    `python3 -m venv /marbec-data/megafauna-deep/indonesia/photo_id/venv_sift && /marbec-data/megafauna-deep/indonesia/photo_id/venv_sift/bin/pip install -r <(grep -vE '^(ipykernel|jupyterlab)==' requirements.txt)`
-- Pour FLAIR, il faut aussi les poids de SAM 2 (`photo_id/checkpoints/sam2_hiera_large.pt`, environ 900 Mo, [lien officiel de Meta](https://dl.fbaipublicfiles.com/segment_anything_2/072824/sam2_hiera_large.pt)) et, pour le carnet de clics, le noyau Jupyter `flair` :
-  `photo_id/venv_flair/bin/python -m ipykernel install --user --name flair`
+  - `photoID/venv_flair` pour FLAIR (versions dans `requirements-serveur-venv_flair.txt`). À défaut, les programmes prennent `~/venv_flair` ;
+  - `photoID/venv_sift` pour tout le reste, mêmes versions que sur l'ordinateur. À créer une fois :
+    `python3 -m venv /marbec-data/megafauna-deep/indonesia/photoID/venv_sift && /marbec-data/megafauna-deep/indonesia/photoID/venv_sift/bin/pip install -r <(grep -vE '^(ipykernel|jupyterlab)==' requirements.txt)`
+- Pour FLAIR, il faut aussi les poids de SAM 2 (`photoID/checkpoints/sam2_hiera_large.pt`, environ 900 Mo, [lien officiel de Meta](https://dl.fbaipublicfiles.com/segment_anything_2/072824/sam2_hiera_large.pt)) et, pour le carnet de clics, le noyau Jupyter `flair` :
+  `photoID/venv_flair/bin/python -m ipykernel install --user --name flair`
 
 </details>
 
@@ -323,7 +323,7 @@ bash tests/tester_tout.sh
 Sur Marbec-GPU, le Python du serveur n'a pas les bibliothèques et les tests échouent : il faut donner celui de `venv_sift`.
 
 ```
-bash tests/tester_tout.sh /marbec-data/megafauna-deep/indonesia/photo_id/venv_sift/bin/python
+bash tests/tester_tout.sh /marbec-data/megafauna-deep/indonesia/photoID/venv_sift/bin/python
 ```
 
 Les programmes sont rejoués sur de petites images dessinées exprès, dont on connaît la bonne réponse. Si tout affiche `OK`, ce que les tests couvrent marche encore (FLAIR, qui demande un GPU, n'est pas testé). Cela prend une minute et demie, ne touche pas aux vraies données, et GitHub le refait à chaque envoi.

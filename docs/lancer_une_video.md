@@ -25,7 +25,7 @@ Ouvrir un terminal dans JupyterLab : bouton **+**, puis **Terminal**. Taper les 
 
 Aller dans le dossier de travail. C'est le dossier où le dépôt est copié :
 ```bash
-cd /marbec-data/megafauna-deep/indonesia/photo_id
+cd /marbec-data/megafauna-deep/indonesia/photoID
 ```
 Prendre la dernière version du code :
 ```bash
@@ -100,7 +100,7 @@ python3 main.py
 ```
 On lit `OPÉRATEUR : 1. ouvrir le PDF des pistes : …/20260508_DJI_0042_all_masks.pdf`.
 
-1. Ouvrir le PDF. Dans l'explorateur de gauche : `photo_id` → `resultats` → le site → `date_vidéo` → `…_1_flair_output`. Double-clic sur le PDF.
+1. Ouvrir le PDF. Dans l'explorateur de gauche : `photoID` → `resultats` → le site → `date_vidéo` → `…_1_flair_output`. Double-clic sur le PDF.
 2. Noter les numéros des pistes qui sont des dugongs.
 3. Ouvrir le tableau : clic droit sur `resultats/videos_a_traiter.csv` → *Open With* → *Editor*. Pas en affichage tableau : une colonne ajoutée par erreur arrête `main.py`.
 4. Remplir la 3e case de la ligne de la vidéo, puis `Cmd+S` (ou `Ctrl+S`).
@@ -125,7 +125,7 @@ tail -f resultats/*/*_$NOM/*_1_flair_output/*_etape2_*.log
 
 ## 4. Vérifier le tracking (vous)
 
-Dans l'explorateur de gauche, ouvrir le dossier `photo_id`. Cliquer sur **+**, puis *Notebook*, puis **Python 3 (ipykernel)**. Coller ceci dans la cellule, avec le nom de la vidéo, puis `Maj+Entrée` :
+Dans l'explorateur de gauche, ouvrir le dossier `photoID`. Cliquer sur **+**, puis *Notebook*, puis **Python 3 (ipykernel)**. Coller ceci dans la cellule, avec le nom de la vidéo, puis `Maj+Entrée` :
 ```python
 import sys; sys.path.insert(0, "outils")
 from visionner_videos import grille
