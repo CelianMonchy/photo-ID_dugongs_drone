@@ -21,7 +21,7 @@ ancienne = chemins.RACINE
 
 def bilan(chemins, videos, file_slurm, identites=None):
     """Rend le texte que main.py afficherait pour ces vidéos."""
-    return M.afficher(chemins, M.actions(chemins, videos, file_slurm, identites), file_slurm is None)
+    return M.afficher_les_actions(chemins, M.lister_les_actions(chemins, videos, file_slurm, identites), file_slurm is None)
 
 
 def ecrire(chemin, contenu="x", date=None):
@@ -39,7 +39,7 @@ with tempfile.TemporaryDirectory() as r:
 
     def voir(pistes="", verdict="", chemin=video):
         """État de la fausse vidéo V1 pour des pistes et un verdict donnés (rend (genre, texte))."""
-        return M.etat(chemins, dict(video="V1", chemin=chemin, pistes=pistes, verdict=verdict))
+        return M.etat_de_flair(chemins, dict(video="V1", chemin=chemin, pistes=pistes, verdict=verdict))
 
     def bil(pistes="2,5", verdict="valide 20260101_000001", **k):
         """Texte affiché par main.py pour la seule vidéo V1."""
@@ -97,11 +97,11 @@ with tempfile.TemporaryDirectory() as r:
     #    Pourquoi : l'opérateur recopie la ligne proposée, avec la bonne syntaxe et le bon repère de date.
     liste = os.path.join(r, "videos_a_traiter.csv")
     ecrire(liste, "video,chemin,pistes,verdict\nV8,b.MP4,,\nV9,a.MP4,,\n")
-    t = M.a_remplacer(liste, dict(video="V9", chemin="a.MP4", pistes="", verdict=""), "pistes", ("cas", "2 5")).split("\n")
+    t = M.consigne_pour_changer_le_csv(liste, dict(video="V9", chemin="a.MP4", pistes="", verdict=""), "pistes", ("cas", "2 5")).split("\n")
     assert "ligne 3" in t[0] and t[1].strip() == "V9,a.MP4,,", t
     assert t[3].strip() == "V9,a.MP4,2 5,", t
     # vidéo absente du fichier : pas de numéro
-    assert ", ligne" not in M.a_remplacer(liste, dict(video="V7", chemin="c.MP4", pistes="", verdict=""), "pistes", ("cas", "1")).split("\n")[0]
+    assert ", ligne" not in M.consigne_pour_changer_le_csv(liste, dict(video="V7", chemin="c.MP4", pistes="", verdict=""), "pistes", ("cas", "1")).split("\n")[0]
     assert M.lire_videos(liste) == [dict(video="V8", chemin="b.MP4", pistes="", verdict=""),
                                     dict(video="V9", chemin="a.MP4", pistes="", verdict="")]
     # fichier absent, puis en-tête sans la colonne verdict
@@ -209,9 +209,9 @@ with tempfile.TemporaryDirectory() as r:
 chemins.RACINE = ancienne
 print("6. --executer sans file SLURM : refusé : OK")
 
-# 7. appliquer : seules les commandes « sbatch » partent, une fois, dans l'ordre ; un échec arrête tout.
+# 7. lancer_les_commandes : seules les commandes « sbatch » partent, une fois, dans l'ordre ; un échec arrête tout.
 #    Pourquoi : --executer lance seulement les calculs ; les choix de l'opérateur et « valider » (qui efface des images)
-#    restent faits à la main.
+#    restent actions_a_faire à la main.
 SB1, SB2, SB3 = "sbatch --job-name=a --wrap 'x'", "sbatch --job-name=b --wrap 'y'", "sbatch --job-name=c --wrap 'z'"
 liste = [
     {"videos": ["V1"], "genre": "COMMANDE", "message": SB1, "commande": SB1},
@@ -235,17 +235,17 @@ def faux_runner(appels, code=0):
 
 
 appels = []
-blanc = M.appliquer(liste, "/racine", executer=False, runner=faux_runner(appels))
+blanc = M.lancer_les_commandes(liste, "/racine", executer=False, runner=faux_runner(appels))
 assert appels == [] and [s for _, s in blanc].count("à blanc") == 2, (appels, blanc)
 appels = []
-fait = M.appliquer(liste, "/racine", executer=True, runner=faux_runner(appels))
+fait = M.lancer_les_commandes(liste, "/racine", executer=True, runner=faux_runner(appels))
 assert appels == [(SB1, "/racine"), (SB2, "/racine")], appels
 assert [s for _, s in fait] == ["lancée", "non lancée", "non lancée", "non lancée", "non lancée", "non lancée", "lancée"], fait
 appels = []
-echec = M.appliquer(liste + [{"videos": ["V9"], "genre": "COMMANDE", "message": SB3, "commande": SB3}], "/racine",
+echec = M.lancer_les_commandes(liste + [{"videos": ["V9"], "genre": "COMMANDE", "message": SB3, "commande": SB3}], "/racine",
                     executer=True, runner=faux_runner(appels, code=1))
 assert appels == [(SB1, "/racine"), (SB2, "/racine")] and echec[-2][1] == "échec" and echec[-1][1] == "non lancée", (appels, echec)
-print("7. appliquer (--executer) : OK")
+print("7. lancer_les_commandes (--executer) : OK")
 # 8. les journaux SLURM vont dans le dossier divers donné par chemins.py (DIVERS_REL), relatif à la racine d'où partent
 #    les commandes
 #    Pourquoi : si l'arborescence change, seul chemins.py doit changer.
@@ -255,7 +255,7 @@ assert M.sbatch_gpu(chemins.DIVERS_REL, "flair1_X", "48G", "02:00:00", "a.sh", "
 print("8. sbatch_gpu : OK")
 # 9. le titre de la liste dit vrai : « rien n'est lancé » seulement sans --executer
 #    Pourquoi : avec --executer, les sbatch partent juste après.
-assert "rien n'est lancé" in M.afficher(chemins, []) and "rien n'est lancé" not in M.afficher(chemins, [], executer=True)
+assert "rien n'est lancé" in M.afficher_les_actions(chemins, []) and "rien n'est lancé" not in M.afficher_les_actions(chemins, [], executer=True)
 print("9. titre de la liste avec et sans --executer : OK")
 # 10. les fichiers d'exemple du dépôt sont lisibles tels quels
 #     Pourquoi : on les copie pour démarrer ; un exemple refusé bloquerait le premier lancement.

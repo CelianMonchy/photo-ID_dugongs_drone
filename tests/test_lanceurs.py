@@ -64,7 +64,7 @@ def lancer(script, *args):
     return subprocess.run(["bash", script, *args], capture_output=True, text=True, env=ENV)
 
 
-def lire(chemin):
+def lire_texte(chemin):
     """Lit un fichier texte."""
     with open(chemin, encoding="utf-8") as f:
         return f.read()
@@ -82,7 +82,7 @@ with tempfile.TemporaryDirectory() as t:
 
     # 1. étape 2 : chaque vidéo reçoit sa sélection ; une vidéo sans image retenue ne bloque pas les autres
     r = lancer(SELECTION, "V1", "V3", "V2")
-    journaux = {n: lire(dedans(n, "2_frame_selection", "chaine.log")) for n in ("V1", "V2", "V3")}
+    journaux = {n: lire_texte(dedans(n, "2_frame_selection", "chaine.log")) for n in ("V1", "V2", "V3")}
     assert r.returncode == 0, r.stdout + r.stderr + "".join(j[-1500:] for j in journaux.values())
     assert all("=== FIN NORMALE" in j for j in journaux.values())
     assert "aucune image ne passe" in journaux["V3"] and not os.path.exists(dedans("V3", "2_frame_selection", "score"))
@@ -105,9 +105,9 @@ with tempfile.TemporaryDirectory() as t:
         f.write("video,piste,animal,vol,source\n20260101_V1,1,A,M1,test\n")
     r = lancer(APPARIEMENT, "divers/sift_a", identites, "V1", "V2")
     journal = os.path.join(racine, "divers", "sift_a", "sift.log")
-    assert r.returncode == 0, r.stdout + r.stderr + (lire(journal)[-3000:] if os.path.exists(journal) else "")
+    assert r.returncode == 0, r.stdout + r.stderr + (lire_texte(journal)[-3000:] if os.path.exists(journal) else "")
     for n in ("V1", "V2"):
-        assert "=== FIN NORMALE" in lire(dedans(n, "3_sift_output", "sift.log"))
+        assert "=== FIN NORMALE" in lire_texte(dedans(n, "3_sift_output", "sift.log"))
         with open(dedans(n, "4_matching_output", "top5_sift_a.csv"), newline="") as f:
             lignes = list(csv.DictReader(f))
         assert lignes and {l["piste"] for l in lignes} == {ID(n) + " p1"}, (n, lignes[:2])
@@ -171,7 +171,7 @@ with tempfile.TemporaryDirectory() as t:
 
     # 6. une seule piste au total : aucun couple à classer, un tableau vide et pas de plantage
     r = lancer(APPARIEMENT, "divers/sift_d", identites, "V1")
-    assert r.returncode == 0, r.stdout + r.stderr + lire(os.path.join(racine, "divers", "sift_d", "sift.log"))[-2000:]
-    assert len(lire(dedans("V1", "4_matching_output", "top5_sift_d.csv")).splitlines()) == 1
+    assert r.returncode == 0, r.stdout + r.stderr + lire_texte(os.path.join(racine, "divers", "sift_d", "sift.log"))[-2000:]
+    assert len(lire_texte(dedans("V1", "4_matching_output", "top5_sift_d.csv")).splitlines()) == 1
     print("6. une seule piste : OK")
 print("TOUT EST OK")

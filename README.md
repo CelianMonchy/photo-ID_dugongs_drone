@@ -147,7 +147,7 @@ Personne n'a encore vérifié ces paires : ce ne sont **pas des identités**.
 
 ## Utiliser
 
-Un seul programme à lancer, `main.py`. Pour chaque vidéo, il regarde ce qui est déjà fait et affiche la suite. La procédure complète, commande par commande, est dans le guide [Lancer une vidéo, pas à pas](docs/lancer_une_video.md).
+On lance un seul programme, `main.py`. Pour chaque vidéo, il regarde ce qui est déjà fait et affiche la suite. Le guide [Lancer une vidéo, pas à pas](docs/lancer_une_video.md) donne chaque commande.
 
 ```
 cd /marbec-data/megafauna-deep/indonesia/photo_id
@@ -155,64 +155,65 @@ python3 code/main.py             # affiche la suite, ne lance rien
 python3 code/main.py --executer  # lance aussi les calculs (commandes sbatch), un par un
 ```
 
-`photo_id` est le dossier de travail. Le dépôt y est cloné sous le nom `code` et se met à jour avec `git pull` :
+`photo_id` est le dossier de travail. Le dépôt y est cloné sous le nom `code`. On le met à jour avec `git pull` :
 
 ```
 git clone https://github.com/tanguyruel/photo-identification-dugongs-drone.git code
 ```
 
-Pour travailler ailleurs (ordinateur, essai), on donne ce dossier de travail avec la variable `PHOTOID_RACINE`. Les vidéos de Laura doivent alors être dans `../Data/MAN`.
+Pour travailler ailleurs (ordinateur, essai), on donne le dossier de travail avec la variable `PHOTOID_RACINE`. Les vidéos de Laura doivent alors être dans `../Data/MAN`.
 
 ### À savoir avant de lancer
 
-- Tout se lance depuis `indonesia/photo_id`, sur Marbec-GPU : les programmes y cherchent les résultats, et les vidéos dans `../Data/MAN`.
-- FLAIR a son propre environnement Python (`venv_flair`), les autres étapes utilisent `venv_sift` (voir [Installer](#installer)).
-- La sélection, SIFT et le matching n'écrasent aucun résultat : ils refusent un dossier qui existe déjà, ou mettent l'ancien de côté (`_ancien_<date>`). En revanche, relancer l'étape 2 de FLAIR remplace ses masques gardés et sa vidéo de tracking.
-- Valider le tracking efface les images extraites de la vidéo (la vidéo d'origine n'est jamais touchée) et les masques proposés non gardés (`<date>_<vidéo>_masques_proposes`) : on ne peut plus cliquer l'animal ni changer de pistes sans refaire l'étape 1 de FLAIR. Les masques gardés (`<date>_<vidéo>_masques_gardes`) restent. Cette commande se tape à la main.
+- On lance tout depuis `indonesia/photo_id`, sur Marbec-GPU.
+- FLAIR utilise l'environnement Python `venv_flair`. Les autres étapes utilisent `venv_sift` (voir [Installer](#installer)).
+- La sélection, SIFT et le matching n'écrasent rien. Si le dossier existe déjà, ils s'arrêtent ou mettent l'ancien de côté (`_ancien_<date>`).
+- Relancer l'étape 2 de FLAIR remplace les masques gardés et la vidéo de tracking.
+- Valider le tracking efface les images extraites de la vidéo et les masques proposés non gardés. On ne peut plus cliquer l'animal ni changer de pistes sans refaire l'étape 1 de FLAIR. Les masques gardés restent. La vidéo d'origine n'est jamais touchée. On tape cette commande à la main.
 
 ### Les deux fichiers à remplir
 
-Ils sont dans `resultats/`, hors du dépôt : on les modifie sans toucher au code. Pour un nouveau projet, partir des exemples [videos_a_traiter.csv](docs/exemples/videos_a_traiter.csv) et [identites_pistes.csv](docs/exemples/identites_pistes.csv). Leurs noms sont inventés : les remplacer, et ne pas écraser un fichier déjà rempli.
+Ils sont dans `resultats/`, hors du dépôt. On les modifie sans toucher au code. Pour un nouveau projet, partir des exemples [videos_a_traiter.csv](docs/exemples/videos_a_traiter.csv) et [identites_pistes.csv](docs/exemples/identites_pistes.csv). Leurs noms sont inventés : les remplacer, et ne pas écraser un fichier déjà rempli.
 
-`videos_a_traiter.csv`, une ligne par vidéo :
+`videos_a_traiter.csv` contient une ligne par vidéo :
 
 ```
 video,chemin,pistes,verdict
 DJI_0042,/marbec-data/megafauna-deep/indonesia/Data/MAN/Sangihe-island-monitoring/Scientific/20260508/Bukide/NOM_DU_VOL/DJI_0042.MP4,,
 ```
 
-| Colonne | À écrire | Ce que `main.py` en fait |
+| Colonne | À écrire | Ce que `main.py` fait |
 |---|---|---|
-| `video` | le nom du fichier vidéo, ex. `DJI_0042` (lettres, chiffres, `_`, `-`) | précédé de la date lue dans `chemin`, il nomme les dossiers et les résultats |
-| `chemin` | le fichier vidéo, en chemin complet ou depuis `photo_id` | il le lit sur place |
+| `video` | le nom du fichier vidéo, ex. `DJI_0042` (lettres, chiffres, `_`, `-`) | il lui ajoute la date lue dans `chemin` pour nommer les dossiers |
+| `chemin` | le chemin du fichier vidéo, complet ou depuis `photo_id` | il lit la vidéo sur place |
 | `pistes` | rien au départ | il propose l'étape 1 de FLAIR, puis demande le choix |
 | | `2 5` | il propose l'étape 2 avec ces pistes |
 | | `aucun` | il propose l'étape 2, qui prépare le carnet de clics |
-| `verdict` | rien, après la vidéo de tracking | il demande le verdict |
+| `verdict` | rien, tant que la vidéo de tracking n'est pas vue | il demande le verdict |
 | | `valide REPÈRE` | il affiche la commande de validation, à taper à la main |
 | | `annoter IMAGES REPÈRE` (images en numéros ou en `m:ss`) | il affiche la commande qui refait le carnet, à taper à la main |
 
-`pistes` n'est lu qu'avant le premier lancement de l'étape 2 : le changer ensuite ne fait rien. Un en-tête différent, une valeur non prévue ou deux fois la même vidéo (même nom, même date) arrêtent `main.py`.
+`main.py` lit `pistes` avant le premier lancement de l'étape 2 seulement. Le changer ensuite ne fait rien. Un en-tête différent, une valeur non prévue ou deux fois la même vidéo (même nom, même date) arrêtent `main.py`.
 
-`identites_pistes.csv`, une ligne par piste dont on veut dire quelque chose. Il est nécessaire avant l'étape 3 ; s'il n'y a encore aucun animal connu, la ligne d'en-tête suffit :
+`identites_pistes.csv` contient une ligne par piste dont on sait quelque chose. Il faut ce fichier avant l'étape 3. S'il n'y a aucun animal connu, la ligne d'en-tête suffit.
 
-| Colonne | À écrire | Ce qu'il change |
+| Colonne | À écrire | Ce qu'elle change |
 |---|---|---|
 | `video` | `<date>_<vidéo>`, le nom du dossier de la vidéo sous `resultats/` | un nom sans la date, qui peut désigner une vidéo comparée, arrête le calcul |
 | `piste` | le numéro de la piste dans cette vidéo | |
 | `animal` | le nom de l'animal, ou `inconnu` | voir ci-dessous |
 | `vol` | le numéro du vol (`M171`) | il distingue « même vol » et « autre vol » |
-| `source` | d'où vient l'identité | texte libre, qu'aucun programme ne lit |
+| `source` | d'où vient l'identité | texte libre, aucun programme ne le lit |
 
-- Un nom ne s'écrit que si l'on est sûr de l'animal **et** de la piste.
-- Pas identifié ou pas vérifié : `inconnu`. Le programme ne fait pas la différence ; on peut la noter dans `source`.
+- On écrit un nom seulement si l'on est sûr de l'animal et de la piste.
+- Si l'animal n'est pas identifié ou pas vérifié, on écrit `inconnu`. Le programme ne fait pas la différence. On peut la noter dans `source`.
 - Une case vide ou `Inconnu` vaut `inconnu`. Tout autre texte est pris pour un nom.
-- Une étiquette provisoire (pour distinguer deux animaux filmés ensemble, sans les nommer) compte comme un nom : face à un animal d'une autre vidéo, le tableau dira « autre animal » alors qu'on n'en sait rien. Elle doit être unique dans le fichier.
-- Une piste absente du fichier est comptée `inconnu`, sans que le fichier soit modifié.
+- Une étiquette provisoire compte comme un nom. Face à un animal d'une autre vidéo, le tableau dira « autre animal » alors qu'on n'en sait rien. Chaque étiquette doit être unique dans le fichier.
+- Une piste absente du fichier est comptée `inconnu`, sans modifier le fichier.
 
-Ce fichier ne change pas le classement des paires, il sert seulement à les commenter ([matching](etapes/4_matching/README.md#lire-le-résultat)). Si l'on ajoute une identité trouvée grâce au matching, le dire dans `source` : elle ne peut plus servir à juger le programme. Ajouter une identité ne met à jour aucun tableau : `main.py` ne relance le matching que pour une nouvelle vidéo, sinon on lance [lancer_appariement.sh](etapes/4_matching) à la main, vers un dossier neuf.
+Ce fichier ne change pas le classement des paires. Il sert à les commenter ([matching](etapes/4_matching/README.md#lire-le-résultat)). Si l'on ajoute une identité trouvée grâce au matching, on le dit dans `source` : elle ne peut plus servir à juger le programme. Ajouter une identité ne met à jour aucun tableau. `main.py` ne relance le matching que pour une nouvelle vidéo. Sinon, on lance [lancer_appariement.sh](etapes/4_matching) à la main, vers un dossier neuf.
 
-Quand il attend un choix, `main.py` affiche la ligne à changer et ce qu'il faut y écrire. Le REPÈRE date la vidéo de tracking regardée : sans le bon, le verdict est ignoré, car valider efface des images.
+Quand `main.py` attend un choix, il affiche la ligne à changer et ce qu'il faut y écrire. Le REPÈRE date la vidéo de tracking regardée. Sans le bon repère, `main.py` ignore le verdict, car valider efface des images.
 
 ### Ce que `main.py` affiche
 
@@ -220,11 +221,11 @@ Quand il attend un choix, `main.py` affiche la ligne à changer et ce qu'il faut
 |---|---|
 | `COMMANDE` | à copier dans un terminal |
 | `OPÉRATEUR` | un choix ou une annotation vous attend |
-| `ATTENTE` | calcul en cours (ou arrêté sans message : lire le journal indiqué) |
+| `ATTENTE` | calcul en cours, ou arrêté sans message (lire le journal indiqué) |
 | `PROBLÈME` | échec ou état incohérent, à régler à la main |
 | `VALIDÉE` | tracking validé ; la suite du message dit où en sont la sélection et SIFT |
 
-Un calcul tué sans message reste en `ATTENTE` : renommer son journal en `.log.echec`. Seuls les calculs lancés sous les noms prévus par `main.py` sont reconnus.
+Un calcul tué sans message reste en `ATTENTE`. Renommer alors son journal en `.log.echec`. `main.py` ne reconnaît que les calculs lancés sous les noms qu'il affiche.
 
 ## Ce que l'on obtient
 
