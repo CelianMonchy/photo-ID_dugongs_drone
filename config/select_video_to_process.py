@@ -1,5 +1,8 @@
 """
 Open and select videos to process
+
+# -- A améliorer --
+# on veut lancer une vidéo à la fois et non pas créer touts les dossiers à la fois
 """
 
 import csv
@@ -71,4 +74,3 @@ with open(VIDEOS_TO_PROCESS, newline="", encoding="utf-8") as f:
         # Création du dossier OUTPUT/<site>/<date>_<nom de la vidéo>
         os.makedirs(folder, exist_ok=True)
         print(f"Dossier créé : {folder}")
- 
